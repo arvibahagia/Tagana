@@ -193,11 +193,14 @@ function LazyPanelFallback({ label = 'Memuat panel...' }: { label?: string }) {
 }
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  super_admin: 'Admin Kecamatan',
-  cs: 'CUSTOMER SERVICE LAPOR SIMANDJA',
-  admin_kelurahan: 'Admin Kelurahan',
-  anggota: 'Anggota Linmas',
-  pelapor: 'Warga / Pelapor',
+  super_admin: 'Super Admin',
+  admin_bendahara: 'Admin Bendahara',
+  admin_laporan: 'Admin Laporan Anggota',
+  admin_logistik: 'Admin Logistik',
+  anggota: 'Anggota TAGANA',
+  admin_kelurahan: 'Admin Laporan Anggota',
+  cs: 'Admin Logistik',
+  pelapor: 'Anggota / Pelapor',
 };
 
 export function AdminDashboardPage() {
@@ -480,7 +483,7 @@ export function AdminDashboardPage() {
   // User Management State (Super Admin & Scoped Admin Kelurahan)
   const [usersList, setUsersList] = useState<PublicUser[]>([]);
   const [userSearch, setUserSearch] = useState('');
-  const [userRoleFilter, setUserRoleFilter] = useState<'Semua' | 'anggota' | 'pelapor' | 'admin_kelurahan' | 'cs'>('Semua');
+  const [userRoleFilter, setUserRoleFilter] = useState<'Semua' | UserRole>('Semua');
   const [exportingUsersPdf, setExportingUsersPdf] = useState(false);
   const [userMode, setUserMode] = useState<'edit' | 'create'>('edit');
   const [userModalOpen, setUserModalOpen] = useState(false);
@@ -2116,7 +2119,14 @@ export function AdminDashboardPage() {
   }
 
   if (!user) return <Navigate to="/masuk" state={{ from: location.pathname }} replace />;
-  if (user.role !== 'super_admin' && user.role !== 'cs' && user.role !== 'admin_kelurahan') {
+  if (
+    user.role !== 'super_admin' &&
+    user.role !== 'admin_bendahara' &&
+    user.role !== 'admin_laporan' &&
+    user.role !== 'admin_logistik' &&
+    user.role !== 'cs' &&
+    user.role !== 'admin_kelurahan'
+  ) {
     return <Navigate to={getDashboardRouteForRole(user.role)} replace />;
   }
   if (user.role === 'cs' && location.pathname !== '/cs') {
@@ -2125,7 +2135,13 @@ export function AdminDashboardPage() {
   if (user.role === 'admin_kelurahan' && location.pathname !== '/admin-kelurahan') {
     return <Navigate to="/admin-kelurahan" replace />;
   }
-  if (user.role === 'super_admin' && location.pathname !== '/admin') {
+  if (
+    (user.role === 'super_admin' ||
+      user.role === 'admin_bendahara' ||
+      user.role === 'admin_laporan' ||
+      user.role === 'admin_logistik') &&
+    location.pathname !== '/admin'
+  ) {
     return <Navigate to="/admin" replace />;
   }
 
@@ -8091,18 +8107,17 @@ width={44} height={44} />
                     <select
                       value={userRoleFilter}
                       onChange={(e) =>
-                        setUserRoleFilter(
-                          e.target.value as 'Semua' | 'anggota' | 'pelapor' | 'admin_kelurahan' | 'cs'
-                        )
+                        setUserRoleFilter(e.target.value as 'Semua' | UserRole)
                       }
                       aria-label="Filter Peran Ekspor Akun"
                       className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
                     >
                       <option value="Semua">Semua Akun ({usersList.length})</option>
-                      <option value="anggota">Anggota Linmas ({usersList.filter((u) => u.role === 'anggota').length})</option>
-                      <option value="pelapor">Warga / Pelapor ({usersList.filter((u) => u.role === 'pelapor').length})</option>
-                      <option value="admin_kelurahan">Admin Kelurahan ({usersList.filter((u) => u.role === 'admin_kelurahan').length})</option>
-                      <option value="cs">Customer Service / CS ({usersList.filter((u) => u.role === 'cs').length})</option>
+                      <option value="super_admin">Super Admin ({usersList.filter((u) => u.role === 'super_admin').length})</option>
+                      <option value="admin_bendahara">Admin Bendahara ({usersList.filter((u) => u.role === 'admin_bendahara').length})</option>
+                      <option value="admin_laporan">Admin Laporan Anggota ({usersList.filter((u) => u.role === 'admin_laporan' || u.role === 'admin_kelurahan').length})</option>
+                      <option value="admin_logistik">Admin Logistik ({usersList.filter((u) => u.role === 'admin_logistik' || u.role === 'cs').length})</option>
+                      <option value="anggota">Anggota TAGANA ({usersList.filter((u) => u.role === 'anggota').length})</option>
                     </select>
                     <button
                       type="button"
@@ -8528,11 +8543,11 @@ width={48} height={48} />
                               }}
                               className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"
                             >
-                              <option value="pelapor">Warga / Pelapor</option>
-                              <option value="anggota">Anggota (Satgas / Satlinmas / Linmas RW)</option>
-                              <option value="admin_kelurahan">Admin Kelurahan</option>
-                              <option value="cs">Customer Service (CS)</option>
-                              <option value="super_admin">Super Admin Kecamatan</option>
+                              <option value="super_admin">Super Admin (Kelola Semua)</option>
+                              <option value="admin_bendahara">Admin Bendahara</option>
+                              <option value="admin_laporan">Admin Laporan Anggota</option>
+                              <option value="admin_logistik">Admin Logistik</option>
+                              <option value="anggota">Anggota TAGANA</option>
                             </select>
                           </div>
 

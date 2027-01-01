@@ -9,7 +9,45 @@ export type TahapLaporan =
   | 'Beri Tanggapan'
   | 'Selesai';
 
-export type UserRole = 'pelapor' | 'anggota' | 'admin_kelurahan' | 'cs' | 'super_admin';
+export type UserRole =
+  | 'super_admin'
+  | 'admin_bendahara'
+  | 'admin_laporan'
+  | 'admin_logistik'
+  | 'anggota'
+  | 'admin_kelurahan'
+  | 'cs'
+  | 'pelapor';
+
+export const TAGANA_ROLES: UserRole[] = [
+  'super_admin',
+  'admin_bendahara',
+  'admin_laporan',
+  'admin_logistik',
+  'anggota',
+];
+
+export const TAGANA_ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: 'Super Admin',
+  admin_bendahara: 'Admin Bendahara',
+  admin_laporan: 'Admin Laporan Anggota',
+  admin_logistik: 'Admin Logistik',
+  anggota: 'Anggota TAGANA',
+  admin_kelurahan: 'Admin Laporan Anggota',
+  cs: 'Admin Logistik',
+  pelapor: 'Anggota / Pelapor',
+};
+
+export const TAGANA_ROLE_DESCRIPTIONS: Record<UserRole, string> = {
+  super_admin: 'Kelola seluruh sistem, pengguna, absensi, laporan, logistik, bendahara, dan konfigurasi.',
+  admin_bendahara: 'Kelola keuangan, kas operasional, honor/insentif, dan rekap anggaran TAGANA.',
+  admin_laporan: 'Kelola verifikasi laporan kegiatan, absensi biometrik anggota, dan rekap kehadiran.',
+  admin_logistik: 'Kelola stok logistik bencana, dapur umum lapangan, inventaris, dan distribusi bantuan.',
+  anggota: 'Akses portal anggota, presensi biometrik/geofence, laporan lapangan, dan jadwal piket.',
+  admin_kelurahan: 'Kelola laporan dan absensi anggota.',
+  cs: 'Kelola operasional & layanan logistik.',
+  pelapor: 'Akses laporan dan pelacakan status.',
+};
 
 export type AccountStatus = 'Aktif' | 'Nonaktif' | 'Ditangguhkan';
 

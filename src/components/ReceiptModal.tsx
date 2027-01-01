@@ -165,11 +165,12 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
   const [downloadingPng, setDownloadingPng] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState('');
   const formatActorRole = (role?: string) => {
-    if (role === 'cs') return 'CS Layanan Pengaduan';
-    if (role === 'admin_kelurahan') return 'Admin Kelurahan';
-    if (role === 'super_admin') return 'Admin Kecamatan';
-    if (role === 'anggota') return 'Petugas Lapangan';
-    return 'Petugas';
+    if (role === 'super_admin') return 'Super Admin TAGANA';
+    if (role === 'admin_bendahara') return 'Admin Bendahara';
+    if (role === 'admin_laporan' || role === 'admin_kelurahan') return 'Admin Laporan Anggota';
+    if (role === 'admin_logistik' || role === 'cs') return 'Admin Logistik';
+    if (role === 'anggota') return 'Anggota TAGANA';
+    return 'Petugas TAGANA';
   };
   const statusUrl = `${window.location.origin}/cek-status/${report.ticketNumber}`;
 

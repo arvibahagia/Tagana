@@ -8803,7 +8803,7 @@ async function startServer() {
   });
 
   // Privileged roles exempt from old-email OTP / password confirmation when changing email
-  const EMAIL_CHANGE_EXEMPT_ROLES = new Set<UserRole>(['super_admin', 'admin_kelurahan', 'cs']);
+  const EMAIL_CHANGE_EXEMPT_ROLES = new Set<UserRole>(['super_admin', 'admin_bendahara', 'admin_laporan', 'admin_logistik', 'admin_kelurahan', 'cs']);
 
   // Profile Email Change OTP Store (in-memory, expires after 15 minutes)
   const profileEmailOtpStore = new Map<
@@ -11764,7 +11764,7 @@ async function startServer() {
     }
     const nextRole: UserRole =
       actor.role === 'super_admin'
-        ? role && ['pelapor', 'anggota', 'admin_kelurahan', 'cs', 'super_admin'].includes(role)
+        ? role && ['super_admin', 'admin_bendahara', 'admin_laporan', 'admin_logistik', 'anggota', 'admin_kelurahan', 'cs', 'pelapor'].includes(role)
           ? role
           : target.role
         : isCs
@@ -12568,7 +12568,7 @@ async function startServer() {
     }
     const resolvedRole: UserRole =
       actor.role === 'super_admin'
-        ? role && ['pelapor', 'anggota', 'admin_kelurahan', 'cs', 'super_admin'].includes(role)
+        ? role && ['super_admin', 'admin_bendahara', 'admin_laporan', 'admin_logistik', 'anggota', 'admin_kelurahan', 'cs', 'pelapor'].includes(role)
           ? role
           : 'anggota'
         : 'anggota';
@@ -25425,7 +25425,7 @@ async function startServer() {
 
   app.get('/api/chat/quick-replies', requireAuth, (req: AuthedRequest, res) => {
     const user = req.currentUser!;
-    if (!['super_admin', 'admin_kelurahan', 'cs'].includes(user.role)) {
+    if (!['super_admin', 'admin_bendahara', 'admin_laporan', 'admin_logistik', 'admin_kelurahan', 'cs'].includes(user.role)) {
       res.status(403).json({ error: 'Akses ditolak.' });
       return;
     }

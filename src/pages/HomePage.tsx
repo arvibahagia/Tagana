@@ -70,8 +70,8 @@ const TRANSPARENCY_STEPS: TransparencyStep[] = [
   {
     num: '03',
     title: 'Tindak Lanjut',
-    desc: 'Anggota Satgas Linmas yang bertugas piket atau Non Shift bergerak ke titik lokasi serta mengunggah dokumentasi lapangan.',
-    actor: 'Anggota Satgas Linmas',
+    desc: 'Anggota TAGANA yang bertugas piket atau Non Shift bergerak ke titik lokasi serta mengunggah dokumentasi lapangan.',
+    actor: 'Anggota TAGANA',
     output: 'Foto penanganan lapangan dan catatan aksi petugas langsung tampil ke pelapor.',
     icon: Send,
     ctaLabel: 'Lacak Progres Lapangan',
@@ -334,9 +334,9 @@ export function HomePage() {
             <div className="lg:col-span-7">
               <div className="space-y-6 lg:space-y-7">
                 <h1 className="font-display text-[2.15rem] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.03] xl:text-[4.25rem]">
-                  {getPageText(siteConfig, 'home.heroTitle', 'Laporkan kejadian di')}{' '}
+                  {getPageText(siteConfig, 'home.heroTitle', 'Siap siaga bencana di')}{' '}
                   <span className="text-mint-300">
-                    {getPageText(siteConfig, 'home.heroAccent', 'Mandalajati.')}
+                    {getPageText(siteConfig, 'home.heroAccent', 'Kota Bandung.')}
                   </span>
                 </h1>
 
@@ -344,7 +344,7 @@ export function HomePage() {
                   {getPageText(
                     siteConfig,
                     'home.heroDesc',
-                    'Sampaikan laporan trantibum, kebencanaan, keamanan lingkungan, atau bantuan sosial langsung ke Satgas Linmas. Melayani warga Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.'
+                    'Portal resmi Taruna Siaga Bencana (TAGANA) Dinas Sosial Kota Bandung untuk pelaporan kebencanaan, evakuasi, dapur umum lapangan, logistik sosial, dan sistem absensi anggota.'
                   )}
                 </p>
 
@@ -390,7 +390,7 @@ export function HomePage() {
                       Ringkasan Data Real-Time
                     </p>
                     <h2 className="font-display mt-0.5 text-sm font-bold text-white">
-                      Pusat Layanan Mandalajati
+                      Pusat Komando TAGANA
                     </h2>
                   </div>
                   <Link

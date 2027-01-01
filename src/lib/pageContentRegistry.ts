@@ -34,18 +34,18 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
       {
         key: 'home.heroTitle',
         label: 'Judul Utama Hero',
-        placeholder: 'Laporkan kejadian di',
+        placeholder: 'Siap siaga bencana di',
       },
       {
         key: 'home.heroAccent',
         label: 'Kata Sorotan Judul Hero',
-        placeholder: 'Mandalajati.',
+        placeholder: 'Kota Bandung.',
       },
       {
         key: 'home.heroDesc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Sampaikan laporan trantibum, kebencanaan, keamanan lingkungan, atau bantuan sosial langsung ke Satgas Linmas. Melayani warga Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.',
+          'Portal resmi Taruna Siaga Bencana (TAGANA) Dinas Sosial Kota Bandung untuk pelaporan kebencanaan, evakuasi, dapur umum lapangan, logistik sosial, dan sistem absensi anggota.',
         multiline: true,
       },
       {

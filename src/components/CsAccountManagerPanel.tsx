@@ -30,19 +30,25 @@ interface CsAccountManagerPanelProps {
 }
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  pelapor: 'Pelapor / Warga',
-  anggota: 'Anggota',
-  admin_kelurahan: 'Admin Kelurahan',
-  cs: 'Customer Service',
   super_admin: 'Super Admin',
+  admin_bendahara: 'Admin Bendahara',
+  admin_laporan: 'Admin Laporan Anggota',
+  admin_logistik: 'Admin Logistik',
+  anggota: 'Anggota TAGANA',
+  admin_kelurahan: 'Admin Laporan Anggota',
+  cs: 'Admin Logistik',
+  pelapor: 'Anggota / Pelapor',
 };
 
 const ROLE_BADGE_CLASSES: Record<UserRole, string> = {
-  pelapor: 'bg-slate-100 text-slate-700 border-slate-200',
+  super_admin: 'bg-amber-50 text-amber-900 border-amber-300',
+  admin_bendahara: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  admin_laporan: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  admin_logistik: 'bg-orange-50 text-orange-800 border-orange-200',
   anggota: 'bg-sky-50 text-sky-800 border-sky-200',
   admin_kelurahan: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-  cs: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  super_admin: 'bg-amber-50 text-amber-900 border-amber-300',
+  cs: 'bg-orange-50 text-orange-800 border-orange-200',
+  pelapor: 'bg-slate-100 text-slate-700 border-slate-200',
 };
 
 export function CsAccountManagerPanel({
@@ -362,11 +368,11 @@ export function CsAccountManagerPanel({
             className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:border-emerald-700 focus:outline-none sm:col-span-3"
           >
             <option value="Semua">Semua Peran</option>
-            <option value="pelapor">Pelapor / Warga</option>
-            <option value="anggota">Anggota</option>
-            <option value="admin_kelurahan">Admin Kelurahan</option>
-            <option value="cs">Customer Service</option>
-            <option value="super_admin">Super Admin</option>
+            <option value="super_admin">Super Admin (Kelola Semua)</option>
+            <option value="admin_bendahara">Admin Bendahara</option>
+            <option value="admin_laporan">Admin Laporan Anggota</option>
+            <option value="admin_logistik">Admin Logistik</option>
+            <option value="anggota">Anggota TAGANA</option>
           </select>
           <select
             value={filterStatus}

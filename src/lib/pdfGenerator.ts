@@ -791,11 +791,14 @@ export async function downloadRecapPdf(params: {
 }
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  pelapor: 'Warga / Pelapor',
-  anggota: 'Anggota Linmas',
-  admin_kelurahan: 'Admin Kelurahan',
-  cs: 'CUSTOMER SERVICE LAPOR SIMANDJA',
   super_admin: 'Super Admin',
+  admin_bendahara: 'Admin Bendahara',
+  admin_laporan: 'Admin Laporan Anggota',
+  admin_logistik: 'Admin Logistik',
+  anggota: 'Anggota TAGANA',
+  admin_kelurahan: 'Admin Laporan Anggota',
+  cs: 'Admin Logistik',
+  pelapor: 'Anggota / Pelapor',
 };
 
 export async function downloadUsersPdf(params: {
