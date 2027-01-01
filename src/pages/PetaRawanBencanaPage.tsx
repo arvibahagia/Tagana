@@ -25,6 +25,13 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import {
+  BANDUNG_CENTER,
+  BANDUNG_COMMAND_POSTS,
+  BANDUNG_HAZARD_ZONES,
+  BANDUNG_MAX_BOUNDS,
+  TAGANA_WHATSAPP_REPORT_URL,
+} from '../data/bandungHazardZones';
 
 interface HazardZone {
   id: string;
@@ -507,7 +514,7 @@ export function PetaRawanBencanaPage() {
       setSelectedAreaId(areaId);
       setSelectedItem(null);
       if (areaId === 'kecamatan') {
-        setFocusTarget({ lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1], zoom: 14 });
+        setFocusTarget({ lat: BANDUNG_CENTER[0], lng: BANDUNG_CENTER[1], zoom: 12 });
         return;
       }
       const match = summary?.kelurahanStats.find((k) => k.areaId === areaId);
@@ -519,23 +526,20 @@ export function PetaRawanBencanaPage() {
   );
 
   const filteredHazardZones = useMemo(() => {
-    if (!summary) return [];
-    return summary.hazardZones.filter((z) => {
-      const matchKel =
-        activeTab.kelurahan === 'Semua' || z.kelurahan === activeTab.kelurahan;
+    const allZones = BANDUNG_HAZARD_ZONES as unknown as HazardZone[];
+    return allZones.filter((z) => {
       const matchType =
         selectedHazardType === 'Semua' || z.hazardType === selectedHazardType;
-      return matchKel && matchType;
+      return matchType;
     });
-  }, [summary, activeTab.kelurahan, selectedHazardType]);
+  }, [selectedHazardType]);
 
   const filteredCommandPosts = useMemo(() => {
-    if (!summary) return [];
-    if (activeTab.kelurahan === 'Semua') return summary.commandPosts;
-    return summary.commandPosts.filter(
-      (p) => p.type === 'kecamatan' || p.kelurahan === activeTab.kelurahan
-    );
-  }, [summary, activeTab.kelurahan]);
+    return BANDUNG_COMMAND_POSTS.map((p) => ({
+      ...p,
+      kelurahan: p.type === 'kecamatan' ? 'Rancasari' : p.name,
+    })) as unknown as CommandPost[];
+  }, []);
 
   const filteredLiveReports = useMemo(() => {
     if (!summary) return [];
@@ -555,15 +559,12 @@ export function PetaRawanBencanaPage() {
     if (!mapContainerRef.current || leafletMapRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: DEFAULT_CENTER,
-      zoom: 14,
-      minZoom: 13,
+      center: BANDUNG_CENTER,
+      zoom: 12,
+      minZoom: 11,
       maxZoom: 19,
-      maxBounds: [
-        [-6.912, 107.656],
-        [-6.876, 107.696],
-      ],
-      maxBoundsViscosity: 1.0,
+      maxBounds: BANDUNG_MAX_BOUNDS,
+      maxBoundsViscosity: 0.85,
       zoomControl: true,
       scrollWheelZoom: false,
     });
@@ -762,7 +763,7 @@ export function PetaRawanBencanaPage() {
                 <span className="inline-flex items-center gap-2">
                   <Layers className="h-3.5 w-3.5 text-mint-400" />
                   <strong className="font-mono font-bold text-white tabular-nums">
-                    {summary?.totals.totalMappedZones ?? 0}
+                    {BANDUNG_HAZARD_ZONES.length}
                   </strong>{' '}
                   titik rawan
                 </span>
@@ -796,39 +797,26 @@ export function PetaRawanBencanaPage() {
                 />
                 {summaryLoading || weatherLoading ? 'Memperbarui...' : 'Perbarui Data'}
               </button>
-              <Link
-                to="/buat-laporan"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-mint-400 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-ink-950 transition-colors hover:bg-mint-300 sm:flex-none"
+              <a
+                href={TAGANA_WHATSAPP_REPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-mint-500 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-mint-600 sm:flex-none"
               >
                 <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                Laporkan Bencana
-              </Link>
+                Laporkan Bencana (WA Mako)
+              </a>
             </div>
           </div>
 
-          {/* 4-Kelurahan Filter Strip */}
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-4 sm:gap-2">
-            <span className="mr-1 w-full text-[11px] font-medium text-slate-300 sm:w-auto sm:text-xs">
+          {/* Kota Bandung Coverage Indicator */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <span className="text-[11px] font-medium text-slate-300 sm:text-xs">
               Fokus Wilayah:
             </span>
-            {KELURAHAN_TABS.map((tab) => {
-              const active = selectedAreaId === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSelectArea(tab.id)}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors sm:px-3 sm:text-xs ${
-                    active
-                      ? 'bg-mint-400 text-ink-950 shadow-xs'
-                      : 'border border-white/15 bg-ink-950/60 text-slate-100 hover:bg-white/15'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+            <span className="rounded-lg bg-mint-400 px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-ink-950 shadow-xs sm:text-xs">
+              Seluruh Kota Bandung (30 Kecamatan)
+            </span>
           </div>
         </div>
       </section>
@@ -862,10 +850,10 @@ export function PetaRawanBencanaPage() {
             </p>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-display text-lg font-bold text-slate-900 tabular-nums sm:text-2xl">
-                {summary?.totals.totalMappedZones ?? 12} Zona
+                {BANDUNG_HAZARD_ZONES.length} Zona
               </span>
               <span className="font-mono text-[11px] font-semibold text-red-700 tabular-nums sm:text-xs">
-                {summary?.totals.highRiskZones ?? 5} Tinggi
+                {BANDUNG_HAZARD_ZONES.filter((z) => z.riskLevel === 'Tinggi').length} Tinggi
               </span>
             </div>
             <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
@@ -1615,13 +1603,15 @@ export function PetaRawanBencanaPage() {
                 <p className="text-[11px] text-slate-500">
                   Melihat retakan tanah, kirmir miring, pohon rawan tumbang, atau genangan meluap?
                 </p>
-                <Link
-                  to="/buat-laporan"
-                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink-950 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-900"
+                <a
+                  href={TAGANA_WHATSAPP_REPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800"
                 >
-                  <ShieldAlert className="h-3.5 w-3.5 text-mint-400" />
-                  Kirim Laporan Kejadian Sekarang
-                </Link>
+                  <ShieldAlert className="h-3.5 w-3.5 text-mint-300" />
+                  Laporkan ke WhatsApp Mako TAGANA
+                </a>
               </div>
             </div>
           </section>
