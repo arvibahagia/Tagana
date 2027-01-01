@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin-kelurahan
+Disallow: /anggota
+Disallow: /dashboard
+Disallow: /pengaturan
+Disallow: /cs
+Disallow: /reset-sandi

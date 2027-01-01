@@ -1,38 +1,12 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-/dist
-/server.mjs
-
-# local env files
-.env
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-# sqlite local db
-/data/
-/prisma/*.db
-/prisma/*.db-journal
-/prisma/*.db-shm
-/prisma/*.db-wal
-
-# local uploads (keep folder)
-/public/uploads/*
-!/public/uploads/.gitkeep
-/storage/
-
-# onnx model binaries (optional large files)
-/public/models/*.onnx
+node_modules/
+build/
+dist/
+server.mjs
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/simandja.db*
+data/backups/
+data/archives/

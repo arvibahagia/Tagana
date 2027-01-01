@@ -1,0 +1,57 @@
+import React from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { motion } from 'motion/react';
+
+export function PageHero({
+  eyebrow,
+  title,
+  description,
+  icon: Icon,
+  actions,
+  meta,
+  size = 'default',
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  description: string;
+  icon?: LucideIcon;
+  actions?: React.ReactNode;
+  meta?: React.ReactNode;
+  size?: 'default' | 'compact';
+}) {
+  return (
+    <section className="theme-hero-surface relative isolate overflow-hidden border-b border-emerald-800/30 text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="theme-motif-overlay absolute inset-0" />
+      </div>
+
+      <div
+        className={`relative container-shell ${
+          size === 'compact' ? 'py-9 sm:py-11' : 'py-11 sm:py-14'
+        }`}
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
+        >
+          <div className="max-w-4xl space-y-3.5">
+            <p className="eyebrow text-mint-300">
+              {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+              {eyebrow}
+            </p>
+            <h1 className="font-display text-[1.85rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem]">
+              {title}
+            </h1>
+            <p className="max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-[15px] lg:text-base">
+              {description}
+            </p>
+            {meta && <div className="pt-1">{meta}</div>}
+          </div>
+          {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-3 sm:shrink-0">{actions}</div>}
+        </motion.div>
+      </div>
+    </section>
+  );
+}

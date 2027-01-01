@@ -1,0 +1,6 @@
+{
+  "name": "TAGANA Kota Bandung — Taruna Siaga Bencana",
+  "description": "Portal Layanan Pengaduan Kebencanaan, Koordinasi Lapangan, dan Sistem Absensi TAGANA Kota Bandung (Dinas Sosial).",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

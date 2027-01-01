@@ -1,0 +1,144 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, Radio, ShieldCheck } from 'lucide-react';
+import { motion } from 'motion/react';
+import { HorizontalLogo } from '../LinmasLogo';
+import { EASE_OUT } from './motion';
+
+export function AuthShell({
+  kicker,
+  title,
+  subtitle,
+  children,
+  sideTitle,
+  sideDescription,
+  features,
+}: {
+  kicker: string;
+  title: React.ReactNode;
+  subtitle: string;
+  children: React.ReactNode;
+  sideTitle: React.ReactNode;
+  sideDescription: string;
+  features: string[];
+}) {
+  return (
+    <div className="page-canvas">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      </div>
+
+      <div className="relative container-shell py-8 sm:py-12 lg:py-14">
+        <div className="mx-auto grid w-full min-w-0 max-w-md grid-cols-1 overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-[0_40px_100px_-50px_rgba(4,35,27,0.42)] lg:max-w-5xl lg:grid-cols-[0.95fr_1.05fr] xl:max-w-6xl">
+          {/* Brand panel */}
+          <aside className="theme-hero-panel relative hidden min-w-0 flex-col justify-between overflow-hidden p-8 text-white lg:flex lg:p-10 xl:p-12">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="theme-motif-overlay absolute inset-0" />
+            </div>
+
+            <div className="relative">
+              <Link
+                to="/"
+                className="inline-flex rounded-xl transition-transform duration-300 hover:scale-[1.02]"
+                aria-label="Kembali ke beranda TAGANA Kota Bandung"
+              >
+                <HorizontalLogo light />
+              </Link>
+
+              <div className="mt-10 space-y-4">
+                <p className="eyebrow text-mint-300">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Akses Resmi Terproteksi
+                </p>
+                <h2 className="font-display text-2xl leading-[1.18] font-extrabold tracking-tight text-balance xl:text-[2rem]">
+                  {sideTitle}
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-300 xl:text-[15px]">{sideDescription}</p>
+              </div>
+
+              <ul className="mt-8 space-y-3.5">
+                {features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5 text-[13px] text-slate-200 xl:text-sm">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint-400" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="relative mt-10 space-y-3">
+              <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-mint-400" />
+                    Piket Siaga Mako
+                  </span>
+                  <span className="font-mono text-[10px] font-bold tracking-wider text-mint-300">
+                    24 / 7
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <Radio className="h-3.5 w-3.5 text-mint-400" />
+                  <p className="text-[11px] text-slate-300">
+                    Laporan Anda langsung diteruskan ke personel piket.
+                  </p>
+                </div>
+              </div>
+              <p className="flex items-center gap-2 px-1 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
+                TAGANA Kota Bandung
+              </p>
+            </div>
+          </aside>
+
+          {/* Form panel */}
+          <div className="relative w-full min-w-0 max-w-full p-6 sm:p-8 lg:p-10 xl:p-12">
+            <div className="mb-7 flex min-w-0 items-center justify-between gap-3 lg:hidden">
+              <Link to="/" className="inline-flex min-w-0 max-w-[calc(100%-44px)] overflow-hidden">
+                <HorizontalLogo />
+              </Link>
+              <Link
+                to="/"
+                aria-label="Kembali ke beranda"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="hidden lg:block">
+              <Link
+                to="/"
+                className="group mb-8 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:text-ink-950"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                Kembali ke beranda
+              </Link>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE_OUT }}
+            >
+              <p className="eyebrow text-emerald-700">
+                <span aria-hidden="true" className="h-px w-5 bg-emerald-500/70" />
+                {kicker}
+              </p>
+              <h1 className="font-display mt-2.5 text-2xl leading-tight font-extrabold tracking-tight text-ink-950 sm:text-[1.75rem]">
+                {title}
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{subtitle}</p>
+            </motion.div>
+
+            <div className="mt-7 space-y-5">{children}</div>
+          </div>
+        </div>
+
+        <p className="mt-6 text-center text-[11px] text-slate-500">
+          Dengan melanjutkan, Anda menyetujui perlindungan data pribadi sesuai UU PDP dan ketentuan
+          layanan TAGANA Kota Bandung.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -1,29 +1,145 @@
-import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
+import {defineConfig} from 'vite';
 
-export default defineConfig({
-  plugins: [preact()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, 'src/client'),
-      'onnxruntime-web$': path.resolve(
-        __dirname,
-        'node_modules/onnxruntime-web/dist/ort.min.js'
-      ),
+export default defineConfig(() => {
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Copies src/assets into dist/ so root-relative URLs like
+      // "/src/assets/images/..." (e.g. generate_image output) still resolve
+      // in production builds. Do not remove.
+      {
+        name: 'copy-unbundled-src-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
+          const distAssets = path.resolve(distDir, 'src/assets');
+          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          // Skip bloated local ort-wasm binaries (~29 MB); onnxEngine loads WASM on-demand from jsDelivr CDN
+          const distAssetsDir = path.resolve(distDir, 'assets');
+          if (fs.existsSync(distAssetsDir)) {
+            for (const entry of fs.readdirSync(distAssetsDir)) {
+              if (/^ort-wasm.*\.wasm$/i.test(entry)) {
+                fs.rmSync(path.join(distAssetsDir, entry), {force: true});
+              }
+            }
+          }
+          // Pre-compress static assets (.js, .css, .html, .svg, .json) to .br and .gz
+          // so production hosting serves compressed assets at zero runtime CPU cost.
+          const precompressDir = (dir: string) => {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                precompressDir(full);
+                continue;
+              }
+              if (!/\.(js|mjs|css|html|svg|json|txt|xml)$/i.test(entry.name)) continue;
+              const stat = fs.statSync(full);
+              if (stat.size < 1024) continue;
+              const raw = fs.readFileSync(full);
+              const brBuf = zlib.brotliCompressSync(raw, {
+                params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 9},
+              });
+              if (brBuf.length < raw.length) {
+                fs.writeFileSync(`${full}.br`, brBuf);
+              }
+              const gzBuf = zlib.gzipSync(raw, {level: 9});
+              if (gzBuf.length < raw.length) {
+                fs.writeFileSync(`${full}.gz`, gzBuf);
+              }
+            }
+          };
+          precompressDir(distDir);
+        },
+      },
+    ],
+    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
+    // with HMR disabled cannot split React across mismatched .vite/deps hashes.
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-router-dom',
+        'lucide-react',
+        'motion/react',
+        'leaflet',
+        'qrcode',
+        'jspdf',
+        'jspdf-autotable',
+      ],
     },
-  },
-  build: {
-    outDir: 'dist/client',
-    emptyOutDir: true,
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
+    build: {
+      target: 'es2020',
+      cssCodeSplit: true,
+      chunkSizeWarningLimit: 700,
+      modulePreload: {
+        resolveDependencies(_filename, deps) {
+          return deps.filter(
+            (dep) =>
+              !dep.includes('vendor-maps') &&
+              !dep.includes('vendor-motion') &&
+              !dep.includes('jspdf') &&
+              !dep.includes('html2canvas') &&
+              !dep.includes('qrcode')
+          );
+        },
+      },
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (
+              id.includes('preact') ||
+              id.includes('react-dom') ||
+              id.includes('react-router') ||
+              id.includes('/react/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('/leaflet/')) {
+              return 'vendor-maps';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
+            }
+            return undefined;
+          },
+        },
       },
     },
-  },
+    resolve: {
+      dedupe: ['preact', 'react', 'react-dom'],
+      alias: {
+        '@': path.resolve(import.meta.dirname, '.'),
+        react: 'preact/compat',
+        'react-dom/test-utils': 'preact/test-utils',
+        'react-dom/client': 'preact/compat/client',
+        'react-dom': 'preact/compat',
+        'react/jsx-runtime': 'preact/jsx-runtime',
+        'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
+      },
+    },
+    server: {
+      // HMR can be disabled via DISABLE_HMR=true env var.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      hmr: process.env.DISABLE_HMR !== 'true',
+      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
+      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+  };
 });
