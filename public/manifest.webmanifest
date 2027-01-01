@@ -38,24 +38,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Buat Laporan",
-      "short_name": "Lapor",
-      "description": "Kirim laporan kejadian atau pengaduan ke TAGANA",
-      "url": "/buat-laporan",
-      "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Cek Status Tiket",
-      "short_name": "Cek Status",
-      "description": "Lacak perkembangan tiket laporan Anda",
-      "url": "/cek-status",
-      "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
-    },
-    {
       "name": "Absensi Anggota",
       "short_name": "Absensi",
       "description": "Presensi harian & verifikasi wajah petugas TAGANA",
       "url": "/absensi",
+      "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Peta Rawan Bencana",
+      "short_name": "Peta",
+      "description": "Pemantauan sebaran bencana 30 Kecamatan Kota Bandung",
+      "url": "/peta-rawan-bencana",
+      "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Statistik Bencana",
+      "short_name": "Statistik",
+      "description": "Rekapitulasi data kebencanaan Kota Bandung",
+      "url": "/statistik",
       "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
     }
   ]

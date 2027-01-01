@@ -25,7 +25,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, formatDateIndo, getDashboardRouteForRole } from '../lib/api';
 import { getPageText, isSectionVisible, usePublicSiteConfig } from '../lib/siteConfig';
-import { PublicPost, Report, ReportStats, TahapLaporan } from '../types';
+import { KECAMATAN_BANDUNG_LIST, PublicPost, Report, ReportStats, TahapLaporan } from '../types';
 import { CountUp, Reveal, SectionHeading, SpotlightCard } from '../components/ui/motion';
 const HomePopupModal = lazy(() =>
   import('../components/HomePopupModal').then((m) => ({ default: m.HomePopupModal }))
@@ -349,7 +349,7 @@ export function HomePage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4 lg:gap-5">
-                  {user && user.role !== 'pelapor' ? (
+                  {user ? (
                     <Link
                       to={getDashboardRouteForRole(user.role)}
                       className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-mint-400 px-6 py-3 text-sm font-bold whitespace-nowrap text-ink-950 transition-colors hover:bg-mint-300 active:bg-mint-200 lg:min-h-[50px] lg:px-7 lg:text-[15px]"
@@ -359,19 +359,19 @@ export function HomePage() {
                     </Link>
                   ) : (
                     <Link
-                      to="/buat-laporan"
+                      to="/masuk"
                       className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-mint-400 px-6 py-3 text-sm font-bold whitespace-nowrap text-ink-950 transition-colors hover:bg-mint-300 active:bg-mint-200 lg:min-h-[50px] lg:px-7 lg:text-[15px]"
                     >
-                      {getPageText(siteConfig, 'home.ctaPrimary', 'Buat Laporan')}
+                      Masuk Portal Anggota / Admin
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   )}
                   <Link
-                    to="/cek-status"
+                    to="/peta-rawan-bencana"
                     className="group inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-5 py-3 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:border-mint-400/50 hover:bg-white/[0.1] lg:min-h-[50px] lg:px-6 lg:text-[15px]"
                   >
-                    <Search className="h-4 w-4 text-mint-300" aria-hidden="true" />
-                    {getPageText(siteConfig, 'home.ctaSecondary', 'Lacak Laporan')}
+                    <MapIcon className="h-4 w-4 text-mint-300" aria-hidden="true" />
+                    Peta Rawan Bencana
                   </Link>
                 </div>
               </div>
@@ -743,10 +743,9 @@ export function HomePage() {
       </section>
       )}
 
-      {/* Process */}
-      {isSectionVisible(siteConfig, 'home.workflow') && (
+      {/* Cakupan Wilayah 30 Kecamatan Kota Bandung */}
       <section
-        id="alur-akuntabilitas"
+        id="cakupan-wilayah"
         className="relative scroll-mt-20 border-y border-slate-200/70 theme-page-bg"
       >
         <div className="container-shell py-10 sm:py-12">
@@ -754,205 +753,50 @@ export function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-700 uppercase">
-                  Alur Akuntabilitas Publik
+                  Cakupan Operasional Se-Kota Bandung
                 </p>
                 <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
-                  Lima tahap yang bisa Anda{' '}
-                  <span className="text-gradient-ink">awasi sendiri.</span>
+                  30 Kecamatan Wilayah Siaga Bencana
                 </h2>
+                <p className="mt-2 max-w-2xl text-sm text-slate-600">
+                  TAGANA Kota Bandung memantau kesiapsiagaan kebencanaan, pemetaan titik rawan,
+                  logistik sosial, dan dapur umum lapangan di seluruh 30 kecamatan Kota Bandung.
+                </p>
               </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveStepIdx((i) => Math.max(0, i - 1))}
-                  disabled={activeStepIdx === 0}
-                  aria-label="Tahap sebelumnya"
-                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-ink-950 transition-colors hover:border-emerald-600 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-35"
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/peta-rawan-bencana"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-ink-800"
                 >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <span className="min-w-[56px] text-center font-mono text-xs font-bold text-slate-700 tabular-nums">
-                  0{activeStepIdx + 1} / 0{TRANSPARENCY_STEPS.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveStepIdx((i) => Math.min(TRANSPARENCY_STEPS.length - 1, i + 1))
-                  }
-                  disabled={activeStepIdx === TRANSPARENCY_STEPS.length - 1}
-                  aria-label="Tahap berikutnya"
-                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-ink-950 transition-colors hover:border-emerald-600 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-35"
+                  <MapIcon className="h-3.5 w-3.5 text-mint-300" aria-hidden="true" />
+                  Buka Peta Bencana
+                </Link>
+                <Link
+                  to="/statistik"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink-950 transition-colors hover:border-emerald-700/50"
                 >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  Data Statistik
+                </Link>
               </div>
             </div>
           </Reveal>
 
-          {/* Connected architectural milestone timeline */}
-          <div className="relative mt-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-5 right-[10%] left-[10%] hidden h-[2px] bg-slate-200 md:block"
-            >
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+            {KECAMATAN_BANDUNG_LIST.map((kec, idx) => (
               <div
-                className="h-full w-full origin-left bg-emerald-600 transition-transform duration-500 ease-out"
-                style={{
-                  transform: `scaleX(${activeStepIdx / (TRANSPARENCY_STEPS.length - 1)})`,
-                }}
-              />
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Tahap alur penanganan laporan"
-              className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-5 md:gap-3 md:overflow-visible md:pb-0"
-            >
-              {TRANSPARENCY_STEPS.map((step, idx) => {
-                const isActive = idx === activeStepIdx;
-                const isPassed = idx < activeStepIdx;
-                return (
-                  <button
-                    key={step.num}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveStepIdx(idx)}
-                    className="group relative flex min-h-[44px] shrink-0 snap-start cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition-all md:flex-col md:items-center md:gap-2.5 md:border-transparent md:bg-transparent md:px-2 md:py-0 md:text-center"
-                  >
-                    <span
-                      className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-extrabold tabular-nums transition-all md:h-10 md:w-10 ${
-                        isActive
-                          ? 'border-ink-950 bg-ink-950 text-mint-300 shadow-sm md:ring-4 md:ring-emerald-100'
-                          : isPassed
-                            ? 'border-emerald-600 bg-emerald-600 text-white'
-                            : 'border-slate-300 bg-white text-slate-600 group-hover:border-emerald-600 group-hover:text-emerald-800'
-                      }`}
-                    >
-                      {isPassed ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : step.num}
-                    </span>
-                    <span
-                      className={`block text-xs font-bold whitespace-nowrap transition-colors md:text-[13px] ${
-                        isActive
-                          ? 'text-ink-950'
-                          : isPassed
-                            ? 'text-emerald-800'
-                            : 'text-slate-600 group-hover:text-ink-950'
-                      }`}
-                    >
-                      {step.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Crisp bright split architectural detail card */}
-          <div
-            key={activeStep.num}
-            role="tabpanel"
-            className="mt-5 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"
-          >
-            <div className="grid lg:grid-cols-12">
-              {/* Primary stage narrative */}
-              <div className="border-t-4 border-emerald-600 p-5 sm:p-6 lg:col-span-7 lg:border-t-0 lg:border-l-4 lg:p-7">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold tracking-[0.12em] uppercase">
-                  <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
-                    Tahap {activeStep.num}
-                  </span>
-                  <span className="text-slate-500 tabular-nums">
-                    {stats ? `${activeStepCount} laporan pada fase ini` : 'Layanan tercatat'}
-                  </span>
-                </div>
-
-                <div className="mt-3.5 flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800">
-                    <ActiveStepIcon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg font-extrabold tracking-tight text-ink-950 sm:text-xl">
-                      {activeStep.title}
-                    </h3>
-                    <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-slate-600 sm:text-sm">
-                      {activeStep.desc}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Link
-                    to={
-                      activeStep.ctaTo === '/buat-laporan' && user && user.role !== 'pelapor'
-                        ? getDashboardRouteForRole(user.role)
-                        : activeStep.ctaTo
-                    }
-                    className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-ink-950 px-5 py-2.5 text-xs font-bold whitespace-nowrap text-white transition-colors hover:bg-emerald-800"
-                  >
-                    {activeStep.ctaTo === '/buat-laporan' && user && user.role !== 'pelapor'
-                      ? 'Buka Dashboard Petugas'
-                      : activeStep.ctaLabel}
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
+                key={kec}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink-950 transition-colors hover:border-emerald-700/40"
+              >
+                <span className="font-mono text-[10px] font-bold text-slate-400 tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="truncate">{kec}</span>
               </div>
-
-              {/* Formal specification ledger */}
-              <div className="flex flex-col justify-between gap-4 border-t border-slate-200/80 bg-slate-50/80 p-5 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:p-7">
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3 border-b border-slate-200/80 pb-3.5">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-700">
-                      <UserCheck className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] font-bold tracking-[0.12em] text-slate-500 uppercase">
-                        Penanggung Jawab
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-ink-950">{activeStep.actor}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-700">
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] font-bold tracking-[0.12em] text-slate-500 uppercase">
-                        Bukti Resmi yang Diterima
-                      </p>
-                      <p className="mt-0.5 text-[13px] leading-snug text-slate-700">
-                        {activeStep.output}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] font-bold tracking-[0.08em] text-slate-500 uppercase">
-                    <span>Progres Alur</span>
-                    <span className="text-emerald-800 tabular-nums">
-                      {Math.round(((activeStepIdx + 1) / TRANSPARENCY_STEPS.length) * 100)}%
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full w-full origin-left rounded-full bg-emerald-600 transition-transform duration-500 ease-out"
-                      style={{
-                        transform: `scaleX(${(activeStepIdx + 1) / TRANSPARENCY_STEPS.length})`,
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
-      )}
 
       {/* News */}
       {showNews && (
@@ -1100,21 +944,21 @@ export function HomePage() {
           <div className="grid gap-3 md:grid-cols-3 md:gap-4">
             <Reveal>
               <Link
-                to="/buat-laporan"
+                to={user ? getDashboardRouteForRole(user.role) : '/masuk'}
                 className="group flex h-full items-center gap-3.5 rounded-xl bg-ink-950 px-4 py-3.5 text-white transition-colors hover:bg-ink-900"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mint-400 text-ink-950">
-                  <FileEdit className="h-4.5 w-4.5" aria-hidden="true" />
+                  <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-[10px] font-semibold tracking-wide text-mint-300 uppercase">
-                    Formulir warga
+                    Akses Internal
                   </span>
                   <span className="font-display block truncate text-sm font-bold text-white lg:text-[15px]">
-                    Buat laporan pengaduan
+                    {user ? 'Buka Dashboard Petugas' : 'Masuk Anggota / Admin'}
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-slate-300">
-                    Kirim aduan disertai foto dan titik lokasi.
+                    Absensi biometrik, logistik, bendahara &amp; laporan.
                   </span>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-mint-300 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -1123,21 +967,21 @@ export function HomePage() {
 
             <Reveal delay={0.07}>
               <Link
-                to="/cek-status"
+                to="/peta-rawan-bencana"
                 className="group flex h-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-emerald-700/50"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100">
-                  <Search className="h-4.5 w-4.5" aria-hidden="true" />
+                  <MapIcon className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
-                    Pelacakan publik
+                    Pemantauan Wilayah
                   </span>
                   <span className="font-display block truncate text-sm font-bold text-ink-950 lg:text-[15px]">
-                    Cek status laporan Anda
+                    Peta Rawan Bencana
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-slate-500">
-                    Lacak nomor tiket atau pindai QR resi.
+                    Sebaran titik rawan 30 Kecamatan Kota Bandung.
                   </span>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" aria-hidden="true" />
@@ -1146,21 +990,21 @@ export function HomePage() {
 
             <Reveal delay={0.14}>
               <Link
-                to="/layanan-pengaduan-langsung"
+                to="/statistik"
                 className="group flex h-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-amber-600/50"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-100">
-                  <MessageSquareText className="h-4.5 w-4.5" aria-hidden="true" />
+                  <AlertTriangle className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-[10px] font-semibold tracking-wide text-amber-700 uppercase">
-                    Respon cepat
+                    Data Kebencanaan
                   </span>
                   <span className="font-display block truncate text-sm font-bold text-ink-950 lg:text-[15px]">
-                    Pengaduan langsung
+                    Statistik &amp; Rekap Data
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-slate-500">
-                    Obrolan langsung dengan admin piket Mako.
+                    Ringkasan kejadian bencana se-Kota Bandung.
                   </span>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-600" aria-hidden="true" />

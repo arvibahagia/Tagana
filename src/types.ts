@@ -49,6 +49,39 @@ export const TAGANA_ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   pelapor: 'Akses laporan dan pelacakan status.',
 };
 
+export const KECAMATAN_BANDUNG_LIST: string[] = [
+  'Andir',
+  'Antapani',
+  'Arcamanik',
+  'Astanaanyar',
+  'Babakan Ciparay',
+  'Bandung Kidul',
+  'Bandung Kulon',
+  'Bandung Wetan',
+  'Batununggal',
+  'Bojongloa Kaler',
+  'Bojongloa Kidul',
+  'Buahbatu',
+  'Cibeunying Kaler',
+  'Cibeunying Kidul',
+  'Cibiru',
+  'Cicendo',
+  'Cidadap',
+  'Cinambo',
+  'Coblong',
+  'Gedebage',
+  'Kiaracondong',
+  'Lengkong',
+  'Mandalajati',
+  'Panyileukan',
+  'Rancasari',
+  'Regol',
+  'Sukajadi',
+  'Sukasari',
+  'Sumur Bandung',
+  'Ujungberung',
+];
+
 export type AccountStatus = 'Aktif' | 'Nonaktif' | 'Ditangguhkan';
 
 export type OfficerStage = 'Menuju Lokasi' | 'Sedang Ditangani' | 'Selesai';

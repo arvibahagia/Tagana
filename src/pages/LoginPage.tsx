@@ -393,12 +393,9 @@ export function LoginPage() {
             <div className="min-w-0 flex-1 space-y-1">
               <p className="break-words font-medium">{error}</p>
               {notRegisteredError && (
-                <Link
-                  to="/daftar"
-                  className="inline-block text-xs font-bold text-emerald-800 underline hover:text-emerald-950"
-                >
-                  Daftar akun baru sekarang →
-                </Link>
+                <p className="text-xs font-semibold text-red-700">
+                  Akun dibuat oleh Super Admin TAGANA Kota Bandung.
+                </p>
               )}
             </div>
           </div>
@@ -556,15 +553,10 @@ export function LoginPage() {
           >
             Lupa kata sandi?
           </button>
-          {!maintenance.enabled && (
-            <>
-              <span className="mx-2 text-slate-300">·</span>
-              Belum punya akun?{' '}
-              <Link to="/daftar" className="font-bold text-emerald-800 hover:underline">
-                Daftar sekarang
-              </Link>
-            </>
-          )}
+          <span className="mx-2 text-slate-300">·</span>
+          <span className="text-slate-500">
+            Portal internal khusus Anggota &amp; Admin TAGANA Kota Bandung
+          </span>
         </p>
       </div>
       <ForgotPasswordModal

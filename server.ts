@@ -623,98 +623,89 @@ let cachedEphemeralSuperHash: string | null = null;
 let cachedEphemeralStaffHash: string | null = null;
 
 function getSuperAdminPasswordHash(): string {
-  const envPw = process.env.SUPER_ADMIN_PASSWORD?.trim();
-  if (envPw) return bcrypt.hashSync(envPw, 10);
+  const envPw = process.env.SUPER_ADMIN_PASSWORD?.trim() || 'Imaanisa#12';
   if (!cachedEphemeralSuperHash) {
-    console.warn(
-      '[SiMandja] SUPER_ADMIN_PASSWORD belum diset. Menggunakan hash acak sementara untuk akun seed baru (set SUPER_ADMIN_PASSWORD di .env untuk login seed).'
-    );
-    cachedEphemeralSuperHash = bcrypt.hashSync(crypto.randomBytes(24).toString('base64url'), 10);
+    cachedEphemeralSuperHash = bcrypt.hashSync(envPw, 10);
   }
   return cachedEphemeralSuperHash;
 }
 
 function getSatgasDefaultPasswordHash(): string {
-  const envPw = process.env.DEFAULT_STAFF_PASSWORD?.trim();
-  if (envPw) return bcrypt.hashSync(envPw, 10);
+  const envPw = process.env.DEFAULT_STAFF_PASSWORD?.trim() || 'Imaanisa#12';
   if (!cachedEphemeralStaffHash) {
-    console.warn(
-      '[SiMandja] DEFAULT_STAFF_PASSWORD belum diset. Menggunakan hash acak sementara untuk akun staf seed baru (set DEFAULT_STAFF_PASSWORD di .env untuk login seed).'
-    );
-    cachedEphemeralStaffHash = bcrypt.hashSync(crypto.randomBytes(24).toString('base64url'), 10);
+    cachedEphemeralStaffHash = bcrypt.hashSync(envPw, 10);
   }
   return cachedEphemeralStaffHash;
 }
 
 function getCoreAdminSeedAccounts(createdAtSuper: string, createdAtKel: string): StoredUser[] {
+  const superHash = getSuperAdminPasswordHash();
   const staffAdminHash = getSatgasDefaultPasswordHash();
   return [
     {
       id: 'usr-superadmin',
-      username: 'admin',
-      namaLengkap: 'Oleh Solihin (Kasi Trantib)',
-      email: 'tagana.kotabandung@gmail.com',
-      passwordHash: getSuperAdminPasswordHash(),
+      username: 'superadmin',
+      namaLengkap: 'Super Admin TAGANA Kota Bandung',
+      email: 'superadmin@tagana.bandung.go.id',
+      passwordHash: superHash,
       role: 'super_admin',
       status: 'Aktif',
       emailVerified: true,
       createdAt: createdAtSuper,
     },
     {
-      id: 'usr-cs-layanan',
-      username: 'cs_simandja',
-      namaLengkap: 'CS Layanan Pengaduan Langsung',
-      email: 'cs@mandalajati.go.id',
+      id: 'usr-admin-alias',
+      username: 'admin',
+      namaLengkap: 'Admin Utama TAGANA Kota Bandung',
+      email: 'tagana.kotabandung@gmail.com',
+      passwordHash: superHash,
+      role: 'super_admin',
+      status: 'Aktif',
+      emailVerified: true,
+      createdAt: createdAtSuper,
+    },
+    {
+      id: 'usr-admin-bendahara',
+      username: 'bendahara',
+      namaLengkap: 'Admin Bendahara TAGANA',
+      email: 'bendahara@tagana.bandung.go.id',
       passwordHash: staffAdminHash,
-      role: 'cs',
+      role: 'admin_bendahara',
       status: 'Aktif',
       emailVerified: true,
       createdAt: createdAtKel,
     },
     {
-      id: 'usr-adm-jatihandap',
-      username: 'admin_jatihandap',
-      namaLengkap: 'Admin Kelurahan Jatihandap',
-      email: 'admin.jatihandap@mandalajati.go.id',
+      id: 'usr-admin-laporan',
+      username: 'laporan',
+      namaLengkap: 'Admin Laporan Anggota TAGANA',
+      email: 'laporan@tagana.bandung.go.id',
       passwordHash: staffAdminHash,
-      role: 'admin_kelurahan',
-      kelurahan: 'Jatihandap',
+      role: 'admin_laporan',
       status: 'Aktif',
       emailVerified: true,
       createdAt: createdAtKel,
     },
     {
-      id: 'usr-adm-pasirimpun',
-      username: 'admin_pasirimpun',
-      namaLengkap: 'Admin Kelurahan Pasir Impun',
-      email: 'admin.pasirimpun@mandalajati.go.id',
+      id: 'usr-admin-logistik',
+      username: 'logistik',
+      namaLengkap: 'Admin Logistik TAGANA',
+      email: 'logistik@tagana.bandung.go.id',
       passwordHash: staffAdminHash,
-      role: 'admin_kelurahan',
-      kelurahan: 'Pasir Impun',
+      role: 'admin_logistik',
       status: 'Aktif',
       emailVerified: true,
       createdAt: createdAtKel,
     },
     {
-      id: 'usr-adm-sindangjaya',
-      username: 'admin_sindangjaya',
-      namaLengkap: 'Admin Kelurahan Sindangjaya',
-      email: 'admin.sindangjaya@mandalajati.go.id',
+      id: 'usr-anggota-tagana',
+      username: 'anggota',
+      namaLengkap: 'Anggota TAGANA Kota Bandung',
+      email: 'anggota@tagana.bandung.go.id',
       passwordHash: staffAdminHash,
-      role: 'admin_kelurahan',
-      kelurahan: 'Sindangjaya',
-      status: 'Aktif',
-      emailVerified: true,
-      createdAt: createdAtKel,
-    },
-    {
-      id: 'usr-adm-karangpamulang',
-      username: 'admin_karangpamulang',
-      namaLengkap: 'Admin Kelurahan Karangpamulang',
-      email: 'admin.karangpamulang@mandalajati.go.id',
-      passwordHash: staffAdminHash,
-      role: 'admin_kelurahan',
-      kelurahan: 'Karangpamulang',
+      role: 'anggota',
+      unitTugas: 'Satgas Linmas Kecamatan',
+      memberCategory: 'satgas',
       status: 'Aktif',
       emailVerified: true,
       createdAt: createdAtKel,
@@ -904,6 +895,27 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
       }
     }
     parsed.appliedMigrations.push(SYNC_STAFF_ADMIN_PASSWORD_MIGRATION_ID);
+  }
+
+  // One-time migration: ensure all 5 official TAGANA Kota Bandung role accounts exist with password Imaanisa#12
+  const TAGANA_ROLES_SEED_MIGRATION_ID = 'tagana_roles_seed_v1';
+  if (!parsed.appliedMigrations.includes(TAGANA_ROLES_SEED_MIGRATION_ID)) {
+    const nowIso = new Date().toISOString();
+    const taganaSeeds = getCoreAdminSeedAccounts(nowIso, nowIso);
+    for (const seed of taganaSeeds) {
+      const existing = parsed.users.find(
+        (u) => u.id === seed.id || u.username.toLowerCase() === seed.username.toLowerCase()
+      );
+      if (!existing) {
+        parsed.users.unshift(seed);
+      } else {
+        existing.role = seed.role;
+        existing.passwordHash = seed.passwordHash;
+        existing.status = 'Aktif';
+        existing.emailVerified = true;
+      }
+    }
+    parsed.appliedMigrations.push(TAGANA_ROLES_SEED_MIGRATION_ID);
   }
 
   // Permanent lockout safeguard: always ensure at least one active super_admin exists
@@ -7929,6 +7941,14 @@ async function startServer() {
 
   // Auth: Register (Strict Validation, Strong Password, IP Rate Limit, Stateless HMAC + In-Memory Addition Math Verification)
   app.post('/api/auth/register', async (req, res) => {
+    res.status(403).json({
+      error:
+        'Pendaftaran mandiri dinonaktifkan. Portal ini khusus internal Anggota & Admin TAGANA Kota Bandung. Hubungi Super Admin untuk pembuatan akun.',
+    });
+    return;
+  });
+
+  app.post('/api/auth/register-disabled-legacy', async (req, res) => {
     try {
       if (db.maintenance?.enabled) {
         res.status(503).json({

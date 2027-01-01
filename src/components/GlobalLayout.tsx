@@ -451,13 +451,11 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
       ];
     }
     return [
-      { to: '/buat-laporan', label: 'Buat Laporan' },
       { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
       { to: '/informasi-publik', label: 'Informasi Publik' },
-      { to: '/cek-status', label: 'Cek Status' },
-      { to: '/statistik', label: 'Statistik' },
-      { to: '/tentang', label: 'Tentang' },
-      { to: '/pusat-bantuan', label: 'Pusat Bantuan' },
+      { to: '/statistik', label: 'Statistik Bencana' },
+      { to: '/tentang', label: 'Tentang TAGANA' },
+      { to: '/pusat-bantuan', label: 'Kontak Mako' },
       ...dynamicExtras,
     ];
   })();
@@ -559,18 +557,10 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                   <Link
                     to="/masuk"
                     onClick={closeAllHeaderOverlays}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white xl:px-3.5 xl:py-2 xl:text-[13px]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-mint-400 px-3.5 py-2 text-[12px] font-bold whitespace-nowrap text-ink-950 transition-all hover:bg-mint-300 xl:px-4 xl:py-2.5 xl:text-[13px]"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     Masuk
-                  </Link>
-                  <Link
-                    to="/daftar"
-                    onClick={closeAllHeaderOverlays}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-mint-400 px-3 py-2 text-[12px] font-bold whitespace-nowrap text-ink-950 transition-all hover:bg-mint-300 xl:px-4 xl:py-2.5 xl:text-[13px]"
-                  >
-                    <UserPlus className="h-3.5 w-3.5" />
-                    Daftar
                   </Link>
                 </>
               )}
@@ -929,22 +919,13 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                         </button>
                       </>
                     ) : (
-                      <>
-                        <Link
-                          to="/masuk"
-                          onClick={closeAllHeaderOverlays}
-                          className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-slate-200"
-                        >
-                          Masuk
-                        </Link>
-                        <Link
-                          to="/daftar"
-                          onClick={closeAllHeaderOverlays}
-                          className="rounded-xl bg-mint-400 px-4 py-2.5 text-sm font-bold text-ink-950"
-                        >
-                          Daftar Akun
-                        </Link>
-                      </>
+                      <Link
+                        to="/masuk"
+                        onClick={closeAllHeaderOverlays}
+                        className="col-span-2 rounded-xl bg-mint-400 px-4 py-2.5 text-center text-sm font-bold text-ink-950"
+                      >
+                        Masuk Anggota / Admin
+                      </Link>
                     )}
                   </div>
                 </div>
@@ -1564,10 +1545,10 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                   </Link>
                 ) : (
                   <Link
-                    to="/buat-laporan"
+                    to="/masuk"
                     className="inline-flex items-center gap-2 rounded-xl bg-mint-400 px-5 py-3 text-sm font-bold text-ink-950 shadow-lg shadow-mint-500/20 transition-transform"
                   >
-                    Buat Laporan Sekarang
+                    Masuk Portal Anggota / Admin
                     <ArrowUp className="h-4 w-4 rotate-45" />
                   </Link>
                 )}
@@ -1689,20 +1670,20 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                     <>
                       <li>
                         <Link
-                          to="/buat-laporan"
+                          to="/peta-rawan-bencana"
                           className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
                         >
                           <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Buat Laporan Kejadian
+                          Peta Rawan Bencana
                         </Link>
                       </li>
                       <li>
                         <Link
-                          to="/cek-status"
+                          to="/statistik"
                           className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
                         >
                           <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Cek Status
+                          Statistik Bencana
                         </Link>
                       </li>
                       <li>
@@ -1945,28 +1926,12 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
         </footer>
       )}
 
-      {!isDedicatedMaintenanceScreen &&
-        !isStaffUser &&
-        location.pathname !== '/cs' &&
-        location.pathname !== '/layanan-pengaduan-langsung' &&
-        location.pathname !== '/live-agent' && (
-          <React.Suspense fallback={null}>
-            <FloatingLiveChat />
-          </React.Suspense>
-        )}
-
       {showBackToTop && !isDedicatedMaintenanceScreen && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Kembali ke atas"
-          className={`no-print fixed right-4 sm:right-6 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-ink-950 text-white shadow-xl ring-1 ring-white/10 transition-colors hover:bg-ink-800 ${
-            !isStaffUser &&
-            location.pathname !== '/layanan-pengaduan-langsung' &&
-            location.pathname !== '/live-agent'
-              ? 'bottom-24 sm:bottom-28'
-              : 'bottom-4 sm:bottom-5'
-          }`}
+          className="no-print fixed right-4 bottom-4 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-ink-950 text-white shadow-xl ring-1 ring-white/10 transition-colors hover:bg-ink-800 sm:right-6 sm:bottom-5"
         >
           <ArrowUp className="h-4 w-4" />
         </button>

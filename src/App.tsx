@@ -237,11 +237,11 @@ function AppRoutes() {
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/daftar" element={<RegisterPage />} />
+        <Route path="/daftar" element={<Navigate to="/masuk" replace />} />
         <Route path="/masuk" element={<LoginPage />} />
         <Route path="/reset-sandi" element={<ResetPasswordPage />} />
-        <Route path="/buat-laporan" element={<CreateReportPage />} />
-        <Route path="/lapor" element={<Navigate to="/buat-laporan" replace />} />
+        <Route path="/buat-laporan" element={<Navigate to="/masuk" replace />} />
+        <Route path="/lapor" element={<Navigate to="/masuk" replace />} />
         <Route path="/peta-rawan-bencana" element={<PetaRawanBencanaPage />} />
         <Route path="/informasi-publik" element={<PublicInfoPage />} />
         <Route path="/informasi-publik/:slug" element={<PublicInfoPage />} />
@@ -249,19 +249,19 @@ function AppRoutes() {
         <Route path="/pusat-bantuan" element={<ContactPage />} />
         <Route path="/kontak" element={<Navigate to="/pusat-bantuan" replace />} />
         <Route path="/hubungi-kami" element={<ContactPage />} />
-        <Route path="/layanan-pengaduan-langsung" element={<LiveAgentPage />} />
-        <Route path="/live-agent" element={<LiveAgentPage />} />
-        <Route path="/cek-status" element={<TrackStatusPage />} />
-        <Route path="/cek-status/:ticketId" element={<TrackStatusPage />} />
-        <Route path="/lacak" element={<Navigate to="/cek-status" replace />} />
-        <Route path="/lacak/:ticketId" element={<Navigate to="/cek-status" replace />} />
+        <Route path="/layanan-pengaduan-langsung" element={<Navigate to="/" replace />} />
+        <Route path="/live-agent" element={<Navigate to="/" replace />} />
+        <Route path="/cek-status" element={<Navigate to="/" replace />} />
+        <Route path="/cek-status/:ticketId" element={<Navigate to="/" replace />} />
+        <Route path="/lacak" element={<Navigate to="/" replace />} />
+        <Route path="/lacak/:ticketId" element={<Navigate to="/" replace />} />
         <Route path="/statistik" element={<StatsPage />} />
         <Route path="/dashboard" element={<UserDashboardPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
         <Route path="/anggota" element={<AnggotaDashboardPage />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin-kelurahan" element={<AdminDashboardPage />} />
-        <Route path="/cs" element={<CsDashboardPage />} />
+        <Route path="/cs" element={<Navigate to="/admin" replace />} />
         <Route path="/admin/postingan" element={<AdminPostsPage />} />
         <Route path="/admin/tambah-postingan" element={<AdminCreatePostPage />} />
         <Route path="/admin/edit-postingan/:id" element={<AdminEditPostPage />} />
