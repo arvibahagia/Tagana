@@ -6,10 +6,10 @@ import { EMERGENCY_CONTACTS } from '../lib/emergencyContacts';
 
 const KELURAHAN_POSKO = [
   { name: 'Posko Kota Bandung', area: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung', note: 'Koordinasi Lintas Kelurahan 24 Jam' },
-  { name: 'Posko Kel. Jatihandap', area: 'Wilayah Kelurahan Jatihandap', note: 'Ketua FK.TAGANA & Satlinmas Jatihandap' },
-  { name: 'Posko Kel. Pasir Impun', area: 'Wilayah Kelurahan Pasir Impun', note: 'Ketua FK.TAGANA & Satlinmas Pasir Impun' },
-  { name: 'Posko Kel. Sindangjaya', area: 'Wilayah Kelurahan Sindangjaya', note: 'Ketua FK.TAGANA & Satlinmas Sindangjaya' },
-  { name: 'Posko Kel. Karangpamulang', area: 'Wilayah Kelurahan Karangpamulang', note: 'Ketua FK.TAGANA & Satlinmas Karangpamulang' },
+  { name: 'Posko Wilayah Bandung Utara', area: 'Cidadap, Sukasari, Coblong, Cibeunying Kaler', note: 'Koordinasi Kesiapsiagaan Longsor & Banjir Bandang' },
+  { name: 'Posko Wilayah Bandung Timur', area: 'Rancasari, Gedebage, Cibiru, Ujungberung, Mandalajati', note: 'Koordinasi Mako TAGANA Kota Bandung & Dapur Umum' },
+  { name: 'Posko Wilayah Bandung Selatan', area: 'Buahbatu, Bandung Kidul, Regol, Lengkong, Batununggal', note: 'Koordinasi Genangan & Logistik Bencana' },
+  { name: 'Posko Wilayah Bandung Barat & Tengah', area: 'Andir, Cicendo, Sukajadi, Bandung Kulon, Bandung Wetan', note: 'Koordinasi Evakuasi & Penanganan Darurat' },
 ];
 
 export function EmergencyPage() {
@@ -129,7 +129,7 @@ width={640} height={400} />
               className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              Live Chat Posko SiMandja
+              Kontak Siaga Mako TAGANA
             </Link>
             <Link
               to="/peta-rawan-bencana"

@@ -32,10 +32,10 @@ export function MaintenancePage() {
             <LinmasEmblem className="h-9 w-9 shrink-0 sm:h-11 sm:w-11 lg:h-12 lg:w-12" />
             <div className="min-w-0">
               <p className="truncate font-mono text-[10px] font-bold tracking-[0.16em] text-mint-400 uppercase sm:text-[11px]">
-                TAGANA Kota Bandung · Mandalajati
+                TAGANA Kota Bandung · Dinas Sosial
               </p>
               <p className="mt-0.5 truncate text-[11px] text-slate-400 sm:text-xs">
-                Satgas Linmas · Pemerintah Kota Bandung
+                Taruna Siaga Bencana · 30 Kecamatan Kota Bandung
               </p>
             </div>
           </div>

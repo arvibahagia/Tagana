@@ -70,7 +70,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
     toggles: [
       {
         key: 'home.factsStrip',
-        label: 'Tampilkan baris info operasional (Piket 24 Jam, 4 Kelurahan, dll.)',
+        label: 'Tampilkan baris info operasional (Piket 24 Jam, 30 Kecamatan)',
       },
       {
         key: 'home.ticker',
@@ -118,7 +118,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'footer.desc',
         label: 'Deskripsi Footer CTA',
         placeholder:
-          'Satu laporan warga bisa mencegah gangguan yang lebih besar. Tim piket Satgas Linmas siap menerima dan menindaklanjuti aduan Anda.',
+          'Taruna Siaga Bencana (TAGANA) Kota Bandung — Sigap Tanggap di 30 Kecamatan se-Kota Bandung.',
         multiline: true,
       },
     ],
@@ -133,7 +133,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
       },
       {
         key: 'footer.kelurahanChips',
-        label: 'Tampilkan badge 4 kelurahan di footer',
+        label: 'Tampilkan badge wilayah di footer',
       },
       {
         key: 'footer.officialCards',
@@ -167,7 +167,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
       {
         key: 'about.accent',
         label: 'Kata Sorotan Judul',
-        placeholder: 'Mandalajati.',
+        placeholder: 'Kota Bandung.',
       },
       {
         key: 'about.desc',
@@ -197,7 +197,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
       {
         key: 'contact.accent',
         label: 'Kata Sorotan Judul',
-        placeholder: 'Mandalajati.',
+        placeholder: 'Kota Bandung.',
       },
       {
         key: 'contact.desc',
@@ -277,7 +277,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'stats.desc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Ringkasan performa respons, rasio penyelesaian kasus, klasifikasi gangguan trantibum, dan peta daerah rawan di 4 kelurahan Kota Bandung.',
+          'Ringkasan data kebencanaan, performa respons, dan pemetaan wilayah rawan di seluruh 30 Kecamatan Kota Bandung.',
         multiline: true,
       },
     ],

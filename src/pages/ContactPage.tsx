@@ -93,7 +93,7 @@ export function ContactPage() {
           <>
             {getPageText(siteConfig, 'contact.title', 'Hubungi piket Mako')}{' '}
             <span className="text-mint-300">
-              {getPageText(siteConfig, 'contact.accent', 'Mandalajati.')}
+              {getPageText(siteConfig, 'contact.accent', 'Kota Bandung.')}
             </span>
           </>
         }
@@ -367,13 +367,13 @@ export function ContactPage() {
               </span>
               <div>
                 <h3 className="font-display text-sm font-bold text-ink-950">
-                  Markas Komando (Mako) Satgas Linmas
+                  Markas Komando (Mako) TAGANA Kota Bandung
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   {siteConfig.officialAddress}
                 </p>
                 <p className="mt-2 text-[11px] text-slate-500">
-                  Melayani warga Kelurahan Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.
+                  Melayani kesiapsiagaan bencana di seluruh 30 Kecamatan Kota Bandung.
                 </p>
               </div>
             </div>

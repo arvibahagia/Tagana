@@ -17,7 +17,7 @@ const STEPS = [
   {
     icon: Clock,
     title: '3. Verifikasi & Disposisi Petugas',
-    desc: 'Admin Kelurahan atau Super Admin Kecamatan memverifikasi laporan lalu menugaskan Satgas Linmas / Satlinmas setempat untuk tindak lanjut.',
+    desc: 'Admin Laporan Anggota memverifikasi laporan Assessment, Kegiatan & Piket anggota lalu meneruskannya otomatis ke Bendahara (Rp 150.000/giat).',
   },
   {
     icon: Search,

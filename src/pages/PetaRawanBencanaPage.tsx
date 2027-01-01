@@ -1071,7 +1071,7 @@ export function PetaRawanBencanaPage() {
                     {selectedItem.kind === 'posko' && (
                       <>
                         <span className="inline-block rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                          Posko Siaga Satgas Linmas
+                          Posko Siaga TAGANA Kota Bandung
                         </span>
                         <h3 className="text-sm font-bold text-slate-900">
                           {selectedItem.item.name}

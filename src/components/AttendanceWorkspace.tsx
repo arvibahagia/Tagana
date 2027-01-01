@@ -2066,7 +2066,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
               <label className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 cursor-pointer">
                 <span className="flex items-center gap-2 text-xs font-bold text-slate-800">
                   <Briefcase className="h-4 w-4 text-sky-700" />
-                  Mode Dinas Luar (Luar Wilayah Mandalajati)
+                  Mode Dinas Luar (Luar Radius Mako TAGANA)
                 </span>
                 <input
                   type="checkbox"
@@ -2188,8 +2188,8 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       {isLinmasRwMember(user)
                         ? `Linmas RW ${user.rw || '-'} · Kel. ${user.kelurahan || lockedUnitTugas}`
                         : lockedUnitTugas === 'Satgas Linmas Kecamatan'
-                          ? 'Satgas Linmas Kecamatan'
-                          : `Satlinmas Kelurahan ${lockedUnitTugas}`}
+                          ? 'TAGANA Kota Bandung'
+                          : `Posko Wilayah ${lockedUnitTugas}`}
                     </span>
                     <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   </div>
@@ -2813,8 +2813,8 @@ width={48} height={48} />
                           <span aria-hidden="true" className="text-slate-400">·</span>
                           <span className="font-semibold text-emerald-800">
                             {displayUnit === 'Satgas Linmas Kecamatan'
-                              ? 'Satgas Linmas Kecamatan'
-                              : `Satlinmas Kel. ${displayUnit}`}
+                              ? 'TAGANA Kota Bandung'
+                              : `Posko Wilayah ${displayUnit}`}
                           </span>
                           <span aria-hidden="true" className="text-slate-400">·</span>
                           <span className="font-mono font-semibold text-slate-700">

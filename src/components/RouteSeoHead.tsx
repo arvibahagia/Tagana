@@ -10,7 +10,7 @@ interface SeoMeta {
 const DEFAULT_META: SeoMeta = {
   title: 'TAGANA Kota Bandung - Taruna Siaga Bencana',
   description:
-    'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung. Melayani pengaduan Trantibum, kebencanaan, keamanan lingkungan, dan bantuan sosial di Kelurahan Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.',
+    'Portal resmi Taruna Siaga Bencana (TAGANA) Kota Bandung, Dinas Sosial. Melayani kesiapsiagaan bencana, logistik sosial, bendahara, dan absensi anggota di 30 Kecamatan Kota Bandung.',
 };
 
 const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
@@ -44,7 +44,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     meta: {
       title: 'Peta Rawan Bencana - TAGANA Kota Bandung',
       description:
-        'Pemantauan cuaca dan sebaran titik rawan bencana wilayah Kota Bandung (Jatihandap, Pasir Impun, Sindangjaya, Karangpamulang).',
+        'Pemantauan cuaca dan sebaran titik rawan bencana di seluruh 30 Kecamatan Kota Bandung.',
     },
   },
   {
@@ -82,7 +82,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
   {
     match: (p) => p === '/tentang',
     meta: {
-      title: 'Tentang Satgas Linmas - TAGANA Kota Bandung',
+      title: 'Tentang TAGANA - TAGANA Kota Bandung',
       description:
         'Profil, tugas pokok, dan struktur layanan TAGANA Kota Bandung.',
     },

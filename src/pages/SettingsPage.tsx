@@ -494,7 +494,7 @@ export function SettingsPage() {
               <h1 className="font-display mt-1.5 text-2xl font-extrabold">Profil &amp; Data Diri</h1>
               <p className="mt-1 text-xs text-slate-400">
                 {isLinmasRw
-                  ? 'Kelola foto profil (otomatis untuk KTA Linmas RW), wilayah Kelurahan & RW, nomor KTA, email, dan kata sandi.'
+                  ? 'Kelola foto profil, email, dan kata sandi akun TAGANA Kota Bandung Anda.'
                   : 'Kelola foto profil, data diri, alamat email, serta kata sandi akun Anda.'}
               </p>
             </div>
@@ -631,7 +631,7 @@ width={64} height={64} />
                   {isAnggota ? (
                     <p className="mt-1 text-[11px] text-slate-500">
                       {isKecamatanScope
-                        ? 'Khusus Satgas Kecamatan: kelurahan hanya dipakai sebagai acuan kode desa/kelurahan pada nomor KTA (satuan tugas tetap Satgas Linmas Kecamatan).'
+                        ? 'Akun resmi anggota TAGANA Kota Bandung (cakupan 30 Kecamatan).'
                         : 'Wajib dipilih sebagai acuan kelurahan tugas dan kode wilayah pada nomor KTA Anda.'}
                     </p>
                   ) : isKelurahanLocked ? (
@@ -645,7 +645,7 @@ width={64} height={64} />
               {isLinmasRw && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Wilayah RW (Khusus Linmas RW)
+                    Catatan Wilayah (Opsional)
                   </label>
                   <input
                     type="text"

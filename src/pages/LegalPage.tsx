@@ -7,7 +7,7 @@ export function PrivasiContent() {
   return (
     <div className="space-y-8">
       <p className="text-slate-600">
-        TAGANA Kota Bandung dikelola oleh Dinas Sosial Kota Bandung melalui Satgas Linmas di Kota
+        TAGANA Kota Bandung dikelola secara resmi oleh Dinas Sosial Kota Bandung untuk seluruh 30 Kecamatan di Kota
         Bandung. Saat Anda mendaftar atau mengirim laporan, sebagian data pribadi diperlukan agar
         petugas bisa memverifikasi kejadian dan menghubungi Anda kembali bila dibutuhkan. Kami tidak
         menjual atau membagikan data warga ke pihak ketiga untuk keperluan komersial.

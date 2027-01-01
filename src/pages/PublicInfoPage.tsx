@@ -596,11 +596,11 @@ export function PublicInfoPage() {
   return (
     <div className="theme-page-bg">
       <PageHero
-        eyebrow="Publikasi Resmi Satgas Linmas"
+        eyebrow="Publikasi Resmi TAGANA Kota Bandung"
         title={
           <>
             Informasi publik untuk{' '}
-            <span className="text-mint-300">warga Mandalajati.</span>
+            <span className="text-mint-300">Kota Bandung.</span>
           </>
         }
         description="Berita lapangan, pengumuman kewaspadaan bencana, jadwal patroli Trantibum, dan sosialisasi layanan masyarakat."

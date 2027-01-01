@@ -287,7 +287,7 @@ export function HomePage() {
     {
       label: 'Total Laporan Masuk',
       value: stats?.total,
-      hint: 'Mencakup 4 kelurahan',
+      hint: 'Mencakup 30 kecamatan Kota Bandung',
       icon: ClipboardList,
       tone: 'slate' as const,
       meta: 'Semua waktu',
@@ -574,7 +574,7 @@ export function HomePage() {
                   Rekap aduan yang bisa <span className="text-gradient-ink">Anda cek.</span>
                 </>
               }
-              description="Jumlah laporan masuk, yang sudah selesai, dan sebaran aduan di 4 kelurahan Kota Bandung."
+              description="Ringkasan data kebencanaan dan sebaran titik rawan di seluruh 30 Kecamatan Kota Bandung."
               action={
                 <Link
                   to="/statistik"
