@@ -54,16 +54,7 @@ export interface ResolvedThemeInfo {
   decorationLevel: ThemeDecorationLevel;
 }
 
-export const THEME_IDS: ThemeId[] = [
-  'default',
-  'ramadhan',
-  'idul-fitri',
-  'kemerdekaan',
-  'natal',
-  'tahun-baru',
-  'imlek',
-  'linmas-mendagri',
-];
+export const THEME_IDS: ThemeId[] = ['default'];
 
 export const THEME_DECORATION_LEVELS: ThemeDecorationLevel[] = ['full', 'minimal', 'colors'];
 
@@ -284,6 +275,25 @@ export function getNextScheduleEntry(
 }
 
 export function resolveEffectiveTheme(
+  _settings: ThemeSettings,
+  date: Date = new Date(),
+  _schedule: ThemeScheduleEntry[] = THEME_SCHEDULE
+): ResolvedThemeInfo {
+  const wibDate = getWibDateString(date);
+  return {
+    theme: 'default',
+    mode: 'manual',
+    greeting: '',
+    source: 'default',
+    wibDate,
+    activeScheduleEntry: null,
+    nextScheduleEntry: null,
+    showBanner: false,
+    decorationLevel: 'colors',
+  };
+}
+
+function _unusedResolveLegacy(
   settings: ThemeSettings,
   date: Date = new Date(),
   schedule: ThemeScheduleEntry[] = THEME_SCHEDULE
@@ -358,15 +368,13 @@ export function resolveEffectiveTheme(
 }
 
 export function applyThemeToDocument(
-  theme: ThemeId,
-  decorationLevel: ThemeDecorationLevel = 'full'
+  _theme?: ThemeId,
+  _decorationLevel: ThemeDecorationLevel = 'colors'
 ): void {
   if (typeof document === 'undefined') return;
-  const safeTheme = isValidThemeId(theme) ? theme : 'default';
-  const safeLevel = isValidDecorationLevel(decorationLevel) ? decorationLevel : 'full';
-  document.documentElement.setAttribute('data-theme', safeTheme);
-  document.documentElement.setAttribute('data-theme-decor', safeLevel);
-  const themeColor = THEME_META[safeTheme].themeColor;
+  document.documentElement.setAttribute('data-theme', 'default');
+  document.documentElement.setAttribute('data-theme-decor', 'colors');
+  const themeColor = THEME_META.default.themeColor;
   document.documentElement.style.backgroundColor = themeColor;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
@@ -374,12 +382,16 @@ export function applyThemeToDocument(
   }
 }
 
-export function saveThemeCache(theme: ThemeId, settings: ThemeSettings): void {
+export function saveThemeCache(_theme: ThemeId, settings: ThemeSettings): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(
       THEME_CACHE_STORAGE_KEY,
-      JSON.stringify({ theme, settings, cachedAt: Date.now() })
+      JSON.stringify({
+        theme: 'default',
+        settings: { ...settings, theme_mode: 'manual', active_manual_theme: 'default', show_theme_banner: false },
+        cachedAt: Date.now(),
+      })
     );
   } catch {
     // Ignore storage quota/privacy errors
@@ -388,16 +400,15 @@ export function saveThemeCache(theme: ThemeId, settings: ThemeSettings): void {
 
 export function loadThemeCache(): { theme: ThemeId; settings: ThemeSettings } | null {
   if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(THEME_CACHE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { theme?: unknown; settings?: unknown };
-    const theme = isValidThemeId(parsed?.theme) ? parsed.theme : 'default';
-    const settings = normalizeThemeSettings(parsed?.settings);
-    return { theme, settings };
-  } catch {
-    return null;
-  }
+  return {
+    theme: 'default',
+    settings: {
+      theme_mode: 'manual',
+      active_manual_theme: 'default',
+      show_theme_banner: false,
+      theme_decoration_level: 'colors',
+    },
+  };
 }
 
 export function formatScheduleDateRange(start: string, end: string): string {

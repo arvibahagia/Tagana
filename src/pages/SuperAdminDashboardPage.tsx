@@ -276,7 +276,7 @@ export function SuperAdminDashboardPage() {
                 Super Admin · TAGANA Kota Bandung
               </p>
               <h1 className="font-display mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Pusat Kendali &amp; CRUD Sistem
+                Command Center
               </h1>
               <p className="mt-1 text-sm text-slate-300">
                 Kelola seluruh modul TAGANA Kota Bandung: Pengguna (5 Role), Laporan Anggota,

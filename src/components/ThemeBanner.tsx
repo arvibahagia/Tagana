@@ -114,6 +114,10 @@ function ThemeOrnamentSvg({ theme }: { theme: ThemeId }) {
 }
 
 export function ThemeBanner() {
+  return null;
+}
+
+function _LegacyThemeBannerDisabled() {
   const { activeResolved, isPreviewActive, clearPreview } = useTheme();
   const dismissKey = `${THEME_BANNER_DISMISS_PREFIX}${activeResolved.theme}_${activeResolved.wibDate}`;
   const [dismissed, setDismissed] = useState(false);

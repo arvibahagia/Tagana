@@ -94,34 +94,11 @@
     <script>
       (function () {
         try {
-          var allowed = ['default', 'ramadhan', 'idul-fitri', 'kemerdekaan', 'natal', 'tahun-baru', 'imlek', 'linmas-mendagri'];
-          var bgMap = {
-            'default': '#0b192c',
-            'ramadhan': '#0a382b',
-            'idul-fitri': '#0d4630',
-            'kemerdekaan': '#7a111d',
-            'natal': '#0f3b2a',
-            'tahun-baru': '#0c1e4a',
-            'imlek': '#7d1111',
-            'linmas-mendagri': '#1f242b'
-          };
-          var theme = 'default';
-          if (window.__SIMANDJA_THEME__ && typeof window.__SIMANDJA_THEME__.theme === 'string' && allowed.indexOf(window.__SIMANDJA_THEME__.theme) !== -1) {
-            theme = window.__SIMANDJA_THEME__.theme;
-          } else {
-            var raw = window.localStorage.getItem('simandja_theme_cache_v1');
-            if (raw) {
-              var parsed = JSON.parse(raw);
-              if (parsed && typeof parsed.theme === 'string' && allowed.indexOf(parsed.theme) !== -1) {
-                theme = parsed.theme;
-              }
-            }
-          }
-          document.documentElement.setAttribute('data-theme', theme);
-          var themeBg = bgMap[theme] || bgMap['default'];
-          document.documentElement.style.backgroundColor = themeBg;
+          document.documentElement.setAttribute('data-theme', 'default');
+          document.documentElement.setAttribute('data-theme-decor', 'colors');
+          document.documentElement.style.backgroundColor = '#0b192c';
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', themeBg);
+          if (metaTheme) metaTheme.setAttribute('content', '#0b192c');
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'default');
         }
