@@ -71,6 +71,12 @@ const AdminCreatePostPage = lazyWithRetry(() =>
 const AdminDashboardPage = lazyWithRetry(() =>
   import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
+const BendaharaDashboardPage = lazyWithRetry(() =>
+  import('./pages/BendaharaDashboardPage').then((m) => ({ default: m.BendaharaDashboardPage }))
+);
+const LogistikDashboardPage = lazyWithRetry(() =>
+  import('./pages/LogistikDashboardPage').then((m) => ({ default: m.LogistikDashboardPage }))
+);
 const CsDashboardPage = lazyWithRetry(() =>
   import('./pages/CsDashboardPage').then((m) => ({ default: m.CsDashboardPage }))
 );
@@ -255,10 +261,12 @@ function AppRoutes() {
         <Route path="/cek-status/:ticketId" element={<Navigate to="/" replace />} />
         <Route path="/lacak" element={<Navigate to="/" replace />} />
         <Route path="/lacak/:ticketId" element={<Navigate to="/" replace />} />
-        <Route path="/statistik" element={<StatsPage />} />
+        <Route path="/statistik" element={<Navigate to="/peta-rawan-bencana" replace />} />
         <Route path="/dashboard" element={<UserDashboardPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
         <Route path="/anggota" element={<AnggotaDashboardPage />} />
+        <Route path="/bendahara" element={<BendaharaDashboardPage />} />
+        <Route path="/logistik" element={<LogistikDashboardPage />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin-kelurahan" element={<AdminDashboardPage />} />
         <Route path="/cs" element={<Navigate to="/admin" replace />} />

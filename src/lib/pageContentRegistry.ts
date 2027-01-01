@@ -62,7 +62,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'home.tickerItems',
         label: 'Daftar Teks Berjalan (pisahkan dengan baris baru)',
         placeholder:
-          'Pohon tumbang di jalan\nBanjir atau saluran air mampet\nGangguan keamanan lingkungan\nPatroli malam bersama warga',
+          'Banjir & luapan sungai\nTanah longsor & pergerakan tanah\nPohon tumbang & evakuasi jalur\nDapur umum lapangan (DUL)\nDistribusi logistik bantuan sosial\nPiket siaga 24 jam · 30 Kecamatan Kota Bandung',
         multiline: true,
         hint: 'Satu baris untuk satu kalimat di pita teks berjalan beranda.',
       },

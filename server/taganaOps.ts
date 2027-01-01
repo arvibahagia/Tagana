@@ -1,0 +1,707 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import type { Express, Request, Response, NextFunction } from 'express';
+
+export const MOBILIZATION_RATE_IDR = 150_000;
+
+export interface KasEntry {
+  id: string;
+  type: 'masuk' | 'keluar';
+  amount: number;
+  source: string;
+  description: string;
+  date: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface AutoExpenseItem {
+  id: string;
+  category: 'assessment' | 'kegiatan' | 'piket';
+  title: string;
+  actorName: string;
+  unitTugas?: string;
+  date: string;
+  amount: number;
+  sourceType: 'activity_report' | 'attendance';
+}
+
+export interface LogisticsItem {
+  id: string;
+  barcode: string;
+  name: string;
+  category: string;
+  stock: number;
+  unit: string;
+  minStock: number;
+  expiryDate?: string; // YYYY-MM-DD
+  location?: string;
+  updatedAt: string;
+}
+
+export interface LogisticsTransactionLine {
+  itemId: string;
+  barcode: string;
+  name: string;
+  qty: number;
+  unit: string;
+}
+
+export interface LogisticsTransaction {
+  id: string;
+  type: 'masuk' | 'keluar';
+  refCode: string;
+  destination: string;
+  notes: string;
+  items: LogisticsTransactionLine[];
+  actorName: string;
+  createdAt: string;
+}
+
+interface TaganaBendaharaStore {
+  kasEntries: KasEntry[];
+}
+
+interface TaganaLogistikStore {
+  items: LogisticsItem[];
+  transactions: LogisticsTransaction[];
+}
+
+function getDataDir(): string {
+  const dir = path.join(process.cwd(), 'data');
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  return dir;
+}
+
+function readJson<T>(filePath: string, fallback: T): T {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonAtomic(filePath: string, data: unknown): void {
+  const tmp = `${filePath}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmp, filePath);
+}
+
+function defaultBendaharaStore(): TaganaBendaharaStore {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    kasEntries: [
+      {
+        id: 'kas-seed-1',
+        type: 'masuk',
+        amount: 15_000_000,
+        source: 'Dana Operasional Dinas Sosial Kota Bandung',
+        description: 'Saldo awal kas pengerahan TAGANA (Assessment, Kegiatan & Piket)',
+        date: today,
+        createdBy: 'Super Admin TAGANA',
+        createdAt: new Date().toISOString(),
+      },
+    ],
+  };
+}
+
+function defaultLogistikStore(): TaganaLogistikStore {
+  const now = new Date();
+  const addDays = (d: number) => {
+    const dt = new Date(now.getTime() + d * 86400_000);
+    return dt.toISOString().slice(0, 10);
+  };
+  const nowIso = now.toISOString();
+  return {
+    items: [
+      {
+        id: 'lgk-1',
+        barcode: 'TGN-8990001',
+        name: 'Beras Kemasan 5 Kg',
+        category: 'Pangan',
+        stock: 48,
+        unit: 'Karung',
+        minStock: 10,
+        expiryDate: addDays(180),
+        location: 'Gudang Mako Rak A1',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-2',
+        barcode: 'TGN-8990002',
+        name: 'Mie Instan Kardus',
+        category: 'Pangan',
+        stock: 24,
+        unit: 'Kardus',
+        minStock: 8,
+        expiryDate: addDays(21),
+        location: 'Gudang Mako Rak A2',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-3',
+        barcode: 'TGN-8990003',
+        name: 'Air Mineral Dus 600ml',
+        category: 'Pangan',
+        stock: 60,
+        unit: 'Dus',
+        minStock: 15,
+        expiryDate: addDays(300),
+        location: 'Gudang Mako Rak B1',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-4',
+        barcode: 'TGN-8990004',
+        name: 'Family Kit Bencana',
+        category: 'Sandang & Hygiene',
+        stock: 30,
+        unit: 'Paket',
+        minStock: 10,
+        expiryDate: '',
+        location: 'Gudang Mako Rak C1',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-5',
+        barcode: 'TGN-8990005',
+        name: 'Tenda Keluarga 4x6m',
+        category: 'Shelter',
+        stock: 8,
+        unit: 'Unit',
+        minStock: 3,
+        expiryDate: '',
+        location: 'Gudang Utama Zona D',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-6',
+        barcode: 'TGN-8990006',
+        name: 'Obat P3K & Antiseptik Kit',
+        category: 'Medis',
+        stock: 12,
+        unit: 'Kotak',
+        minStock: 5,
+        expiryDate: addDays(14),
+        location: 'Lemari Medis Mako',
+        updatedAt: nowIso,
+      },
+    ],
+    transactions: [],
+  };
+}
+
+function classifyCategory(text: string): 'assessment' | 'kegiatan' | 'piket' {
+  const lower = text.toLowerCase();
+  if (
+    lower.includes('assessment') ||
+    lower.includes('assesment') ||
+    lower.includes('kaji cepat') ||
+    lower.includes('survei') ||
+    lower.includes('survey')
+  ) {
+    return 'assessment';
+  }
+  if (lower.includes('piket') || lower.includes('jaga mako') || lower.includes('siaga posko')) {
+    return 'piket';
+  }
+  return 'kegiatan';
+}
+
+function isApprovedStatus(status: unknown): boolean {
+  const s = String(status || '').trim().toLowerCase();
+  return (
+    s === 'disetujui' ||
+    s === 'diverifikasi' ||
+    s === 'verified' ||
+    s === 'approved' ||
+    s === 'selesai'
+  );
+}
+
+function computeExpiryAlerts(items: LogisticsItem[]) {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const expired: Array<LogisticsItem & { daysLeft: number }> = [];
+  const expiringSoon: Array<LogisticsItem & { daysLeft: number }> = [];
+  const lowStock: LogisticsItem[] = [];
+
+  for (const item of items) {
+    if (item.stock <= item.minStock) {
+      lowStock.push(item);
+    }
+    if (item.expiryDate && /^\d{4}-\d{2}-\d{2}$/.test(item.expiryDate)) {
+      const exp = new Date(`${item.expiryDate}T00:00:00`);
+      const diffDays = Math.ceil((exp.getTime() - now.getTime()) / 86400_000);
+      if (diffDays < 0) {
+        expired.push({ ...item, daysLeft: diffDays });
+      } else if (diffDays <= 30) {
+        expiringSoon.push({ ...item, daysLeft: diffDays });
+      }
+    }
+  }
+
+  expired.sort((a, b) => a.daysLeft - b.daysLeft);
+  expiringSoon.sort((a, b) => a.daysLeft - b.daysLeft);
+
+  return { expired, expiringSoon, lowStock };
+}
+
+export function registerTaganaOpsRoutes(
+  app: Express,
+  opts: {
+    requireAuth: (req: Request, res: Response, next: NextFunction) => void;
+    getDb: () => {
+      activityReports?: Array<Record<string, unknown>>;
+      attendances?: Array<Record<string, unknown>>;
+      patrolReports?: Array<Record<string, unknown>>;
+    };
+  }
+) {
+  const getBendaharaPath = () => path.join(getDataDir(), 'tagana-bendahara.json');
+  const getLogistikPath = () => path.join(getDataDir(), 'tagana-logistik.json');
+
+  const loadBendahara = (): TaganaBendaharaStore => {
+    const p = getBendaharaPath();
+    if (!fs.existsSync(p)) {
+      const seed = defaultBendaharaStore();
+      writeJsonAtomic(p, seed);
+      return seed;
+    }
+    const parsed = readJson<TaganaBendaharaStore>(p, defaultBendaharaStore());
+    if (!Array.isArray(parsed.kasEntries)) parsed.kasEntries = [];
+    return parsed;
+  };
+
+  const saveBendahara = (store: TaganaBendaharaStore) => {
+    writeJsonAtomic(getBendaharaPath(), store);
+  };
+
+  const loadLogistik = (): TaganaLogistikStore => {
+    const p = getLogistikPath();
+    if (!fs.existsSync(p)) {
+      const seed = defaultLogistikStore();
+      writeJsonAtomic(p, seed);
+      return seed;
+    }
+    const parsed = readJson<TaganaLogistikStore>(p, defaultLogistikStore());
+    if (!Array.isArray(parsed.items)) parsed.items = [];
+    if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
+    return parsed;
+  };
+
+  const saveLogistik = (store: TaganaLogistikStore) => {
+    writeJsonAtomic(getLogistikPath(), store);
+  };
+
+  const getRole = (req: Request): string =>
+    String((req as unknown as { currentUser?: { role?: string } }).currentUser?.role || '');
+
+  const getActorName = (req: Request): string => {
+    const u = (req as unknown as { currentUser?: { namaLengkap?: string; username?: string } }).currentUser;
+    return String(u?.namaLengkap || u?.username || 'Admin TAGANA');
+  };
+
+  const canAccessBendahara = (role: string) =>
+    ['super_admin', 'admin_bendahara', 'admin_laporan', 'admin_kelurahan'].includes(role);
+  const canEditBendahara = (role: string) => ['super_admin', 'admin_bendahara'].includes(role);
+
+  const canAccessLogistik = (role: string) =>
+    ['super_admin', 'admin_logistik', 'cs'].includes(role);
+
+  // ==========================
+  // BENDAHARA ENDPOINTS
+  // ==========================
+  app.get('/api/bendahara/summary', opts.requireAuth, (req, res) => {
+    if (!canAccessBendahara(getRole(req))) {
+      res.status(403).json({ error: 'Akses khusus Bendahara & Super Admin TAGANA.' });
+      return;
+    }
+    const store = loadBendahara();
+    const dbRef = opts.getDb();
+
+    const autoExpenses: AutoExpenseItem[] = [];
+
+    // 1. Verified activity reports -> Assessment / Kegiatan / Piket (Rp 150.000 each)
+    const activityReports = Array.isArray(dbRef.activityReports) ? dbRef.activityReports : [];
+    for (const r of activityReports) {
+      const status = r.status ?? r.verificationStatus ?? r.tahap;
+      if (!isApprovedStatus(status)) continue;
+      const title = String(r.judul || r.title || r.kegiatan || r.deskripsi || 'Laporan Kegiatan');
+      const desc = String(r.deskripsi || r.description || r.kategori || r.jenis || '');
+      const category = classifyCategory(`${title} ${desc}`);
+      autoExpenses.push({
+        id: `auto-act-${String(r.id || crypto.randomUUID())}`,
+        category,
+        title,
+        actorName: String(r.namaAnggota || r.anggotaName || r.reportedByName || r.username || 'Anggota TAGANA'),
+        unitTugas: r.unitTugas ? String(r.unitTugas) : undefined,
+        date: String(r.tanggal || r.date || r.createdAt || new Date().toISOString()).slice(0, 10),
+        amount: MOBILIZATION_RATE_IDR,
+        sourceType: 'activity_report',
+      });
+    }
+
+    // 2. Verified attendance records -> Piket (Rp 150.000 each)
+    const attendances = Array.isArray(dbRef.attendances) ? dbRef.attendances : [];
+    for (const a of attendances) {
+      const status = a.verificationStatus ?? a.statusVerifikasi ?? a.status;
+      // Count verified check-ins (explicitly approved/verified or completed clock-out)
+      const isVerified =
+        isApprovedStatus(status) ||
+        Boolean(a.verifiedAt) ||
+        Boolean(a.clockOutAt && status !== 'Ditolak');
+      if (!isVerified) continue;
+      autoExpenses.push({
+        id: `auto-att-${String(a.id || crypto.randomUUID())}`,
+        category: 'piket',
+        title: `Piket Siaga (${String(a.shift || 'Harian')})`,
+        actorName: String(a.namaLengkap || a.anggotaName || a.userName || a.username || 'Anggota TAGANA'),
+        unitTugas: a.unitTugas ? String(a.unitTugas) : undefined,
+        date: String(a.date || a.tanggal || a.clockInAt || a.createdAt || new Date().toISOString()).slice(0, 10),
+        amount: MOBILIZATION_RATE_IDR,
+        sourceType: 'attendance',
+      });
+    }
+
+    autoExpenses.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    const kasMasuk = store.kasEntries
+      .filter((e) => e.type === 'masuk')
+      .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    const keluarManual = store.kasEntries
+      .filter((e) => e.type === 'keluar')
+      .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+    const countAssessment = autoExpenses.filter((e) => e.category === 'assessment').length;
+    const countKegiatan = autoExpenses.filter((e) => e.category === 'kegiatan').length;
+    const countPiket = autoExpenses.filter((e) => e.category === 'piket').length;
+    const totalAssessment = countAssessment * MOBILIZATION_RATE_IDR;
+    const totalKegiatan = countKegiatan * MOBILIZATION_RATE_IDR;
+    const totalPiket = countPiket * MOBILIZATION_RATE_IDR;
+    const keluarOtomatis = totalAssessment + totalKegiatan + totalPiket;
+    const totalKeluar = keluarOtomatis + keluarManual;
+    const saldoAkhir = kasMasuk - totalKeluar;
+
+    res.json({
+      ratePerUnit: MOBILIZATION_RATE_IDR,
+      kasEntries: store.kasEntries.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+      autoExpenses,
+      totals: {
+        kasMasuk,
+        keluarOtomatis,
+        keluarManual,
+        totalKeluar,
+        saldoAkhir,
+        countAssessment,
+        countKegiatan,
+        countPiket,
+        totalAssessment,
+        totalKegiatan,
+        totalPiket,
+      },
+    });
+  });
+
+  app.post('/api/bendahara/kas', opts.requireAuth, (req, res) => {
+    if (!canEditBendahara(getRole(req))) {
+      res.status(403).json({ error: 'Hanya Admin Bendahara & Super Admin yang dapat menambah kas.' });
+      return;
+    }
+    const type = req.body?.type === 'keluar' ? 'keluar' : 'masuk';
+    const amount = Number(req.body?.amount);
+    const source = String(req.body?.source || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.date || ''))
+      ? String(req.body.date)
+      : new Date().toISOString().slice(0, 10);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: 'Nominal kas harus berupa angka lebih dari 0.' });
+      return;
+    }
+    if (!source) {
+      res.status(400).json({ error: 'Sumber / kategori kas wajib diisi.' });
+      return;
+    }
+
+    const store = loadBendahara();
+    const entry: KasEntry = {
+      id: `kas-${crypto.randomUUID()}`,
+      type,
+      amount: Math.round(amount),
+      source,
+      description,
+      date,
+      createdBy: getActorName(req),
+      createdAt: new Date().toISOString(),
+    };
+    store.kasEntries.unshift(entry);
+    saveBendahara(store);
+    res.status(201).json({ entry });
+  });
+
+  app.delete('/api/bendahara/kas/:id', opts.requireAuth, (req, res) => {
+    if (!canEditBendahara(getRole(req))) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const store = loadBendahara();
+    const before = store.kasEntries.length;
+    store.kasEntries = store.kasEntries.filter((e) => e.id !== id);
+    if (store.kasEntries.length === before) {
+      res.status(404).json({ error: 'Data kas tidak ditemukan.' });
+      return;
+    }
+    saveBendahara(store);
+    res.json({ ok: true });
+  });
+
+  // ==========================
+  // LOGISTIK ENDPOINTS
+  // ==========================
+  app.get('/api/logistik/data', opts.requireAuth, (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses khusus Admin Logistik & Super Admin TAGANA.' });
+      return;
+    }
+    const store = loadLogistik();
+    const alerts = computeExpiryAlerts(store.items);
+    res.json({
+      items: store.items,
+      transactions: store.transactions.slice(0, 100),
+      alerts,
+    });
+  });
+
+  app.post('/api/logistik/items', opts.requireAuth, (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    const barcode = String(req.body?.barcode || '').trim().toUpperCase();
+    const name = String(req.body?.name || '').trim();
+    const category = String(req.body?.category || 'Umum').trim();
+    const stock = Number(req.body?.stock ?? 0);
+    const unit = String(req.body?.unit || 'Pcs').trim();
+    const minStock = Number(req.body?.minStock ?? 5);
+    const expiryDate = String(req.body?.expiryDate || '').trim();
+    const location = String(req.body?.location || '').trim();
+
+    if (!barcode || !name) {
+      res.status(400).json({ error: 'Kode barcode/QR dan nama barang wajib diisi.' });
+      return;
+    }
+    if (!Number.isFinite(stock) || stock < 0) {
+      res.status(400).json({ error: 'Stok tidak valid.' });
+      return;
+    }
+
+    const store = loadLogistik();
+    const existing = store.items.find((it) => it.barcode.toUpperCase() === barcode);
+    const nowIso = new Date().toISOString();
+
+    if (existing) {
+      existing.stock += Math.round(stock);
+      existing.name = name || existing.name;
+      if (category) existing.category = category;
+      if (unit) existing.unit = unit;
+      if (expiryDate) existing.expiryDate = expiryDate;
+      if (location) existing.location = location;
+      existing.updatedAt = nowIso;
+
+      if (stock > 0) {
+        store.transactions.unshift({
+          id: `trx-${crypto.randomUUID()}`,
+          type: 'masuk',
+          refCode: `LGK-IN-${Date.now().toString().slice(-6)}`,
+          destination: 'Gudang Mako TAGANA',
+          notes: 'Penambahan stok (scan/input ulang barang)',
+          items: [
+            {
+              itemId: existing.id,
+              barcode: existing.barcode,
+              name: existing.name,
+              qty: Math.round(stock),
+              unit: existing.unit,
+            },
+          ],
+          actorName: getActorName(req),
+          createdAt: nowIso,
+        });
+      }
+      saveLogistik(store);
+      res.json({ item: existing, merged: true });
+      return;
+    }
+
+    const newItem: LogisticsItem = {
+      id: `lgk-${crypto.randomUUID()}`,
+      barcode,
+      name,
+      category,
+      stock: Math.round(stock),
+      unit,
+      minStock: Number.isFinite(minStock) && minStock >= 0 ? Math.round(minStock) : 5,
+      expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(expiryDate) ? expiryDate : '',
+      location,
+      updatedAt: nowIso,
+    };
+    store.items.unshift(newItem);
+
+    if (newItem.stock > 0) {
+      store.transactions.unshift({
+        id: `trx-${crypto.randomUUID()}`,
+        type: 'masuk',
+        refCode: `LGK-IN-${Date.now().toString().slice(-6)}`,
+        destination: 'Gudang Mako TAGANA',
+        notes: 'Barang baru masuk',
+        items: [
+          {
+            itemId: newItem.id,
+            barcode: newItem.barcode,
+            name: newItem.name,
+            qty: newItem.stock,
+            unit: newItem.unit,
+          },
+        ],
+        actorName: getActorName(req),
+        createdAt: nowIso,
+      });
+    }
+    saveLogistik(store);
+    res.status(201).json({ item: newItem, merged: false });
+  });
+
+  app.put('/api/logistik/items/:id', opts.requireAuth, (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const store = loadLogistik();
+    const item = store.items.find((it) => it.id === id);
+    if (!item) {
+      res.status(404).json({ error: 'Barang tidak ditemukan.' });
+      return;
+    }
+    if (req.body?.name !== undefined) item.name = String(req.body.name).trim() || item.name;
+    if (req.body?.barcode !== undefined) item.barcode = String(req.body.barcode).trim().toUpperCase() || item.barcode;
+    if (req.body?.category !== undefined) item.category = String(req.body.category).trim() || item.category;
+    if (req.body?.unit !== undefined) item.unit = String(req.body.unit).trim() || item.unit;
+    if (req.body?.stock !== undefined && Number.isFinite(Number(req.body.stock))) {
+      item.stock = Math.max(0, Math.round(Number(req.body.stock)));
+    }
+    if (req.body?.minStock !== undefined && Number.isFinite(Number(req.body.minStock))) {
+      item.minStock = Math.max(0, Math.round(Number(req.body.minStock)));
+    }
+    if (req.body?.expiryDate !== undefined) {
+      const exp = String(req.body.expiryDate).trim();
+      item.expiryDate = /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : '';
+    }
+    if (req.body?.location !== undefined) item.location = String(req.body.location).trim();
+    item.updatedAt = new Date().toISOString();
+    saveLogistik(store);
+    res.json({ item });
+  });
+
+  app.delete('/api/logistik/items/:id', opts.requireAuth, (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const store = loadLogistik();
+    const before = store.items.length;
+    store.items = store.items.filter((it) => it.id !== id);
+    if (store.items.length === before) {
+      res.status(404).json({ error: 'Barang tidak ditemukan.' });
+      return;
+    }
+    saveLogistik(store);
+    res.json({ ok: true });
+  });
+
+  // Dorong Logistik (Barang Keluar) — otomatis mengurangi stok
+  app.post('/api/logistik/dispatch', opts.requireAuth, (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    const destination = String(req.body?.destination || '').trim();
+    const notes = String(req.body?.notes || '').trim();
+    const rawLines = Array.isArray(req.body?.items) ? req.body.items : [];
+
+    if (!destination) {
+      res.status(400).json({ error: 'Tujuan dorong logistik (kecamatan / posko / lokasi) wajib diisi.' });
+      return;
+    }
+    if (rawLines.length === 0) {
+      res.status(400).json({ error: 'Belum ada barang yang dipilih untuk didorong keluar.' });
+      return;
+    }
+
+    const store = loadLogistik();
+    const resolved: Array<{ item: LogisticsItem; qty: number }> = [];
+
+    for (const line of rawLines) {
+      const code = String(line?.barcode || '').trim().toUpperCase();
+      const qty = Math.round(Number(line?.qty || 0));
+      if (!code || qty <= 0) {
+        res.status(400).json({ error: `Kode atau jumlah barang tidak valid (${code || 'kosong'}).` });
+        return;
+      }
+      const item = store.items.find((it) => it.barcode.toUpperCase() === code);
+      if (!item) {
+        res.status(404).json({ error: `Barang dengan kode "${code}" tidak ditemukan di inventaris.` });
+        return;
+      }
+      if (item.stock < qty) {
+        res.status(400).json({
+          error: `Stok "${item.name}" tidak cukup. Tersedia ${item.stock} ${item.unit}, diminta ${qty} ${item.unit}.`,
+        });
+        return;
+      }
+      resolved.push({ item, qty });
+    }
+
+    const nowIso = new Date().toISOString();
+    const lines: LogisticsTransactionLine[] = [];
+    for (const { item, qty } of resolved) {
+      item.stock -= qty;
+      item.updatedAt = nowIso;
+      lines.push({
+        itemId: item.id,
+        barcode: item.barcode,
+        name: item.name,
+        qty,
+        unit: item.unit,
+      });
+    }
+
+    const trx: LogisticsTransaction = {
+      id: `trx-${crypto.randomUUID()}`,
+      type: 'keluar',
+      refCode: `LGK-OUT-${Date.now().toString().slice(-6)}`,
+      destination,
+      notes,
+      items: lines,
+      actorName: getActorName(req),
+      createdAt: nowIso,
+    };
+    store.transactions.unshift(trx);
+    saveLogistik(store);
+
+    res.status(201).json({
+      transaction: trx,
+      items: store.items,
+      alerts: computeExpiryAlerts(store.items),
+    });
+  });
+}

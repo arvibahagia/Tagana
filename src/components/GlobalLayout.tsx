@@ -428,17 +428,32 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
     if (user?.role === 'super_admin') {
       return [
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
-        { to: '/informasi-publik', label: 'Informasi Publik' },
-        { to: '/admin/postingan', label: 'Kelola Postingan' },
-        { to: '/statistik', label: 'Statistik' },
+        { to: '/bendahara', label: 'Bendahara' },
+        { to: '/logistik', label: 'Logistik' },
         { to: '/absensi', label: 'Absensi Piket' },
+        { to: '/admin/postingan', label: 'Postingan' },
       ];
     }
-    if (user?.role === 'admin_kelurahan') {
+    if (user?.role === 'admin_bendahara') {
+      return [
+        { to: '/bendahara', label: 'Bendahara' },
+        { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
+        { to: '/absensi', label: 'Absensi Piket' },
+        { to: '/informasi-publik', label: 'Informasi Publik' },
+      ];
+    }
+    if (user?.role === 'admin_logistik') {
+      return [
+        { to: '/logistik', label: 'Logistik' },
+        { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
+        { to: '/absensi', label: 'Absensi Piket' },
+        { to: '/informasi-publik', label: 'Informasi Publik' },
+      ];
+    }
+    if (user?.role === 'admin_laporan' || user?.role === 'admin_kelurahan') {
       return [
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
         { to: '/informasi-publik', label: 'Informasi Publik' },
-        { to: '/statistik', label: 'Statistik' },
         { to: '/absensi', label: 'Absensi Piket' },
       ];
     }
@@ -447,13 +462,11 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
         { to: '/absensi', label: 'Absensi Piket' },
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
         { to: '/informasi-publik', label: 'Informasi Publik' },
-        { to: '/statistik', label: 'Statistik' },
       ];
     }
     return [
       { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
       { to: '/informasi-publik', label: 'Informasi Publik' },
-      { to: '/statistik', label: 'Statistik Bencana' },
       { to: '/tentang', label: 'Tentang TAGANA' },
       { to: '/pusat-bantuan', label: 'Kontak Mako' },
       ...dynamicExtras,
@@ -871,22 +884,6 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                       </div>
                     );
                   })}
-                    {!isStaffUser && (
-                      <NavLink
-                        to="/layanan-pengaduan-langsung"
-                        onClick={closeAllHeaderOverlays}
-                        className={({ isActive }) =>
-                          `flex items-center justify-between rounded-xl border px-3.5 py-3 text-sm font-semibold transition-colors ${
-                            isActive
-                              ? 'border-mint-400/40 bg-mint-400/15 text-white'
-                              : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white'
-                          }`
-                        }
-                      >
-                        Layanan Pengaduan Langsung
-                        <Radio className="h-4 w-4 text-mint-400" />
-                      </NavLink>
-                    )}
                   </nav>
 
                   <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
@@ -1645,15 +1642,6 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                           Informasi Publik
                         </Link>
                       </li>
-                      <li>
-                        <Link
-                          to="/statistik"
-                          className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
-                        >
-                          <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Statistik
-                        </Link>
-                      </li>
                       {user?.role === 'super_admin' && (
                         <li>
                           <Link
@@ -1679,29 +1667,11 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                       </li>
                       <li>
                         <Link
-                          to="/statistik"
-                          className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
-                        >
-                          <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Statistik Bencana
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
                           to="/informasi-publik"
                           className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
                         >
                           <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
                           Informasi Publik
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          to="/statistik"
-                          className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
-                        >
-                          <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Statistik
                         </Link>
                       </li>
                       <li>

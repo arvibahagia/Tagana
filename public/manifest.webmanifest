@@ -52,10 +52,10 @@
       "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Statistik Bencana",
-      "short_name": "Statistik",
-      "description": "Rekapitulasi data kebencanaan Kota Bandung",
-      "url": "/statistik",
+      "name": "Informasi Publik",
+      "short_name": "Informasi",
+      "description": "Berita kegiatan & edukasi kesiapsiagaan bencana",
+      "url": "/informasi-publik",
       "icons": [{ "src": "/favicon-192x192.png", "sizes": "192x192" }]
     }
   ]

@@ -20,6 +20,7 @@ import {
   buildReportStatusUpdateEmailTemplate,
 } from './server/emailTemplates';
 import { createHonoExpressBridge, createHonoLightweightApp } from './server/honoApp';
+import { registerTaganaOpsRoutes } from './server/taganaOps';
 import {
   DEFAULT_THEME_SETTINGS,
   THEME_SCHEDULE,
@@ -26280,6 +26281,15 @@ async function startServer() {
     let cachedHtmlRaw: Buffer | null = null;
     let cachedHtmlBr: Buffer | null = null;
     let cachedHtmlGz: Buffer | null = null;
+
+    registerTaganaOpsRoutes(app, {
+      requireAuth,
+      getDb: () => db as unknown as {
+        activityReports?: Array<Record<string, unknown>>;
+        attendances?: Array<Record<string, unknown>>;
+        patrolReports?: Array<Record<string, unknown>>;
+      },
+    });
 
     app.get('*', (req, res) => {
       const indexHtml = path.join(distDir, 'index.html');

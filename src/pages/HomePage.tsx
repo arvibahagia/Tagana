@@ -102,14 +102,14 @@ const TRANSPARENCY_STEPS: TransparencyStep[] = [
 const TAHAP_COLORS = ['#94a3b8', '#60a5fa', '#fbbf24', '#c4b5fd', '#10b981'];
 
 const SERVICE_TICKER = [
-  'Pohon tumbang di jalan',
-  'Banjir atau saluran air mampet',
-  'Gangguan keamanan lingkungan',
-  'Patroli malam bersama warga',
-  'Poskamling dan ronda wilayah',
-  'Kebakaran kecil atau kabel putus',
-  'Bantuan sosial untuk warga terdampak',
-  'Ketertiban jalan dan parkir liar',
+  'Banjir & luapan sungai',
+  'Tanah longsor & pergerakan tanah',
+  'Pohon tumbang & evakuasi jalur',
+  'Kebakaran permukiman & lahan',
+  'Dapur umum lapangan (DUL)',
+  'Distribusi logistik bantuan sosial',
+  'Assessment & kaji cepat bencana',
+  'Piket siaga 24 jam · 30 Kecamatan Kota Bandung',
 ];
 
 const KPI_STYLES = {
@@ -394,10 +394,10 @@ export function HomePage() {
                     </h2>
                   </div>
                   <Link
-                    to="/statistik"
+                    to="/peta-rawan-bencana"
                     className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-mint-300 transition-colors hover:bg-white/[0.12]"
                   >
-                    Statistik
+                    Peta Bencana
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>
@@ -481,18 +481,18 @@ export function HomePage() {
                     <span className="truncate">Nomor Darurat</span>
                   </Link>
                   <Link
-                    to="/layanan-pengaduan-langsung"
+                    to="/absensi"
                     className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-amber-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
-                    <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                    <span className="truncate">Live Chat Piket</span>
+                    <UserCheck className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                    <span className="truncate">Absensi Piket</span>
                   </Link>
                   <Link
                     to="/panduan"
                     className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-mint-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
                     <BookOpen className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
-                    <span className="truncate">Panduan Warga</span>
+                    <span className="truncate">Panduan Petugas</span>
                   </Link>
                 </div>
               </div>
@@ -934,21 +934,21 @@ export function HomePage() {
 
             <Reveal delay={0.14}>
               <Link
-                to="/statistik"
+                to="/informasi-publik"
                 className="group flex h-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-amber-600/50"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-100">
-                  <AlertTriangle className="h-4.5 w-4.5" aria-hidden="true" />
+                  <Newspaper className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <span className="block text-[10px] font-semibold tracking-wide text-amber-700 uppercase">
-                    Data Kebencanaan
+                    Warta &amp; Edukasi
                   </span>
                   <span className="font-display block truncate text-sm font-bold text-ink-950 lg:text-[15px]">
-                    Statistik &amp; Rekap Data
+                    Informasi Publik
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-slate-500">
-                    Ringkasan kejadian bencana se-Kota Bandung.
+                    Berita kegiatan &amp; kesiapsiagaan bencana.
                   </span>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-600" aria-hidden="true" />
