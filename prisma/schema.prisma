@@ -3,85 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-}
-
-enum UserRole {
-  ADMIN_UTAMA
-  ADMIN_BENDAHARA
-  ADMIN_LOGISTIK
-  ADMIN_LAPORAN
-  ANGGOTA
-}
-
-enum AttendanceType {
-  CHECK_IN
-  CHECK_OUT
-  ASSESSMENT_DARURAT
-}
-
-enum ActivityType {
-  PIKET
-  ASSESSMENT
-  KEGIATAN
-}
-
-enum ReportCategory {
-  KEGIATAN
-  ASSESSMENT
-  PIKET
-}
-
-enum SeverityLevel {
-  RENDAH
-  SEDANG
-  TINGGI
-  KRITIS
-}
-
-enum VerificationStatus {
-  PENDING
-  VERIFIED
-  REVISION
-}
-
-enum PayoutSourceType {
-  REPORT
-  ATTENDANCE
-}
-
-enum PayoutStatus {
-  PENDING
-  APPROVED
-  PAID
-}
-
-enum LedgerType {
-  INCOME
-  EXPENSE
-}
-
-enum LogisticsCategory {
-  PANGAN
-  SANDANG
-  SHELTER
-  FAMILY_KIT
-  ALAT_RESCUE
-}
-
-enum MovementType {
-  IN
-  OUT
-  ADJUSTMENT
-}
-
-enum LogisticsRequestStatus {
-  SUBMITTED
-  REVIEWED
-  APPROVED
-  FULFILLED
-  REJECTED
 }
 
 model User {
@@ -90,7 +13,7 @@ model User {
   name           String
   email          String    @unique
   passwordHash   String    @map("password_hash")
-  role           UserRole  @default(ANGGOTA)
+  role           String    @default("ANGGOTA")
   phone          String?
   kecamatan      String
   specialization String?
@@ -99,14 +22,14 @@ model User {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  faceProfile        FaceProfile?
-  attendances        Attendance[]
-  reports            Report[]            @relation("ReportAuthor")
-  verifiedReports    Report[]            @relation("ReportVerifier")
-  payouts            DeploymentPayout[]  @relation("PayoutRecipient")
-  approvedPayouts    DeploymentPayout[]  @relation("PayoutApprover")
-  paidPayouts        DeploymentPayout[]  @relation("PayoutPayer")
-  ledgerEntries      FinanceLedger[]
+  faceProfile               FaceProfile?
+  attendances               Attendance[]
+  reports                   Report[]            @relation("ReportAuthor")
+  verifiedReports           Report[]            @relation("ReportVerifier")
+  payouts                   DeploymentPayout[]  @relation("PayoutRecipient")
+  approvedPayouts           DeploymentPayout[]  @relation("PayoutApprover")
+  paidPayouts               DeploymentPayout[]  @relation("PayoutPayer")
+  ledgerEntries             FinanceLedger[]
   logisticsMovements        LogisticsMovement[]
   logisticsRequests         LogisticsRequest[]  @relation("LogisticsRequestSubmitter")
   reviewedLogisticsRequests LogisticsRequest[]  @relation("LogisticsRequestReviewer")
@@ -120,7 +43,7 @@ model User {
 model FaceProfile {
   id              String   @id @default(cuid())
   userId          String   @unique @map("user_id")
-  embeddingVector Json     @map("embedding_vector")
+  embeddingVector String   @map("embedding_vector")
   engineVersion   String   @map("engine_version")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -135,7 +58,7 @@ model GeofenceZone {
   address      String?
   latitude     Float
   longitude    Float
-  radiusMeters Int      @default(150) @map("radius_meters")
+  radiusMeters Int      @default(200) @map("radius_meters")
   isActive     Boolean  @default(true) @map("is_active")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -146,24 +69,24 @@ model GeofenceZone {
 }
 
 model Attendance {
-  id                 String             @id @default(cuid())
-  userId             String             @map("user_id")
-  geofenceId         String?            @map("geofence_id")
-  type               AttendanceType
-  activityType       ActivityType       @default(PIKET) @map("activity_type")
-  checkInAt          DateTime           @default(now()) @map("check_in_at")
-  checkOutAt         DateTime?          @map("check_out_at")
+  id                 String    @id @default(cuid())
+  userId             String    @map("user_id")
+  geofenceId         String?   @map("geofence_id")
+  type               String
+  activityType       String    @default("PIKET") @map("activity_type")
+  checkInAt          DateTime  @default(now()) @map("check_in_at")
+  checkOutAt         DateTime? @map("check_out_at")
   latitude           Float
   longitude          Float
-  distanceMeters     Float              @map("distance_meters")
-  accuracyMeters     Float?             @map("accuracy_meters")
-  faceScore          Float              @map("face_score")
-  livenessPassed     Boolean            @default(false) @map("liveness_passed")
-  antispoofScore     Float              @map("antispoof_score")
-  engineUsed         String             @map("engine_used")
+  distanceMeters     Float     @map("distance_meters")
+  accuracyMeters     Float?    @map("accuracy_meters")
+  faceScore          Float     @map("face_score")
+  livenessPassed     Boolean   @default(false) @map("liveness_passed")
+  antispoofScore     Float     @map("antispoof_score")
+  engineUsed         String    @map("engine_used")
   notes              String?
-  verificationStatus VerificationStatus @default(VERIFIED) @map("verification_status")
-  createdAt          DateTime           @default(now()) @map("created_at")
+  verificationStatus String    @default("VERIFIED") @map("verification_status")
+  createdAt          DateTime  @default(now()) @map("created_at")
 
   user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   geofence GeofenceZone? @relation(fields: [geofenceId], references: [id], onDelete: SetNull)
@@ -174,26 +97,26 @@ model Attendance {
 }
 
 model Report {
-  id                 String             @id @default(cuid())
-  reportCode         String             @unique @map("report_code")
-  userId             String             @map("user_id")
-  category           ReportCategory
+  id                 String    @id @default(cuid())
+  reportCode         String    @unique @map("report_code")
+  userId             String    @map("user_id")
+  category           String
   title              String
   description        String
-  severity           SeverityLevel?
+  severity           String?
   kecamatan          String
   kelurahan          String
   latitude           Float
   longitude          Float
-  metadataJson       Json?              @map("metadata_json")
-  photosJson         Json               @default("[]") @map("photos_json")
-  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
-  verifiedById       String?            @map("verified_by_id")
-  verifiedAt         DateTime?          @map("verified_at")
-  verificationNote   String?            @map("verification_note")
-  reportedAt         DateTime           @default(now()) @map("reported_at")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  updatedAt          DateTime           @updatedAt @map("updated_at")
+  metadataJson       String?   @map("metadata_json")
+  photosJson         String    @default("[]") @map("photos_json")
+  verificationStatus String    @default("PENDING") @map("verification_status")
+  verifiedById       String?   @map("verified_by_id")
+  verifiedAt         DateTime? @map("verified_at")
+  verificationNote   String?   @map("verification_note")
+  reportedAt         DateTime  @default(now()) @map("reported_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
   author             User                @relation("ReportAuthor", fields: [userId], references: [id], onDelete: Cascade)
   verifier           User?               @relation("ReportVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
@@ -207,21 +130,21 @@ model Report {
 }
 
 model DeploymentPayout {
-  id           String           @id @default(cuid())
-  userId       String           @map("user_id")
-  sourceType   PayoutSourceType @map("source_type")
-  sourceId     String           @map("source_id")
-  activityType ActivityType     @map("activity_type")
-  amount       Int              @default(150000)
-  status       PayoutStatus     @default(PENDING)
-  proofUrl     String?          @map("proof_url")
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  sourceType   String    @map("source_type")
+  sourceId     String    @map("source_id")
+  activityType String    @map("activity_type")
+  amount       Int       @default(150000)
+  status       String    @default("PENDING")
+  proofUrl     String?   @map("proof_url")
   notes        String?
-  approvedById String?          @map("approved_by_id")
-  approvedAt   DateTime?        @map("approved_at")
-  paidById     String?          @map("paid_by_id")
-  paidAt       DateTime?        @map("paid_at")
-  createdAt    DateTime         @default(now()) @map("created_at")
-  updatedAt    DateTime         @updatedAt @map("updated_at")
+  approvedById String?   @map("approved_by_id")
+  approvedAt   DateTime? @map("approved_at")
+  paidById     String?   @map("paid_by_id")
+  paidAt       DateTime? @map("paid_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   recipient     User            @relation("PayoutRecipient", fields: [userId], references: [id], onDelete: Cascade)
   approver      User?           @relation("PayoutApprover", fields: [approvedById], references: [id], onDelete: SetNull)
@@ -234,17 +157,17 @@ model DeploymentPayout {
 }
 
 model FinanceLedger {
-  id           String     @id @default(cuid())
-  txCode       String     @unique @map("tx_code")
-  type         LedgerType
+  id           String   @id @default(cuid())
+  txCode       String   @unique @map("tx_code")
+  type         String
   category     String
   amount       Int
   description  String
-  proofUrl     String?    @map("proof_url")
-  payoutId     String?    @map("payout_id")
-  recordedById String?    @map("recorded_by_id")
-  txDate       DateTime   @default(now()) @map("tx_date")
-  createdAt    DateTime   @default(now()) @map("created_at")
+  proofUrl     String?  @map("proof_url")
+  payoutId     String?  @map("payout_id")
+  recordedById String?  @map("recorded_by_id")
+  txDate       DateTime @default(now()) @map("tx_date")
+  createdAt    DateTime @default(now()) @map("created_at")
 
   payout     DeploymentPayout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
   recordedBy User?             @relation(fields: [recordedById], references: [id], onDelete: SetNull)
@@ -254,17 +177,17 @@ model FinanceLedger {
 }
 
 model LogisticsItem {
-  id                String            @id @default(cuid())
-  sku               String            @unique
+  id                String    @id @default(cuid())
+  sku               String    @unique
   name              String
-  category          LogisticsCategory
+  category          String
   unit              String
-  currentStock      Int               @default(0) @map("current_stock")
-  minStock          Int               @default(10) @map("min_stock")
-  nearestExpiryDate DateTime?         @map("nearest_expiry_date")
-  location          String?           @default("Gudang Utama Mako")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  updatedAt         DateTime          @updatedAt @map("updated_at")
+  currentStock      Int       @default(0) @map("current_stock")
+  minStock          Int       @default(10) @map("min_stock")
+  nearestExpiryDate DateTime? @map("nearest_expiry_date")
+  location          String?   @default("Gudang Utama Mako")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
 
   movements LogisticsMovement[]
 
@@ -273,19 +196,19 @@ model LogisticsItem {
 }
 
 model LogisticsMovement {
-  id                  String       @id @default(cuid())
-  itemId              String       @map("item_id")
-  movementType        MovementType @map("movement_type")
+  id                  String   @id @default(cuid())
+  itemId              String   @map("item_id")
+  movementType        String   @map("movement_type")
   quantity            Int
-  stockBefore         Int          @map("stock_before")
-  stockAfter          Int          @map("stock_after")
-  relatedReportId     String?      @map("related_report_id")
-  sourceOrDestination String       @map("source_or_destination")
-  recipientName       String?      @map("recipient_name")
-  documentNo          String?      @map("document_no")
+  stockBefore         Int      @map("stock_before")
+  stockAfter          Int      @map("stock_after")
+  relatedReportId     String?  @map("related_report_id")
+  sourceOrDestination String   @map("source_or_destination")
+  recipientName       String?  @map("recipient_name")
+  documentNo          String?  @map("document_no")
   notes               String?
-  createdById         String?      @map("created_by_id")
-  createdAt           DateTime     @default(now()) @map("created_at")
+  createdById         String?  @map("created_by_id")
+  createdAt           DateTime @default(now()) @map("created_at")
 
   item          LogisticsItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
   relatedReport Report?       @relation(fields: [relatedReportId], references: [id], onDelete: SetNull)
@@ -302,7 +225,7 @@ model AuditLog {
   action      String
   entityType  String   @map("entity_type")
   entityId    String   @map("entity_id")
-  detailsJson Json?    @map("details_json")
+  detailsJson String?  @map("details_json")
   ipAddress   String?  @map("ip_address")
   createdAt   DateTime @default(now()) @map("created_at")
 
@@ -313,26 +236,26 @@ model AuditLog {
 }
 
 model LogisticsRequest {
-  id              String                 @id @default(cuid())
-  requestCode     String                 @unique @map("request_code")
-  userId          String                 @map("user_id")
+  id              String    @id @default(cuid())
+  requestCode     String    @unique @map("request_code")
+  userId          String    @map("user_id")
   kecamatan       String
   kelurahan       String
-  letterNumber    String?                @map("letter_number")
-  letterDate      DateTime?              @map("letter_date")
+  letterNumber    String?   @map("letter_number")
+  letterDate      DateTime? @map("letter_date")
   title           String
   description     String?
-  relatedReportId String?                @map("related_report_id")
-  fileName        String                 @map("file_name")
-  storedFileName  String                 @map("stored_file_name")
-  fileMime        String                 @map("file_mime")
-  fileSize        Int                    @map("file_size")
-  status          LogisticsRequestStatus @default(SUBMITTED)
-  adminNote       String?                @map("admin_note")
-  reviewedById    String?                @map("reviewed_by_id")
-  reviewedAt      DateTime?              @map("reviewed_at")
-  createdAt       DateTime               @default(now()) @map("created_at")
-  updatedAt       DateTime               @updatedAt @map("updated_at")
+  relatedReportId String?   @map("related_report_id")
+  fileName        String    @map("file_name")
+  storedFileName  String    @map("stored_file_name")
+  fileMime        String    @map("file_mime")
+  fileSize        Int       @map("file_size")
+  status          String    @default("SUBMITTED")
+  adminNote       String?   @map("admin_note")
+  reviewedById    String?   @map("reviewed_by_id")
+  reviewedAt      DateTime? @map("reviewed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   submitter     User    @relation("LogisticsRequestSubmitter", fields: [userId], references: [id], onDelete: Cascade)
   reviewer      User?   @relation("LogisticsRequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
