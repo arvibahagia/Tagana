@@ -4454,7 +4454,7 @@ export function generateMysqlDumpSql(
   const lines: string[] = [
     `-- =====================================================================`,
     `-- TAGANA Kota Bandung - Backup Database MySQL / MariaDB (XAMPP / phpMyAdmin)`,
-    `-- TAGANA Kota Bandung, Kota Bandung`,
+    `-- TAGANA Kota Bandung`,
     `-- Diekspor pada: ${new Date().toISOString()}`,
     `-- =====================================================================`,
     ``,

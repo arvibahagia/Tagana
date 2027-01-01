@@ -32,7 +32,7 @@ export function AboutPage() {
         description={getPageText(
           siteConfig,
           'about.desc',
-          'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung, Kota Bandung. Menghubungkan warga langsung dengan personel piket dan admin kelurahan.'
+          'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung. Menghubungkan warga langsung dengan personel piket dan admin kelurahan.'
         )}
         icon={ShieldCheck}
         meta={
@@ -94,7 +94,7 @@ export function AboutPage() {
                   Alamat Mako Kecamatan
                 </p>
                 <p className="mt-1.5 text-sm leading-snug font-semibold text-ink-950">
-                  Jl. Pasir Impun No.33, Karang Pamulang, Kota Bandung, Kota Bandung 40194
+                  Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">

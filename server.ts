@@ -2091,8 +2091,8 @@ const MANDALAJATI_OFFICE_POINTS: Array<{
     id: 'kantor-kecamatan-mandalajati',
     officeName: 'Mako TAGANA Kota Bandung',
     kelurahan: 'Karangpamulang',
-    lat: -6.895217,
-    lng: 107.677077,
+    lat: -6.961661,
+    lng: 107.681213,
     radiusMeters: OFFICE_GEOFENCE_RADIUS_METERS,
   },
   {
@@ -2810,10 +2810,10 @@ function ensureKtaForUser(
     tahunPengangkatan: tahunAngkat,
     alamat:
       resolvedCategory === 'linmas_rw'
-        ? `${user.rw ? `RW ${user.rw}, ` : ''}Kelurahan ${resolvedKelurahan || resolvedUnit}, Kota Bandung, Kota Bandung`
+        ? `${user.rw ? `RW ${user.rw}, ` : ''}Kelurahan ${resolvedKelurahan || resolvedUnit}, Kota Bandung`
         : resolvedUnit === 'Satgas Linmas Kecamatan'
-          ? 'Mako Kota Bandung, Jl. Pasir Impun No. 33, Kota Bandung'
-          : `Kelurahan ${resolvedUnit}, Kota Bandung, Kota Bandung`,
+          ? 'Mako Kota Bandung, Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung'
+          : `Kelurahan ${resolvedUnit}, Kota Bandung`,
     fotoUrl: user.avatarUrl,
     tanggalTerbit: issueDate,
     berlakuHingga: expiryDate,
@@ -6335,8 +6335,8 @@ async function startServer() {
       id: 'kecamatan',
       label: 'Kota Bandung (Pusat)',
       kelurahan: 'Kota Bandung',
-      lat: -6.895217,
-      lng: 107.677077,
+      lat: -6.961661,
+      lng: 107.681213,
       elevation: 785,
     },
     jatihandap: {
@@ -6763,9 +6763,9 @@ async function startServer() {
         id: 'posko-kecamatan',
         name: 'Posko Utama — Mako TAGANA Kota Bandung',
         kelurahan: 'Kota Bandung',
-        address: 'Jl. Pasir Impun No. 33, Kota Bandung, Kota Bandung',
-        lat: -6.895217,
-        lng: 107.677077,
+        address: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung',
+        lat: -6.961661,
+        lng: 107.681213,
         phone: '0811131025',
         type: 'kecamatan',
       },
@@ -6979,7 +6979,7 @@ async function startServer() {
 
     res.setHeader('Cache-Control', 'no-store');
     res.json({
-      center: { lat: -6.895217, lng: 107.677077 },
+      center: { lat: -6.961661, lng: 107.681213 },
       totals: {
         totalKelurahan: 4,
         totalMappedZones: hazardZones.length,
@@ -17126,7 +17126,7 @@ async function startServer() {
     whatsappLabel: 'WhatsApp Piket',
     officialEmail: 'tagana.kotabandung@gmail.com',
     officialAddress:
-      'Jl. Pasir Impun No.33, Karang Pamulang, Kota Bandung, Kota Bandung, Jawa Barat 40194',
+      'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292',
     officialChannels: [
       {
         id: 'ch-wa',
@@ -26304,14 +26304,14 @@ async function startServer() {
         const cleanPath = String(req.path || '/').replace(/["'<>&]/g, '');
         const cacheKey = `${cachedIndexMtime}|${seoBase}|${safeJson}|${safeThemeJson}`;
         if (cacheKey !== cachedHtmlKey || !cachedHtmlRaw) {
-          const absLogo = `${seoBase}/assets/logo-tagana-crest.png?v=1`;
+          const absLogo = `${seoBase}/assets/logo-tagana-crest.png?v=2`;
           const injected = cachedIndexRaw
             .replace(
-              'content="/assets/logo-tagana-crest.png?v=1"',
+              'content="/assets/logo-tagana-crest.png?v=2"',
               `content="${absLogo}"`
             )
             .replace(
-              'content="/assets/logo-tagana-crest.png?v=1"',
+              'content="/assets/logo-tagana-crest.png?v=2"',
               `content="${absLogo}"`
             )
             .replace(

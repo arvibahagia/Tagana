@@ -1,6 +1,6 @@
-export const OFFICIAL_LOGO_HORIZONTAL = '/assets/logo-tagana-crest.png?v=1';
-export const OFFICIAL_LOGO_HORIZONTAL_LIGHT = '/assets/logo-tagana-crest.png?v=1';
-export const OFFICIAL_LOGO_CREST = '/assets/logo-tagana-crest.png?v=1';
+export const OFFICIAL_LOGO_HORIZONTAL = '/assets/logo-tagana-crest.png?v=2';
+export const OFFICIAL_LOGO_HORIZONTAL_LIGHT = '/assets/logo-tagana-crest.png?v=2';
+export const OFFICIAL_LOGO_CREST = '/assets/logo-tagana-crest.png?v=2';
 export const OFFICIAL_LOGO_BANDUNG = '/assets/logo-kota-bandung.png?v=2';
 
 export function LinmasEmblem({ className = 'w-14 h-14' }: { className?: string }) {

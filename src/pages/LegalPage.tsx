@@ -243,7 +243,7 @@ export function LegalPage({ mode }: { mode: 'privasi' | 'syarat' }) {
             <span>
               {getPageText(siteConfig, 'legal.updatedDate', 'Diperbarui terakhir: 29 Desember 2026')}
             </span>
-            <span>Dinas Sosial Kota Bandung, Kota Bandung</span>
+            <span>Dinas Sosial Kota Bandung</span>
           </div>
         </article>
       </div>

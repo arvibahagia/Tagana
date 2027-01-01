@@ -5,7 +5,7 @@ import { PageHero } from '../components/ui/PageHero';
 import { EMERGENCY_CONTACTS } from '../lib/emergencyContacts';
 
 const KELURAHAN_POSKO = [
-  { name: 'Posko Kota Bandung', area: 'Jl. Pasir Impun No. 33, Kota Bandung', note: 'Koordinasi Lintas Kelurahan 24 Jam' },
+  { name: 'Posko Kota Bandung', area: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung', note: 'Koordinasi Lintas Kelurahan 24 Jam' },
   { name: 'Posko Kel. Jatihandap', area: 'Wilayah Kelurahan Jatihandap', note: 'Kasi Pemerintahan & Satlinmas Jatihandap' },
   { name: 'Posko Kel. Pasir Impun', area: 'Wilayah Kelurahan Pasir Impun', note: 'Kasi Pemerintahan & Satlinmas Pasir Impun' },
   { name: 'Posko Kel. Sindangjaya', area: 'Wilayah Kelurahan Sindangjaya', note: 'Kasi Pemerintahan & Satlinmas Sindangjaya' },

@@ -19,7 +19,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   whatsappLabel: 'WhatsApp Siaga TAGANA',
   officialEmail: 'tagana.kotabandung@gmail.com',
   officialAddress:
-    'Mako TAGANA Kota Bandung, Dinas Sosial Kota Bandung, Jawa Barat',
+    'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292',
   officialChannels: [
     {
       id: 'ch-wa',

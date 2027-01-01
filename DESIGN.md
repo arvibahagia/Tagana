@@ -1,6 +1,6 @@
 # DESIGN.md — TAGANA Kota Bandung (Kota Bandung)
 
-Arah desain resmi untuk portal layanan pengaduan masyarakat dan operasional TAGANA Kota Bandung, Kota Bandung.
+Arah desain resmi untuk portal layanan pengaduan masyarakat dan operasional TAGANA Kota Bandung.
 
 ## Identitas & Karakter
 - **Jenis produk:** Portal layanan publik pemerintahan & dasbor operasional internal.

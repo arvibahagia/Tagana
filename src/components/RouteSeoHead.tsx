@@ -10,7 +10,7 @@ interface SeoMeta {
 const DEFAULT_META: SeoMeta = {
   title: 'TAGANA Kota Bandung - Taruna Siaga Bencana',
   description:
-    'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung, Kota Bandung. Melayani pengaduan Trantibum, kebencanaan, keamanan lingkungan, dan bantuan sosial di Kelurahan Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.',
+    'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung. Melayani pengaduan Trantibum, kebencanaan, keamanan lingkungan, dan bantuan sosial di Kelurahan Jatihandap, Pasir Impun, Sindangjaya, dan Karangpamulang.',
 };
 
 const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
@@ -20,7 +20,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     meta: {
       title: 'Buat Laporan Pengaduan - TAGANA Kota Bandung',
       description:
-        'Kirim pengaduan masyarakat disertai foto bukti dan titik lokasi GPS ke TAGANA Kota Bandung, Kota Bandung.',
+        'Kirim pengaduan masyarakat disertai foto bukti dan titik lokasi GPS ke TAGANA Kota Bandung.',
     },
   },
   {
@@ -36,7 +36,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     meta: {
       title: 'Statistik Publik Pengaduan - TAGANA Kota Bandung',
       description:
-        'Rekapitulasi dan data kinerja penanganan laporan masyarakat per kelurahan di Kota Bandung, Kota Bandung.',
+        'Rekapitulasi dan data kinerja penanganan laporan masyarakat per kelurahan di Kota Bandung.',
     },
   },
   {
@@ -84,7 +84,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     meta: {
       title: 'Tentang Satgas Linmas - TAGANA Kota Bandung',
       description:
-        'Profil, tugas pokok, dan struktur layanan TAGANA Kota Bandung, Kota Bandung.',
+        'Profil, tugas pokok, dan struktur layanan TAGANA Kota Bandung.',
     },
   },
   {

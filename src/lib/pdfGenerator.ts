@@ -449,7 +449,7 @@ export async function downloadRecapPdf(params: {
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    'Jl. Pasir Impun No.33, Karang Pamulang, Kota Bandung, Kota Bandung 40194 · Portal Resmi: TAGANA Kota Bandung',
+    'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292 · Portal Resmi: TAGANA Kota Bandung',
     pageW / 2,
     23.5,
     { align: 'center' }
@@ -1318,11 +1318,11 @@ export async function renderKtaSideImages(
 
   const rules = [
     isLinmasRw
-      ? `1. Kartu ini adalah identitas resmi anggota Linmas RW ${kta.rw || '—'} Kelurahan ${kta.kelurahan || kta.unitTugas}, Kota Bandung, Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020.`
-      : '1. Kartu ini adalah identitas resmi personel Satgas Linmas / Satlinmas Kota Bandung, Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020 dan Permendagri No. 11 Tahun 2023.',
+      ? `1. Kartu ini adalah identitas resmi anggota Linmas RW ${kta.rw || '—'} Kelurahan ${kta.kelurahan || kta.unitTugas}, Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020.`
+      : '1. Kartu ini adalah identitas resmi personel Satgas Linmas / Satlinmas Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020 dan Permendagri No. 11 Tahun 2023.',
     '2. Wajib dibawa dan ditunjukkan saat melaksanakan tugas pengamanan lingkungan, ketenteraman & ketertiban umum, penanggulangan bencana, serta tugas piket posko.',
     '3. Dilarang menyalahgunakan, menggandakan tanpa izin, atau memindahtangankan kartu ini. Kartu berlaku selama status keanggotaan aktif dan sesuai masa berlaku yang tertera.',
-    '4. Apabila menemukan kartu ini, mohon dikembalikan ke Mako TAGANA Kota Bandung, Jl. Pasir Impun No. 33, Kota Bandung · Posko Siaga: 0811 131 025.',
+    '4. Apabila menemukan kartu ini, mohon dikembalikan ke Mako TAGANA Kota Bandung, Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung · Posko Siaga: 0811 131 025.',
   ];
 
   bctx.fillStyle = '#1e293b';
@@ -2488,7 +2488,7 @@ export async function downloadUserGuidePdf(): Promise<string> {
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
   const introText = doc.splitTextToSize(
-    'Portal resmi pengaduan masyarakat, koordinasi tanggap darurat, dan operasional personel perlindungan masyarakat Kota Bandung, Kota Bandung (Jatihandap, Karangpamulang, Pasir Impun, dan Sindangjaya).',
+    'Portal resmi pengaduan masyarakat, koordinasi tanggap darurat, dan operasional personel perlindungan masyarakat Kota Bandung (Jatihandap, Karangpamulang, Pasir Impun, dan Sindangjaya).',
     contentW - 8
   );
   doc.text(introText, margin + 4, y + 10.5);
@@ -2624,7 +2624,7 @@ export async function downloadUserGuidePdf(): Promise<string> {
     alternateRowStyles: { fillColor: [248, 250, 252] },
   });
 
-  addPageFooters(doc, 'Panduan Resmi Website TAGANA Kota Bandung · Kota Bandung, Kota Bandung');
+  addPageFooters(doc, 'Panduan Resmi Website TAGANA Kota Bandung · Kota Bandung');
   const filename = 'Panduan-Penggunaan-LAPOR-SiMandja.pdf';
   triggerBlobDownload(doc.output('blob'), filename);
   return filename;

@@ -21,19 +21,19 @@ export const OFFICE_GEOFENCE_RADIUS_METERS = 100;
 export const MAX_GPS_ACCURACY_BUFFER_METERS = 25;
 export const MAX_ALLOWED_GPS_ACCURACY_METERS = 100;
 
-// Koordinat resmi Kantor Kecamatan Mandalajati & 4 Kantor Kelurahan (Kota Bandung)
+// Koordinat resmi Mako TAGANA Kota Bandung & titik posko wilayah (Kota Bandung)
 export const MANDALAJATI_OFFICE_POINTS: OfficeGeofencePoint[] = [
   {
-    id: 'kantor-kecamatan-mandalajati',
-    officeName: 'Kantor Kecamatan Mandalajati',
+    id: 'mako-tagana-kota-bandung',
+    officeName: 'Mako TAGANA Kota Bandung',
     kelurahan: 'Karangpamulang',
-    lat: -6.895217,
-    lng: 107.677077,
+    lat: -6.961661,
+    lng: 107.681213,
     radiusMeters: OFFICE_GEOFENCE_RADIUS_METERS,
   },
   {
     id: 'kantor-kelurahan-pasir-impun',
-    officeName: 'Kantor Kelurahan Pasir Impun',
+    officeName: 'Posko Wilayah Pasir Impun',
     kelurahan: 'Pasir Impun',
     lat: -6.894955,
     lng: 107.677378,
@@ -41,7 +41,7 @@ export const MANDALAJATI_OFFICE_POINTS: OfficeGeofencePoint[] = [
   },
   {
     id: 'kantor-kelurahan-karangpamulang',
-    officeName: 'Kantor Kelurahan Karangpamulang',
+    officeName: 'Posko Wilayah Karangpamulang',
     kelurahan: 'Karangpamulang',
     lat: -6.8984,
     lng: 107.6742,
@@ -49,7 +49,7 @@ export const MANDALAJATI_OFFICE_POINTS: OfficeGeofencePoint[] = [
   },
   {
     id: 'kantor-kelurahan-jatihandap',
-    officeName: 'Kantor Kelurahan Jatihandap',
+    officeName: 'Posko Wilayah Jatihandap',
     kelurahan: 'Jatihandap',
     lat: -6.89397,
     lng: 107.66537,
@@ -57,7 +57,7 @@ export const MANDALAJATI_OFFICE_POINTS: OfficeGeofencePoint[] = [
   },
   {
     id: 'kantor-kelurahan-sindangjaya',
-    officeName: 'Kantor Kelurahan Sindangjaya',
+    officeName: 'Posko Wilayah Sindangjaya',
     kelurahan: 'Sindangjaya',
     lat: -6.90033,
     lng: 107.68362,
@@ -67,23 +67,23 @@ export const MANDALAJATI_OFFICE_POINTS: OfficeGeofencePoint[] = [
 
 export const MANDALAJATI_GEOFENCE_AREAS: MandalajatiGeofenceArea[] = [
   { kelurahan: 'Jatihandap', lat: -6.89397, lng: 107.66537, radiusKm: 0.1 },
-  { kelurahan: 'Karangpamulang', lat: -6.8984, lng: 107.6742, radiusKm: 0.1 },
+  { kelurahan: 'Karangpamulang', lat: -6.961661, lng: 107.681213, radiusKm: 0.1 },
   { kelurahan: 'Pasir Impun', lat: -6.894955, lng: 107.677378, radiusKm: 0.1 },
   { kelurahan: 'Sindangjaya', lat: -6.90033, lng: 107.68362, radiusKm: 0.1 },
 ];
 
 export const MANDALAJATI_DISTRICT_CENTER = {
-  lat: -6.895217,
-  lng: 107.677077,
+  lat: -6.961661,
+  lng: 107.681213,
   radiusKm: 0.1,
 };
 
-// Batas geografis ketat wilayah Kecamatan Mandalajati (4 Kelurahan + margin tepi tipis)
+// Batas geografis wilayah layanan Kota Bandung (mencakup Mako TAGANA Rancasari & seluruh posko)
 export const MANDALAJATI_MAP_BOUNDS: [[number, number], [number, number]] = [
-  [-6.912, 107.656], // Barat Daya (SW)
-  [-6.876, 107.696], // Timur Laut (NE)
+  [-6.985, 107.6], // Barat Daya (SW)
+  [-6.86, 107.72], // Timur Laut (NE)
 ];
-export const MANDALAJATI_MAP_MIN_ZOOM = 13;
+export const MANDALAJATI_MAP_MIN_ZOOM = 12;
 
 export interface GeofenceCheckResult {
   inside: boolean;

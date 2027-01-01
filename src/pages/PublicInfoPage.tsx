@@ -107,7 +107,7 @@ export function PublicInfoPage() {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 160);
-    const rawImg = activePost.gambarUrl || '/assets/logo-tagana-crest.png?v=1';
+    const rawImg = activePost.gambarUrl || '/assets/logo-tagana-crest.png?v=2';
     const absImg =
       rawImg.startsWith('http://') || rawImg.startsWith('https://')
         ? rawImg

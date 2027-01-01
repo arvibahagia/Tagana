@@ -268,7 +268,7 @@ export function buildCorporateEmailHtml(opts: CorporateEmailOptions): string {
                 )}
               </p>
               <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10.5px;color:#94a3b8;">
-                &copy; ${year} TAGANA Kota Bandung, Kota Bandung &bull; Jawa Barat<br />
+                &copy; ${year} TAGANA Kota Bandung &bull; Jawa Barat<br />
                 Dikelola oleh <strong style="color:#047857;">Bahagia Digital Group</strong>
               </p>
             </td>

@@ -173,7 +173,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'about.desc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung, Kota Bandung. Menghubungkan warga langsung dengan personel piket dan admin kelurahan.',
+          'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung. Menghubungkan warga langsung dengan personel piket dan admin kelurahan.',
         multiline: true,
       },
     ],

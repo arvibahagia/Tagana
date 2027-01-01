@@ -227,7 +227,7 @@ const HAZARD_TYPES = [
   'Kebakaran',
 ] as const;
 
-const DEFAULT_CENTER: [number, number] = [-6.895217, 107.677077];
+const DEFAULT_CENTER: [number, number] = [-6.961661, 107.681213];
 
 function WeatherConditionIcon({
   icon,

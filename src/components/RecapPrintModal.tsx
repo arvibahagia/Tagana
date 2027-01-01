@@ -504,7 +504,7 @@ width={640} height={400} />`
     <div class="kop">
       <div class="kop-top">PEMERINTAH KOTA BANDUNG · KECAMATAN MANDALAJATI</div>
       <div class="kop-main">SATGAS LINMAS &amp; SATLINMAS KELURAHAN SE-KECAMATAN MANDALAJATI</div>
-      <div class="kop-addr">Jl. Pasir Impun No.33, Karang Pamulang, Kota Bandung, Kota Bandung, Jawa Barat 40194 · Portal Resmi: TAGANA Kota Bandung</div>
+      <div class="kop-addr">Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292 · Portal Resmi: TAGANA Kota Bandung</div>
     </div>
   </div>
   <div class="doc-title">
@@ -780,7 +780,7 @@ width={640} height={400} />`
                   : `SATLINMAS KELURAHAN ${(lockedKelurahan || '').toUpperCase()}`}
               </h3>
               <p className="text-[11px] text-slate-600 mt-0.5">
-                Jl. Pasir Impun No.33, Karang Pamulang, Kota Bandung, Kota Bandung, Jawa Barat 40194
+                Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292
               </p>
             </div>
           </div>
