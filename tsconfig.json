@@ -17,5 +17,5 @@
       "@/*": ["./src/client/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "prisma/seed.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { prisma } from '../db';
+import { db } from '../db';
 import { requireRoles } from '../auth';
 
 export const dashboardRoutes = new Hono();
@@ -11,51 +11,32 @@ dashboardRoutes.get('/summary', async (c) => {
   const now = new Date();
   const startOfTodayWIB = new Date(
     new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })).setHours(0, 0, 0, 0)
-  );
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const thirtyDaysAhead = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  ).toISOString();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const thirtyDaysAhead = new Date(now.getTime() + 30 * 86400_000).toISOString().slice(0, 10);
 
-  const [
-    activeUsers,
-    todayAttendances,
-    totalReports,
-    pendingReports,
-    ledgerRows,
-    paidPayoutAgg,
-    pendingPayoutCount,
-    logisticsItems,
-    monthlyMovements,
-  ] = await Promise.all([
-    prisma.user.count({ where: { isActive: true, deletedAt: null } }),
-    prisma.attendance.count({ where: { checkInAt: { gte: startOfTodayWIB } } }),
-    prisma.report.count(),
-    prisma.report.count({ where: { verificationStatus: 'PENDING' } }),
-    prisma.financeLedger.groupBy({ by: ['type'], _sum: { amount: true } }),
-    prisma.deploymentPayout.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
-    prisma.deploymentPayout.count({ where: { status: { in: ['PENDING', 'APPROVED'] } } }),
-    prisma.logisticsItem.findMany({
-      select: { currentStock: true, minStock: true, nearestExpiryDate: true },
-    }),
-    prisma.logisticsMovement.count({ where: { createdAt: { gte: startOfMonth } } }),
-  ]);
+  const activeUsers = (db.prepare('SELECT COUNT(*) AS cnt FROM users WHERE is_active = 1 AND deleted_at IS NULL').get() as { cnt: number }).cnt;
+  const todayAttendances = (db.prepare('SELECT COUNT(*) AS cnt FROM attendances WHERE check_in_at >= ?').get(startOfTodayWIB) as { cnt: number }).cnt;
+  const totalReports = (db.prepare('SELECT COUNT(*) AS cnt FROM reports').get() as { cnt: number }).cnt;
+  const pendingReports = (db.prepare("SELECT COUNT(*) AS cnt FROM reports WHERE verification_status = 'PENDING'").get() as { cnt: number }).cnt;
 
-  const incomeTotal = ledgerRows.find((r) => r.type === 'INCOME')?._sum.amount ?? 0;
-  const expenseTotal = ledgerRows.find((r) => r.type === 'EXPENSE')?._sum.amount ?? 0;
+  const incomeRow = db.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM finance_ledger WHERE type = 'INCOME'").get() as { total: number };
+  const expenseRow = db.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM finance_ledger WHERE type = 'EXPENSE'").get() as { total: number };
+  const paidPayoutRow = db.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM deployment_payouts WHERE status = 'PAID'").get() as { total: number };
+  const pendingPayoutCount = (db.prepare("SELECT COUNT(*) AS cnt FROM deployment_payouts WHERE status IN ('PENDING', 'APPROVED')").get() as { cnt: number }).cnt;
+
+  const totalSku = (db.prepare('SELECT COUNT(*) AS cnt FROM logistics_items').get() as { cnt: number }).cnt;
+  const monthlyMovements = (db.prepare('SELECT COUNT(*) AS cnt FROM logistics_movements WHERE created_at >= ?').get(startOfMonth) as { cnt: number }).cnt;
+  const criticalStockCount = (db.prepare('SELECT COUNT(*) AS cnt FROM logistics_items WHERE current_stock <= min_stock').get() as { cnt: number }).cnt;
+  const nearExpiryCount = (db.prepare('SELECT COUNT(*) AS cnt FROM logistics_items WHERE nearest_expiry_date IS NOT NULL AND nearest_expiry_date <= ?').get(thirtyDaysAhead) as { cnt: number }).cnt;
 
   return c.json({
     personnel: { activeUsers, todayAttendances, totalReports, pendingReports },
     finance: {
-      cashBalance: incomeTotal - expenseTotal,
-      totalPaidPayouts: paidPayoutAgg._sum.amount ?? 0,
+      cashBalance: incomeRow.total - expenseRow.total,
+      totalPaidPayouts: paidPayoutRow.total,
       pendingPayoutCount,
     },
-    logistics: {
-      totalSku: logisticsItems.length,
-      monthlyMovements,
-      criticalStockCount: logisticsItems.filter((i) => i.currentStock <= i.minStock).length,
-      nearExpiryCount: logisticsItems.filter(
-        (i) => i.nearestExpiryDate && i.nearestExpiryDate <= thirtyDaysAhead
-      ).length,
-    },
+    logistics: { totalSku, monthlyMovements, criticalStockCount, nearExpiryCount },
   });
 });

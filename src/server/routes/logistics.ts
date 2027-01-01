@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
-import path from 'path';
-import crypto from 'crypto';
-import { prisma } from '../db';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles } from '../auth';
 
 const UPLOAD_DIR = path.join(process.cwd(), 'storage', 'permohonan-logistik');
@@ -17,11 +17,7 @@ const ALLOWED_MIME_TYPES = new Map<string, string>([
 
 const VALID_CATS = ['PANGAN', 'SANDANG', 'SHELTER', 'FAMILY_KIT', 'ALAT_RESCUE'] as const;
 const CATEGORY_CODE: Record<string, string> = {
-  PANGAN: 'PNG',
-  SANDANG: 'SND',
-  SHELTER: 'SHL',
-  FAMILY_KIT: 'FK',
-  ALAT_RESCUE: 'RSC',
+  PANGAN: 'PNG', SANDANG: 'SND', SHELTER: 'SHL', FAMILY_KIT: 'FK', ALAT_RESCUE: 'RSC',
 };
 
 const itemSchema = z.object({
@@ -53,12 +49,24 @@ const reviewRequestSchema = z.object({
 
 export const logisticsRoutes = new Hono();
 
-// --- Items ---
 logisticsRoutes.get('/items', async (c) => {
   const auth = await requireRoles(c, ['ADMIN_UTAMA', 'ADMIN_LOGISTIK']);
   if (auth.error) return auth.error;
-  const items = await prisma.logisticsItem.findMany({ orderBy: [{ category: 'asc' }, { name: 'asc' }] });
-  return c.json({ items });
+
+  const rows = db.prepare('SELECT * FROM logistics_items ORDER BY category ASC, name ASC').all() as Array<Record<string, unknown>>;
+  return c.json({
+    items: rows.map((i) => ({
+      id: i.id,
+      sku: i.sku,
+      name: i.name,
+      category: i.category,
+      unit: i.unit,
+      currentStock: i.current_stock,
+      minStock: i.min_stock,
+      nearestExpiryDate: i.nearest_expiry_date,
+      location: i.location,
+    })),
+  });
 });
 
 logisticsRoutes.post('/items', async (c) => {
@@ -66,63 +74,58 @@ logisticsRoutes.post('/items', async (c) => {
   if (auth.error) return auth.error;
   const body = await c.req.json().catch(() => null);
   const parsed = itemSchema.safeParse(body);
-  if (!parsed.success) return c.json({ error: 'Data barang logistik tidak valid.' }, 400);
+  if (!parsed.success) return c.json({ error: 'Data barang tidak valid.' }, 400);
 
-  const sku =
-    parsed.data.sku && parsed.data.sku.length >= 2
-      ? parsed.data.sku.toUpperCase()
-      : `LOG-${CATEGORY_CODE[parsed.data.category]}-${String(Date.now()).slice(-4)}`;
+  const d = parsed.data;
+  const sku = d.sku && d.sku.length >= 2 ? d.sku.toUpperCase() : `LOG-${CATEGORY_CODE[d.category]}-${String(Date.now()).slice(-4)}`;
+  if (db.prepare('SELECT id FROM logistics_items WHERE sku = ?').get(sku)) {
+    return c.json({ error: `SKU ${sku} sudah terdaftar.` }, 409);
+  }
 
-  const existing = await prisma.logisticsItem.findUnique({ where: { sku } });
-  if (existing) return c.json({ error: `SKU ${sku} sudah terdaftar.` }, 409);
+  const id = genId('itm');
+  const ts = nowIso();
+  db.prepare(`
+    INSERT INTO logistics_items (id, sku, name, category, unit, current_stock, min_stock, nearest_expiry_date, location, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, sku, d.name, d.category, d.unit, d.currentStock, d.minStock, d.nearestExpiryDate || null, d.location || 'Gudang Utama Mako', ts, ts);
 
-  const created = await prisma.logisticsItem.create({
-    data: {
-      sku,
-      name: parsed.data.name,
-      category: parsed.data.category,
-      unit: parsed.data.unit,
-      currentStock: parsed.data.currentStock,
-      minStock: parsed.data.minStock,
-      nearestExpiryDate: parsed.data.nearestExpiryDate ? new Date(parsed.data.nearestExpiryDate) : null,
-      location: parsed.data.location || 'Gudang Utama Mako',
-    },
-  });
-
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'LOGISTICS_ITEM_CREATED',
-    entityType: 'LOGISTICS_ITEM',
-    entityId: created.id,
-    details: { sku: created.sku, name: created.name },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ item: created }, 201);
+  recordAuditLog({ actorId: auth.session.userId, action: 'LOGISTICS_ITEM_CREATED', entityType: 'LOGISTICS_ITEM', entityId: id, ipAddress: getClientIp(c) });
+  return c.json({ item: { id, sku, ...d } }, 201);
 });
 
-logisticsRoutes.delete('/items/:id', async (c) => {
-  const auth = await requireRoles(c, ['ADMIN_UTAMA', 'ADMIN_LOGISTIK']);
-  if (auth.error) return auth.error;
-  const id = c.req.param('id');
-  await prisma.logisticsItem.delete({ where: { id } }).catch(() => null);
-  return c.json({ ok: true });
-});
-
-// --- Movements ---
 logisticsRoutes.get('/movements', async (c) => {
   const auth = await requireRoles(c, ['ADMIN_UTAMA', 'ADMIN_LOGISTIK']);
   if (auth.error) return auth.error;
-  const movements = await prisma.logisticsMovement.findMany({
-    include: {
-      item: { select: { sku: true, name: true, unit: true, category: true } },
-      relatedReport: { select: { reportCode: true, title: true, kecamatan: true } },
-      createdBy: { select: { name: true, niat: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 250,
+
+  const rows = db
+    .prepare(
+      `SELECT m.*, i.sku, i.name AS i_name, i.unit, i.category, r.report_code, u.name AS u_name
+       FROM logistics_movements m
+       JOIN logistics_items i ON i.id = m.item_id
+       LEFT JOIN reports r ON r.id = m.related_report_id
+       LEFT JOIN users u ON u.id = m.created_by_id
+       ORDER BY m.created_at DESC
+       LIMIT 250`
+    )
+    .all() as Array<Record<string, unknown>>;
+
+  return c.json({
+    movements: rows.map((m) => ({
+      id: m.id,
+      movementType: m.movement_type,
+      quantity: m.quantity,
+      stockBefore: m.stock_before,
+      stockAfter: m.stock_after,
+      sourceOrDestination: m.source_or_destination,
+      recipientName: m.recipient_name,
+      documentNo: m.document_no,
+      notes: m.notes,
+      createdAt: m.created_at,
+      item: { sku: m.sku, name: m.i_name, unit: m.unit, category: m.category },
+      relatedReport: m.report_code ? { reportCode: m.report_code } : null,
+      createdBy: m.u_name ? { name: m.u_name } : null,
+    })),
   });
-  return c.json({ movements });
 });
 
 logisticsRoutes.post('/movements', async (c) => {
@@ -132,91 +135,82 @@ logisticsRoutes.post('/movements', async (c) => {
   const parsed = movementSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Data mutasi stok tidak valid.' }, 400);
 
-  const data = parsed.data;
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const item = await tx.logisticsItem.findUnique({ where: { id: data.itemId } });
-      if (!item) throw new Error('ITEM_NOT_FOUND');
+  const d = parsed.data;
+  const item = db.prepare('SELECT * FROM logistics_items WHERE id = ?').get(d.itemId) as
+    | { id: string; sku: string; current_stock: number; unit: string }
+    | undefined;
+  if (!item) return c.json({ error: 'Barang tidak ditemukan.' }, 404);
 
-      const stockBefore = item.currentStock;
-      let stockAfter = stockBefore;
-      if (data.movementType === 'IN') stockAfter = stockBefore + data.quantity;
-      else if (data.movementType === 'OUT') {
-        if (stockBefore - data.quantity < 0) throw new Error(`INSUFFICIENT:${stockBefore}:${item.unit}`);
-        stockAfter = stockBefore - data.quantity;
-      } else {
-        stockAfter = data.quantity;
-      }
-
-      const updatedItem = await tx.logisticsItem.update({
-        where: { id: item.id },
-        data: { currentStock: stockAfter },
-      });
-
-      const docNo =
-        data.documentNo && data.documentNo.length > 0
-          ? data.documentNo
-          : `BAST-${data.movementType}/${new Date().getFullYear()}/${String(Date.now()).slice(-5)}`;
-
-      const movement = await tx.logisticsMovement.create({
-        data: {
-          itemId: item.id,
-          movementType: data.movementType,
-          quantity: data.quantity,
-          stockBefore,
-          stockAfter,
-          relatedReportId: data.relatedReportId || null,
-          sourceOrDestination: data.sourceOrDestination,
-          recipientName: data.recipientName || null,
-          documentNo: docNo,
-          notes: data.notes || null,
-          createdById: auth.session.userId,
-        },
-        include: {
-          item: { select: { sku: true, name: true, unit: true, category: true } },
-          relatedReport: { select: { reportCode: true, title: true, kecamatan: true } },
-          createdBy: { select: { name: true, niat: true } },
-        },
-      });
-      return { movement, updatedItem };
-    });
-
-    await recordAuditLog({
-      actorId: auth.session.userId,
-      action: `LOGISTICS_MOVEMENT_${data.movementType}`,
-      entityType: 'LOGISTICS_MOVEMENT',
-      entityId: result.movement.id,
-      details: { sku: result.updatedItem.sku, qty: data.quantity },
-      ipAddress: getClientIp(c),
-    });
-
-    return c.json(result, 201);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg === 'ITEM_NOT_FOUND') return c.json({ error: 'Barang logistik tidak ditemukan.' }, 404);
-    if (msg.startsWith('INSUFFICIENT:')) {
-      const [, avail, unit] = msg.split(':');
-      return c.json({ error: `Stok tidak mencukupi. Tersedia hanya ${avail} ${unit}.` }, 400);
+  const stockBefore = item.current_stock;
+  let stockAfter = stockBefore;
+  if (d.movementType === 'IN') stockAfter = stockBefore + d.quantity;
+  else if (d.movementType === 'OUT') {
+    if (stockBefore - d.quantity < 0) {
+      return c.json({ error: `Stok tidak mencukupi. Tersedia hanya ${stockBefore} ${item.unit}.` }, 400);
     }
-    return c.json({ error: 'Gagal mencatat mutasi stok.' }, 500);
+    stockAfter = stockBefore - d.quantity;
+  } else {
+    stockAfter = d.quantity;
   }
+
+  const movId = genId('mov');
+  const ts = nowIso();
+  const docNo = d.documentNo || `BAST-${d.movementType}/${new Date().getFullYear()}/${String(Date.now()).slice(-5)}`;
+
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE logistics_items SET current_stock = ?, updated_at = ? WHERE id = ?').run(stockAfter, ts, item.id);
+    db.prepare(`
+      INSERT INTO logistics_movements (id, item_id, movement_type, quantity, stock_before, stock_after, related_report_id, source_or_destination, recipient_name, document_no, notes, created_by_id, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(movId, item.id, d.movementType, d.quantity, stockBefore, stockAfter, d.relatedReportId || null, d.sourceOrDestination, d.recipientName || null, docNo, d.notes || null, auth.session.userId, ts);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  recordAuditLog({ actorId: auth.session.userId, action: `LOGISTICS_MOVEMENT_${d.movementType}`, entityType: 'LOGISTICS_MOVEMENT', entityId: movId, ipAddress: getClientIp(c) });
+  return c.json({ movement: { id: movId, documentNo: docNo, stockBefore, stockAfter } }, 201);
 });
 
-// --- Requests (Surat Permohonan Logistik Kelurahan) ---
+// --- Surat Permohonan Logistik Kelurahan ---
 logisticsRoutes.get('/requests', async (c) => {
   const auth = await requireRoles(c, ['ANGGOTA', 'ADMIN_LOGISTIK', 'ADMIN_UTAMA']);
   if (auth.error) return auth.error;
-  const requests = await prisma.logisticsRequest.findMany({
-    where: auth.session.role === 'ANGGOTA' ? { userId: auth.session.userId } : undefined,
-    include: {
-      submitter: { select: { id: true, name: true, niat: true, kecamatan: true } },
-      reviewer: { select: { name: true, niat: true } },
-      relatedReport: { select: { reportCode: true, title: true, kecamatan: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 200,
+
+  const isMember = auth.session.role === 'ANGGOTA';
+  const sql = `
+    SELECT lr.*, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, r.report_code, r.title AS r_title
+    FROM logistics_requests lr
+    JOIN users u ON u.id = lr.user_id
+    LEFT JOIN reports r ON r.id = lr.related_report_id
+    ${isMember ? 'WHERE lr.user_id = ?' : ''}
+    ORDER BY lr.created_at DESC
+    LIMIT 200
+  `;
+  const rows = (isMember ? db.prepare(sql).all(auth.session.userId) : db.prepare(sql).all()) as Array<Record<string, unknown>>;
+
+  return c.json({
+    requests: rows.map((r) => ({
+      id: r.id,
+      requestCode: r.request_code,
+      kecamatan: r.kecamatan,
+      kelurahan: r.kelurahan,
+      letterNumber: r.letter_number,
+      letterDate: r.letter_date,
+      title: r.title,
+      description: r.description,
+      fileName: r.file_name,
+      fileMime: r.file_mime,
+      fileSize: r.file_size,
+      status: r.status,
+      adminNote: r.admin_note,
+      createdAt: r.created_at,
+      submitter: { name: r.u_name, niat: r.u_niat, kecamatan: r.u_kec },
+      relatedReport: r.report_code ? { reportCode: r.report_code, title: r.r_title } : null,
+    })),
   });
-  return c.json({ requests });
 });
 
 logisticsRoutes.post('/requests', async (c) => {
@@ -229,62 +223,38 @@ logisticsRoutes.post('/requests', async (c) => {
   const kecamatan = String(formData.get('kecamatan') ?? '').trim();
   const kelurahan = String(formData.get('kelurahan') ?? '').trim();
   const letterNumber = String(formData.get('letterNumber') ?? '').trim() || null;
-  const letterDateRaw = String(formData.get('letterDate') ?? '').trim();
+  const letterDate = String(formData.get('letterDate') ?? '').trim() || null;
   const title = String(formData.get('title') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim() || null;
   const relatedReportId = String(formData.get('relatedReportId') ?? '').trim() || null;
   const fileEntry = formData.get('file');
 
   if (!kecamatan || !kelurahan || title.length < 4) {
-    return c.json({ error: 'Kecamatan, kelurahan, dan perihal surat wajib diisi.' }, 400);
+    return c.json({ error: 'Kecamatan, kelurahan, dan perihal wajib diisi.' }, 400);
   }
-  if (!(fileEntry instanceof File)) {
-    return c.json({ error: 'File surat permohonan wajib diunggah (PDF, JPG, PNG).' }, 400);
-  }
+  if (!(fileEntry instanceof File)) return c.json({ error: 'File surat wajib diunggah.' }, 400);
   const ext = ALLOWED_MIME_TYPES.get(fileEntry.type.toLowerCase());
   if (!ext) return c.json({ error: 'Format file harus PDF, JPG, JPEG, atau PNG.' }, 400);
   if (fileEntry.size <= 0 || fileEntry.size > MAX_FILE_SIZE_BYTES) {
     return c.json({ error: 'Ukuran file maksimal 5 MB.' }, 400);
   }
 
-  const buffer = Buffer.from(await fileEntry.arrayBuffer());
   await mkdir(UPLOAD_DIR, { recursive: true });
   const storedFileName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
-  await writeFile(path.join(UPLOAD_DIR, storedFileName), buffer);
+  await writeFile(path.join(UPLOAD_DIR, storedFileName), Buffer.from(await fileEntry.arrayBuffer()));
 
+  const id = genId('req');
+  const ts = nowIso();
   const requestCode = `SRT-LOG-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`;
-  const letterDate = letterDateRaw ? new Date(`${letterDateRaw}T00:00:00+07:00`) : null;
+  const safeName = path.basename(fileEntry.name).slice(0, 180);
 
-  const created = await prisma.logisticsRequest.create({
-    data: {
-      requestCode,
-      userId: auth.session.userId,
-      kecamatan,
-      kelurahan,
-      letterNumber,
-      letterDate: letterDate && !Number.isNaN(letterDate.getTime()) ? letterDate : null,
-      title,
-      description,
-      relatedReportId,
-      fileName: path.basename(fileEntry.name).slice(0, 180),
-      storedFileName,
-      fileMime: fileEntry.type.toLowerCase(),
-      fileSize: fileEntry.size,
-      status: 'SUBMITTED',
-    },
-    include: { submitter: { select: { id: true, name: true, niat: true, kecamatan: true } } },
-  });
+  db.prepare(`
+    INSERT INTO logistics_requests (id, request_code, user_id, kecamatan, kelurahan, letter_number, letter_date, title, description, related_report_id, file_name, stored_file_name, file_mime, file_size, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', ?, ?)
+  `).run(id, requestCode, auth.session.userId, kecamatan, kelurahan, letterNumber, letterDate, title, description, relatedReportId, safeName, storedFileName, fileEntry.type.toLowerCase(), fileEntry.size, ts, ts);
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'LOGISTICS_REQUEST_UPLOADED',
-    entityType: 'LOGISTICS_REQUEST',
-    entityId: created.id,
-    details: { requestCode, kelurahan, kecamatan },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ request: created }, 201);
+  recordAuditLog({ actorId: auth.session.userId, action: 'LOGISTICS_REQUEST_UPLOADED', entityType: 'LOGISTICS_REQUEST', entityId: id, details: { requestCode, kelurahan }, ipAddress: getClientIp(c) });
+  return c.json({ request: { id, requestCode, title, kelurahan, kecamatan, status: 'SUBMITTED' } }, 201);
 });
 
 logisticsRoutes.patch('/requests/:id', async (c) => {
@@ -295,64 +265,52 @@ logisticsRoutes.patch('/requests/:id', async (c) => {
   const parsed = reviewRequestSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Status tidak valid.' }, 400);
 
-  const existing = await prisma.logisticsRequest.findUnique({ where: { id } });
-  if (!existing) return c.json({ error: 'Surat tidak ditemukan.' }, 404);
-
-  const updated = await prisma.logisticsRequest.update({
-    where: { id },
-    data: {
-      status: parsed.data.status,
-      adminNote: parsed.data.adminNote ?? existing.adminNote,
-      reviewedById: auth.session.userId,
-      reviewedAt: new Date(),
-    },
-  });
-
-  return c.json({ request: updated });
+  const ts = nowIso();
+  db.prepare('UPDATE logistics_requests SET status = ?, admin_note = ?, reviewed_by_id = ?, reviewed_at = ?, updated_at = ? WHERE id = ?').run(
+    parsed.data.status, parsed.data.adminNote || null, auth.session.userId, ts, ts, id
+  );
+  return c.json({ ok: true });
 });
 
 logisticsRoutes.delete('/requests/:id', async (c) => {
   const auth = await requireRoles(c, ['ANGGOTA', 'ADMIN_UTAMA', 'ADMIN_LOGISTIK']);
   if (auth.error) return auth.error;
   const id = c.req.param('id');
-  const existing = await prisma.logisticsRequest.findUnique({ where: { id } });
-  if (!existing) return c.json({ error: 'Surat tidak ditemukan.' }, 404);
-
+  const row = db.prepare('SELECT user_id, status, stored_file_name FROM logistics_requests WHERE id = ?').get(id) as
+    | { user_id: string; status: string; stored_file_name: string }
+    | undefined;
+  if (!row) return c.json({ error: 'Surat tidak ditemukan.' }, 404);
   if (auth.session.role === 'ANGGOTA') {
-    if (existing.userId !== auth.session.userId) return c.json({ error: 'Akses ditolak.' }, 403);
-    if (existing.status !== 'SUBMITTED') {
-      return c.json({ error: 'Surat yang sudah diproses tidak dapat dihapus.' }, 400);
-    }
+    if (row.user_id !== auth.session.userId) return c.json({ error: 'Akses ditolak.' }, 403);
+    if (row.status !== 'SUBMITTED') return c.json({ error: 'Surat yang sudah diproses tidak dapat dihapus.' }, 400);
   }
-
-  await prisma.logisticsRequest.delete({ where: { id } });
-  await unlink(path.join(UPLOAD_DIR, path.basename(existing.storedFileName))).catch(() => null);
+  db.prepare('DELETE FROM logistics_requests WHERE id = ?').run(id);
+  await unlink(path.join(UPLOAD_DIR, path.basename(row.stored_file_name))).catch(() => null);
   return c.json({ ok: true });
 });
 
 logisticsRoutes.get('/requests/:id/file', async (c) => {
   const auth = await requireRoles(c, ['ANGGOTA', 'ADMIN_LOGISTIK', 'ADMIN_UTAMA']);
   if (auth.error) return auth.error;
-  const id = c.req.param('id');
-  const record = await prisma.logisticsRequest.findUnique({ where: { id } });
-  if (!record) return c.json({ error: 'Berkas surat tidak ditemukan.' }, 404);
-  if (auth.session.role === 'ANGGOTA' && record.userId !== auth.session.userId) {
+  const row = db.prepare('SELECT user_id, file_name, stored_file_name, file_mime FROM logistics_requests WHERE id = ?').get(c.req.param('id')) as
+    | { user_id: string; file_name: string; stored_file_name: string; file_mime: string }
+    | undefined;
+  if (!row) return c.json({ error: 'Berkas tidak ditemukan.' }, 404);
+  if (auth.session.role === 'ANGGOTA' && row.user_id !== auth.session.userId) {
     return c.json({ error: 'Akses ditolak.' }, 403);
   }
-
   try {
-    const fileBuffer = await readFile(path.join(UPLOAD_DIR, path.basename(record.storedFileName)));
-    const safeName = record.fileName.replace(/["\r\n]/g, '_');
+    const fileBuffer = await readFile(path.join(UPLOAD_DIR, path.basename(row.stored_file_name)));
     return new Response(fileBuffer, {
       status: 200,
       headers: {
-        'Content-Type': record.fileMime || 'application/octet-stream',
-        'Content-Disposition': `inline; filename="${safeName}"`,
+        'Content-Type': row.file_mime || 'application/octet-stream',
+        'Content-Disposition': `inline; filename="${row.file_name.replace(/["\r\n]/g, '_')}"`,
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch {
-    return c.json({ error: 'File fisik tidak tersedia di server.' }, 404);
+    return c.json({ error: 'File fisik tidak tersedia.' }, 404);
   }
 });

@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles } from '../auth';
 import { evaluateGeofence } from '../../lib/geofence';
 import { STANDARD_DEPLOYMENT_ALLOWANCE } from '../../lib/format';
@@ -25,17 +25,36 @@ attendanceRoutes.get('/', async (c) => {
   if (auth.error) return auth.error;
 
   const mineOnly = c.req.query('mine') === '1' || auth.session.role === 'ANGGOTA';
-  const attendances = await prisma.attendance.findMany({
-    where: mineOnly ? { userId: auth.session.userId } : undefined,
-    include: {
-      user: { select: { name: true, niat: true, kecamatan: true } },
-      geofence: { select: { name: true, radiusMeters: true } },
-    },
-    orderBy: { checkInAt: 'desc' },
-    take: 100,
-  });
+  const sql = `
+    SELECT a.*, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, g.name AS g_name, g.radius_meters AS g_rad
+    FROM attendances a
+    JOIN users u ON u.id = a.user_id
+    LEFT JOIN geofence_zones g ON g.id = a.geofence_id
+    ${mineOnly ? 'WHERE a.user_id = ?' : ''}
+    ORDER BY a.check_in_at DESC
+    LIMIT 100
+  `;
+  const rows = (mineOnly ? db.prepare(sql).all(auth.session.userId) : db.prepare(sql).all()) as Array<Record<string, unknown>>;
 
-  return c.json({ attendances });
+  return c.json({
+    attendances: rows.map((r) => ({
+      id: r.id,
+      type: r.type,
+      activityType: r.activity_type,
+      checkInAt: r.check_in_at,
+      latitude: r.latitude,
+      longitude: r.longitude,
+      distanceMeters: r.distance_meters,
+      faceScore: r.face_score,
+      livenessPassed: Boolean(r.liveness_passed),
+      antispoofScore: r.antispoof_score,
+      engineUsed: r.engine_used,
+      notes: r.notes,
+      verificationStatus: r.verification_status,
+      user: { name: r.u_name, niat: r.u_niat, kecamatan: r.u_kec },
+      geofence: r.g_name ? { name: r.g_name, radiusMeters: r.g_rad } : null,
+    })),
+  });
 });
 
 attendanceRoutes.post('/', async (c) => {
@@ -47,26 +66,30 @@ attendanceRoutes.post('/', async (c) => {
   if (!parsed.success) return c.json({ error: 'Data absensi tidak valid.' }, 400);
 
   const data = parsed.data;
-  if (!data.livenessPassed) {
-    return c.json({ error: 'Verifikasi active liveness belum terpenuhi.' }, 400);
-  }
+  if (!data.livenessPassed) return c.json({ error: 'Verifikasi active liveness belum terpenuhi.' }, 400);
 
-  const activeZones = await prisma.geofenceZone.findMany({ where: { isActive: true } });
-  let nearestZone: (typeof activeZones)[number] | null = null;
+  const zones = db.prepare('SELECT id, name, latitude, longitude, radius_meters FROM geofence_zones WHERE is_active = 1').all() as Array<{
+    id: string; name: string; latitude: number; longitude: number; radius_meters: number;
+  }>;
+
+  let nearestZone: (typeof zones)[number] | null = null;
   let nearestDistance = 0;
   let withinAny = false;
 
-  if (activeZones.length > 0) {
+  if (zones.length > 0) {
     let minDistance = Infinity;
-    for (const zone of activeZones) {
-      const check = evaluateGeofence({ latitude: data.latitude, longitude: data.longitude }, zone);
+    for (const z of zones) {
+      const check = evaluateGeofence(
+        { latitude: data.latitude, longitude: data.longitude },
+        { name: z.name, latitude: z.latitude, longitude: z.longitude, radiusMeters: z.radius_meters }
+      );
       if (check.distanceMeters < minDistance) {
         minDistance = check.distanceMeters;
-        nearestZone = zone;
+        nearestZone = z;
       }
       if (check.isWithinRadius) {
         withinAny = true;
-        nearestZone = zone;
+        nearestZone = z;
         minDistance = check.distanceMeters;
         break;
       }
@@ -75,67 +98,31 @@ attendanceRoutes.post('/', async (c) => {
   }
 
   const isEmergency = data.type === 'ASSESSMENT_DARURAT';
-  if (activeZones.length > 0 && !withinAny && !isEmergency) {
-    return c.json(
-      {
-        error: `Anda berada di luar radius geofence aktif (${Math.round(
-          nearestDistance
-        )} m dari ${nearestZone?.name}). Gunakan mode Assessment Darurat jika sedang bertugas di lokasi kejadian.`,
-      },
-      400
-    );
+  if (zones.length > 0 && !withinAny && !isEmergency) {
+    return c.json({ error: `Anda berada di luar radius geofence aktif (${Math.round(nearestDistance)} m). Gunakan mode Assessment Darurat jika bertugas di lapangan.` }, 400);
   }
 
-  const attendance = await prisma.attendance.create({
-    data: {
-      userId: auth.session.userId,
-      geofenceId: withinAny ? nearestZone?.id : null,
-      type: data.type,
-      activityType: isEmergency ? 'ASSESSMENT' : data.activityType,
-      latitude: data.latitude,
-      longitude: data.longitude,
-      distanceMeters: nearestDistance,
-      accuracyMeters: data.accuracyMeters ?? null,
-      faceScore: data.faceScore,
-      livenessPassed: data.livenessPassed,
-      antispoofScore: data.antispoofScore,
-      engineUsed: data.engineUsed,
-      notes: data.notes || null,
-      verificationStatus: isEmergency ? 'PENDING' : 'VERIFIED',
-    },
-    include: { geofence: { select: { name: true, radiusMeters: true } } },
-  });
+  const id = genId('att');
+  const ts = nowIso();
+  const actType = isEmergency ? 'ASSESSMENT' : data.activityType;
+  const verStatus = isEmergency ? 'PENDING' : 'VERIFIED';
+
+  db.prepare(`
+    INSERT INTO attendances (id, user_id, geofence_id, type, activity_type, check_in_at, latitude, longitude, distance_meters, accuracy_meters, face_score, liveness_passed, antispoof_score, engine_used, notes, verification_status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id, auth.session.userId, withinAny ? nearestZone?.id ?? null : null, data.type, actType, ts,
+    data.latitude, data.longitude, nearestDistance, data.accuracyMeters ?? null, data.faceScore,
+    data.livenessPassed ? 1 : 0, data.antispoofScore, data.engineUsed, data.notes || null, verStatus, ts
+  );
 
   if (data.type === 'CHECK_IN') {
-    await prisma.deploymentPayout.upsert({
-      where: {
-        userId_sourceType_sourceId: {
-          userId: auth.session.userId,
-          sourceType: 'ATTENDANCE',
-          sourceId: attendance.id,
-        },
-      },
-      update: {},
-      create: {
-        userId: auth.session.userId,
-        sourceType: 'ATTENDANCE',
-        sourceId: attendance.id,
-        activityType: attendance.activityType,
-        amount: STANDARD_DEPLOYMENT_ALLOWANCE,
-        status: 'PENDING',
-        notes: `Pengajuan otomatis dari absensi ${attendance.activityType}.`,
-      },
-    });
+    db.prepare(`
+      INSERT OR IGNORE INTO deployment_payouts (id, user_id, source_type, source_id, activity_type, amount, status, notes, created_at, updated_at)
+      VALUES (?, ?, 'ATTENDANCE', ?, ?, ?, 'PENDING', ?, ?, ?)
+    `).run(genId('pay'), auth.session.userId, id, actType, STANDARD_DEPLOYMENT_ALLOWANCE, `Pengajuan otomatis dari absensi ${actType}.`, ts, ts);
   }
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'ATTENDANCE_RECORDED',
-    entityType: 'ATTENDANCE',
-    entityId: attendance.id,
-    details: { type: data.type, distanceMeters: nearestDistance, engineUsed: data.engineUsed },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ attendance }, 201);
+  recordAuditLog({ actorId: auth.session.userId, action: 'ATTENDANCE_RECORDED', entityType: 'ATTENDANCE', entityId: id, ipAddress: getClientIp(c) });
+  return c.json({ attendance: { id, type: data.type, distanceMeters: nearestDistance, verificationStatus: verStatus } }, 201);
 });

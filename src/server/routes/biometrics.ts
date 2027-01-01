@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles } from '../auth';
 
 const enrollSchema = z.object({
@@ -18,28 +18,27 @@ biometricRoutes.post('/enroll', async (c) => {
   const parsed = enrollSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Vektor biometrik wajah tidak valid.' }, 400);
 
-  const profile = await prisma.faceProfile.upsert({
-    where: { userId: auth.session.userId },
-    update: {
-      embeddingVector: JSON.stringify(parsed.data.embeddingVector),
-      engineVersion: parsed.data.engineVersion,
-    },
-    create: {
-      userId: auth.session.userId,
-      embeddingVector: JSON.stringify(parsed.data.embeddingVector),
-      engineVersion: parsed.data.engineVersion,
-    },
-    select: { id: true, engineVersion: true, updatedAt: true },
-  });
+  const ts = nowIso();
+  const existing = db.prepare('SELECT id FROM face_profiles WHERE user_id = ?').get(auth.session.userId) as { id: string } | undefined;
+  const id = existing?.id || genId('fp');
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'FACE_ENROLLED',
-    entityType: 'FACE_PROFILE',
-    entityId: profile.id,
-    details: { engineVersion: profile.engineVersion },
-    ipAddress: getClientIp(c),
-  });
+  if (existing) {
+    db.prepare('UPDATE face_profiles SET embedding_vector = ?, engine_version = ?, updated_at = ? WHERE user_id = ?').run(
+      JSON.stringify(parsed.data.embeddingVector),
+      parsed.data.engineVersion,
+      ts,
+      auth.session.userId
+    );
+  } else {
+    db.prepare('INSERT INTO face_profiles (id, user_id, embedding_vector, engine_version, updated_at) VALUES (?, ?, ?, ?, ?)').run(
+      id,
+      auth.session.userId,
+      JSON.stringify(parsed.data.embeddingVector),
+      parsed.data.engineVersion,
+      ts
+    );
+  }
 
-  return c.json({ profile }, 201);
+  recordAuditLog({ actorId: auth.session.userId, action: 'FACE_ENROLLED', entityType: 'FACE_PROFILE', entityId: id, ipAddress: getClientIp(c) });
+  return c.json({ profile: { id, engineVersion: parsed.data.engineVersion, updatedAt: ts } }, 201);
 });

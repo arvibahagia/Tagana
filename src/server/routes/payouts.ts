@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles } from '../auth';
 
 const updatePayoutSchema = z.object({
@@ -18,21 +18,36 @@ payoutRoutes.get('/', async (c) => {
   const status = c.req.query('status')?.trim();
   const mineOnly = auth.session.role === 'ANGGOTA' || c.req.query('mine') === '1';
 
-  const payouts = await prisma.deploymentPayout.findMany({
-    where: {
-      ...(mineOnly ? { userId: auth.session.userId } : {}),
-      ...(status === 'PENDING' || status === 'APPROVED' || status === 'PAID' ? { status } : {}),
-    },
-    include: {
-      recipient: { select: { name: true, niat: true, kecamatan: true } },
-      approver: { select: { name: true } },
-      payer: { select: { name: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 200,
-  });
+  const clauses: string[] = ['1=1'];
+  const params: string[] = [];
+  if (mineOnly) { clauses.push('p.user_id = ?'); params.push(auth.session.userId); }
+  if (status === 'PENDING' || status === 'APPROVED' || status === 'PAID') { clauses.push('p.status = ?'); params.push(status); }
 
-  return c.json({ payouts });
+  const rows = db
+    .prepare(
+      `SELECT p.*, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec
+       FROM deployment_payouts p
+       JOIN users u ON u.id = p.user_id
+       WHERE ${clauses.join(' AND ')}
+       ORDER BY p.created_at DESC
+       LIMIT 200`
+    )
+    .all(...params) as Array<Record<string, unknown>>;
+
+  return c.json({
+    payouts: rows.map((p) => ({
+      id: p.id,
+      sourceType: p.source_type,
+      activityType: p.activity_type,
+      amount: p.amount,
+      status: p.status,
+      proofUrl: p.proof_url,
+      notes: p.notes,
+      createdAt: p.created_at,
+      paidAt: p.paid_at,
+      recipient: { name: p.u_name, niat: p.u_niat, kecamatan: p.u_kec },
+    })),
+  });
 });
 
 payoutRoutes.patch('/:id', async (c) => {
@@ -44,61 +59,50 @@ payoutRoutes.patch('/:id', async (c) => {
   const parsed = updatePayoutSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Perubahan status pencairan tidak valid.' }, 400);
 
-  const existing = await prisma.deploymentPayout.findUnique({
-    where: { id },
-    include: { recipient: { select: { name: true, niat: true } } },
-  });
-  if (!existing) return c.json({ error: 'Data uang pengerahan tidak ditemukan.' }, 404);
+  const existing = db
+    .prepare('SELECT p.*, u.name AS u_name, u.niat AS u_niat FROM deployment_payouts p JOIN users u ON u.id = p.user_id WHERE p.id = ?')
+    .get(id) as Record<string, unknown> | undefined;
 
+  if (!existing) return c.json({ error: 'Data uang pengerahan tidak ditemukan.' }, 404);
   if (parsed.data.status === 'APPROVED' && existing.status !== 'PENDING') {
-    return c.json({ error: 'Hanya pengajuan berstatus PENDING yang dapat disetujui.' }, 400);
+    return c.json({ error: 'Hanya pengajuan PENDING yang dapat disetujui.' }, 400);
   }
   if (parsed.data.status === 'PAID' && existing.status !== 'APPROVED') {
-    return c.json({ error: 'Pengajuan harus berstatus APPROVED sebelum dicairkan (PAID).' }, 400);
+    return c.json({ error: 'Pengajuan harus berstatus APPROVED sebelum dicairkan.' }, 400);
   }
 
-  const updated = await prisma.$transaction(async (tx) => {
-    const payout = await tx.deploymentPayout.update({
-      where: { id },
-      data: {
-        status: parsed.data.status,
-        notes: parsed.data.notes ?? existing.notes,
-        proofUrl: parsed.data.proofUrl ?? existing.proofUrl,
-        ...(parsed.data.status === 'APPROVED'
-          ? { approvedById: auth.session.userId, approvedAt: new Date() }
-          : { paidById: auth.session.userId, paidAt: new Date() }),
-      },
-      include: { recipient: { select: { name: true, niat: true } } },
-    });
-
-    if (parsed.data.status === 'PAID') {
-      const txCode = `KAS-OUT-${Date.now().toString().slice(-8)}`;
-      await tx.financeLedger.create({
-        data: {
-          txCode,
-          type: 'EXPENSE',
-          category: 'Uang Pengerahan Personel',
-          amount: payout.amount,
-          description: `Pencairan uang pengerahan ${payout.activityType} — ${existing.recipient.name} (${existing.recipient.niat}).`,
-          proofUrl: parsed.data.proofUrl || null,
-          payoutId: payout.id,
-          recordedById: auth.session.userId,
-          txDate: new Date(),
-        },
-      });
+  const ts = nowIso();
+  db.exec('BEGIN');
+  try {
+    if (parsed.data.status === 'APPROVED') {
+      db.prepare('UPDATE deployment_payouts SET status = ?, notes = ?, approved_by_id = ?, approved_at = ?, updated_at = ? WHERE id = ?').run(
+        'APPROVED', parsed.data.notes ?? (existing.notes as string | null), auth.session.userId, ts, ts, id
+      );
+    } else {
+      db.prepare('UPDATE deployment_payouts SET status = ?, notes = ?, proof_url = ?, paid_by_id = ?, paid_at = ?, updated_at = ? WHERE id = ?').run(
+        'PAID', parsed.data.notes ?? (existing.notes as string | null), parsed.data.proofUrl ?? (existing.proof_url as string | null), auth.session.userId, ts, ts, id
+      );
+      db.prepare(`
+        INSERT INTO finance_ledger (id, tx_code, type, category, amount, description, proof_url, payout_id, recorded_by_id, tx_date, created_at)
+        VALUES (?, ?, 'EXPENSE', 'Uang Pengerahan Personel', ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        genId('ldg'),
+        `KAS-OUT-${Date.now().toString().slice(-8)}`,
+        Number(existing.amount),
+        `Pencairan uang pengerahan ${existing.activity_type} — ${existing.u_name} (${existing.u_niat}).`,
+        parsed.data.proofUrl || null,
+        id,
+        auth.session.userId,
+        ts,
+        ts
+      );
     }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 
-    return payout;
-  });
-
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: `PAYOUT_${parsed.data.status}`,
-    entityType: 'DEPLOYMENT_PAYOUT',
-    entityId: updated.id,
-    details: { recipient: existing.recipient.niat, amount: updated.amount },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ payout: updated });
+  recordAuditLog({ actorId: auth.session.userId, action: `PAYOUT_${parsed.data.status}`, entityType: 'DEPLOYMENT_PAYOUT', entityId: id, ipAddress: getClientIp(c) });
+  return c.json({ ok: true });
 });

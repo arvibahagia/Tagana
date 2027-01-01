@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles, safeJsonParse } from '../auth';
 import { STANDARD_DEPLOYMENT_ALLOWANCE } from '../../lib/format';
 
@@ -22,11 +22,26 @@ const verifySchema = z.object({
   verificationNote: z.string().trim().max(500).optional().nullable(),
 });
 
-function formatReport<T extends { metadataJson: string | null; photosJson: string }>(r: T) {
+function mapReport(r: Record<string, unknown>) {
   return {
-    ...r,
-    metadataJson: safeJsonParse<Record<string, unknown> | null>(r.metadataJson, null),
-    photosJson: safeJsonParse<string[]>(r.photosJson, []),
+    id: r.id,
+    reportCode: r.report_code,
+    userId: r.user_id,
+    category: r.category,
+    title: r.title,
+    description: r.description,
+    severity: r.severity,
+    kecamatan: r.kecamatan,
+    kelurahan: r.kelurahan,
+    latitude: r.latitude,
+    longitude: r.longitude,
+    metadataJson: safeJsonParse<Record<string, unknown> | null>(r.metadata_json as string | null, null),
+    photosJson: safeJsonParse<string[]>(r.photos_json as string | null, []),
+    verificationStatus: r.verification_status,
+    verificationNote: r.verification_note,
+    reportedAt: r.reported_at,
+    author: { id: r.u_id, name: r.u_name, niat: r.u_niat, kecamatan: r.u_kec },
+    verifier: r.v_name ? { name: r.v_name, niat: r.v_niat } : null,
   };
 }
 
@@ -44,37 +59,34 @@ reportRoutes.get('/', async (c) => {
   const to = c.req.query('to');
   const mineOnly = c.req.query('mine') === '1' || auth.session.role === 'ANGGOTA';
 
-  const dateFilter: { gte?: Date; lte?: Date } = {};
-  if (from) dateFilter.gte = new Date(`${from}T00:00:00+07:00`);
-  if (to) dateFilter.lte = new Date(`${to}T23:59:59+07:00`);
+  const clauses: string[] = ['1=1'];
+  const params: Array<string> = [];
 
-  const rows = await prisma.report.findMany({
-    where: {
-      ...(mineOnly ? { userId: auth.session.userId } : {}),
-      ...(category ? { category } : {}),
-      ...(status ? { verificationStatus: status } : {}),
-      ...(kecamatan ? { kecamatan } : {}),
-      ...(from || to ? { reportedAt: dateFilter } : {}),
-      ...(q
-        ? {
-            OR: [
-              { title: { contains: q } },
-              { reportCode: { contains: q } },
-              { kelurahan: { contains: q } },
-              { author: { name: { contains: q } } },
-            ],
-          }
-        : {}),
-    },
-    include: {
-      author: { select: { id: true, name: true, niat: true, kecamatan: true } },
-      verifier: { select: { name: true, niat: true } },
-    },
-    orderBy: { reportedAt: 'desc' },
-    take: 250,
-  });
+  if (mineOnly) { clauses.push('r.user_id = ?'); params.push(auth.session.userId); }
+  if (category) { clauses.push('r.category = ?'); params.push(category); }
+  if (status) { clauses.push('r.verification_status = ?'); params.push(status); }
+  if (kecamatan) { clauses.push('r.kecamatan = ?'); params.push(kecamatan); }
+  if (from) { clauses.push('r.reported_at >= ?'); params.push(`${from}T00:00:00.000Z`); }
+  if (to) { clauses.push('r.reported_at <= ?'); params.push(`${to}T23:59:59.999Z`); }
+  if (q) {
+    const like = `%${q}%`;
+    clauses.push('(r.title LIKE ? OR r.report_code LIKE ? OR r.kelurahan LIKE ? OR u.name LIKE ?)');
+    params.push(like, like, like, like);
+  }
 
-  return c.json({ reports: rows.map(formatReport) });
+  const rows = db
+    .prepare(
+      `SELECT r.*, u.id AS u_id, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, v.name AS v_name, v.niat AS v_niat
+       FROM reports r
+       JOIN users u ON u.id = r.user_id
+       LEFT JOIN users v ON v.id = r.verified_by_id
+       WHERE ${clauses.join(' AND ')}
+       ORDER BY r.reported_at DESC
+       LIMIT 250`
+    )
+    .all(...params) as Array<Record<string, unknown>>;
+
+  return c.json({ reports: rows.map(mapReport) });
 });
 
 reportRoutes.post('/', async (c) => {
@@ -83,64 +95,47 @@ reportRoutes.post('/', async (c) => {
 
   const body = await c.req.json().catch(() => null);
   const parsed = reportSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({ error: 'Data laporan tidak lengkap atau tidak valid.' }, 400);
-  }
+  if (!parsed.success) return c.json({ error: 'Data laporan tidak lengkap atau tidak valid.' }, 400);
 
-  const data = parsed.data;
-  const prefix =
-    data.category === 'ASSESSMENT' ? 'TGN-ASS' : data.category === 'PIKET' ? 'TGN-PKT' : 'TGN-KEG';
+  const d = parsed.data;
+  const id = genId('rep');
+  const ts = nowIso();
+  const prefix = d.category === 'ASSESSMENT' ? 'TGN-ASS' : d.category === 'PIKET' ? 'TGN-PKT' : 'TGN-KEG';
   const reportCode = `${prefix}-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`;
 
-  const created = await prisma.report.create({
-    data: {
-      reportCode,
-      userId: auth.session.userId,
-      category: data.category,
-      title: data.title,
-      description: data.description,
-      severity: data.category === 'ASSESSMENT' ? data.severity ?? 'SEDANG' : null,
-      kecamatan: data.kecamatan,
-      kelurahan: data.kelurahan,
-      latitude: data.latitude,
-      longitude: data.longitude,
-      metadataJson: data.metadataJson ? JSON.stringify(data.metadataJson) : null,
-      photosJson: JSON.stringify(data.photosJson),
-      verificationStatus: 'PENDING',
-    },
-    include: { author: { select: { name: true, niat: true } } },
-  });
+  db.prepare(`
+    INSERT INTO reports (id, report_code, user_id, category, title, description, severity, kecamatan, kelurahan, latitude, longitude, metadata_json, photos_json, verification_status, reported_at, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)
+  `).run(
+    id, reportCode, auth.session.userId, d.category, d.title, d.description,
+    d.category === 'ASSESSMENT' ? d.severity ?? 'SEDANG' : null,
+    d.kecamatan, d.kelurahan, d.latitude, d.longitude,
+    d.metadataJson ? JSON.stringify(d.metadataJson) : null,
+    JSON.stringify(d.photosJson), ts, ts, ts
+  );
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'REPORT_SUBMITTED',
-    entityType: 'REPORT',
-    entityId: created.id,
-    details: { reportCode: created.reportCode, category: created.category },
-    ipAddress: getClientIp(c),
-  });
+  recordAuditLog({ actorId: auth.session.userId, action: 'REPORT_SUBMITTED', entityType: 'REPORT', entityId: id, details: { reportCode, category: d.category }, ipAddress: getClientIp(c) });
 
-  return c.json({ report: formatReport(created) }, 201);
+  const row = db
+    .prepare('SELECT r.*, u.id AS u_id, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, NULL AS v_name, NULL AS v_niat FROM reports r JOIN users u ON u.id = r.user_id WHERE r.id = ?')
+    .get(id) as Record<string, unknown>;
+
+  return c.json({ report: mapReport(row) }, 201);
 });
 
 reportRoutes.get('/:id', async (c) => {
   const auth = await requireRoles(c);
   if (auth.error) return auth.error;
 
-  const report = await prisma.report.findUnique({
-    where: { id: c.req.param('id') },
-    include: {
-      author: { select: { id: true, name: true, niat: true, phone: true, kecamatan: true, specialization: true } },
-      verifier: { select: { name: true, niat: true } },
-    },
-  });
+  const row = db
+    .prepare('SELECT r.*, u.id AS u_id, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, v.name AS v_name, v.niat AS v_niat FROM reports r JOIN users u ON u.id = r.user_id LEFT JOIN users v ON v.id = r.verified_by_id WHERE r.id = ?')
+    .get(c.req.param('id')) as Record<string, unknown> | undefined;
 
-  if (!report) return c.json({ error: 'Laporan tidak ditemukan.' }, 404);
-  if (auth.session.role === 'ANGGOTA' && report.userId !== auth.session.userId) {
+  if (!row) return c.json({ error: 'Laporan tidak ditemukan.' }, 404);
+  if (auth.session.role === 'ANGGOTA' && row.user_id !== auth.session.userId) {
     return c.json({ error: 'Akses ditolak.' }, 403);
   }
-
-  return c.json({ report: formatReport(report) });
+  return c.json({ report: mapReport(row) });
 });
 
 reportRoutes.patch('/:id', async (c) => {
@@ -152,53 +147,29 @@ reportRoutes.patch('/:id', async (c) => {
   const parsed = verifySchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Status verifikasi tidak valid.' }, 400);
 
-  const existing = await prisma.report.findUnique({ where: { id } });
+  const existing = db.prepare('SELECT id, user_id, category, report_code FROM reports WHERE id = ?').get(id) as
+    | { id: string; user_id: string; category: string; report_code: string }
+    | undefined;
   if (!existing) return c.json({ error: 'Laporan tidak ditemukan.' }, 404);
 
-  const updated = await prisma.report.update({
-    where: { id },
-    data: {
-      verificationStatus: parsed.data.verificationStatus,
-      verificationNote: parsed.data.verificationNote || null,
-      verifiedById: auth.session.userId,
-      verifiedAt: new Date(),
-    },
-    include: {
-      author: { select: { id: true, name: true, niat: true, kecamatan: true } },
-      verifier: { select: { name: true, niat: true } },
-    },
-  });
+  const ts = nowIso();
+  db.prepare(`
+    UPDATE reports SET verification_status = ?, verification_note = ?, verified_by_id = ?, verified_at = ?, updated_at = ?
+    WHERE id = ?
+  `).run(parsed.data.verificationStatus, parsed.data.verificationNote || null, auth.session.userId, ts, ts, id);
 
   if (parsed.data.verificationStatus === 'VERIFIED') {
-    await prisma.deploymentPayout.upsert({
-      where: {
-        userId_sourceType_sourceId: {
-          userId: existing.userId,
-          sourceType: 'REPORT',
-          sourceId: existing.id,
-        },
-      },
-      update: {},
-      create: {
-        userId: existing.userId,
-        sourceType: 'REPORT',
-        sourceId: existing.id,
-        activityType: existing.category,
-        amount: STANDARD_DEPLOYMENT_ALLOWANCE,
-        status: 'PENDING',
-        notes: `Otomatis diajukan dari laporan terverifikasi ${existing.reportCode}.`,
-      },
-    });
+    db.prepare(`
+      INSERT OR IGNORE INTO deployment_payouts (id, user_id, source_type, source_id, activity_type, amount, status, notes, created_at, updated_at)
+      VALUES (?, ?, 'REPORT', ?, ?, ?, 'PENDING', ?, ?, ?)
+    `).run(genId('pay'), existing.user_id, existing.id, existing.category, STANDARD_DEPLOYMENT_ALLOWANCE, `Otomatis diajukan dari laporan terverifikasi ${existing.report_code}.`, ts, ts);
   }
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'REPORT_VERIFIED',
-    entityType: 'REPORT',
-    entityId: updated.id,
-    details: { reportCode: updated.reportCode, status: updated.verificationStatus },
-    ipAddress: getClientIp(c),
-  });
+  recordAuditLog({ actorId: auth.session.userId, action: 'REPORT_VERIFIED', entityType: 'REPORT', entityId: id, details: { status: parsed.data.verificationStatus }, ipAddress: getClientIp(c) });
 
-  return c.json({ report: formatReport(updated) });
+  const row = db
+    .prepare('SELECT r.*, u.id AS u_id, u.name AS u_name, u.niat AS u_niat, u.kecamatan AS u_kec, v.name AS v_name, v.niat AS v_niat FROM reports r JOIN users u ON u.id = r.user_id LEFT JOIN users v ON v.id = r.verified_by_id WHERE r.id = ?')
+    .get(id) as Record<string, unknown>;
+
+  return c.json({ report: mapReport(row) });
 });

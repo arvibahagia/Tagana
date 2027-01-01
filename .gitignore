@@ -13,6 +13,7 @@
 # production
 /build
 /dist
+/server.mjs
 
 # local env files
 .env
@@ -22,6 +23,7 @@
 *.tsbuildinfo
 
 # sqlite local db
+/data/
 /prisma/*.db
 /prisma/*.db-journal
 /prisma/*.db-shm

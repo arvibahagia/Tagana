@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db, genId, nowIso } from '../db';
 import { getClientIp, recordAuditLog, requireRoles } from '../auth';
 
 const zoneSchema = z.object({
@@ -19,10 +19,18 @@ geofenceRoutes.get('/', async (c) => {
   const auth = await requireRoles(c);
   if (auth.error) return auth.error;
 
-  const zones = await prisma.geofenceZone.findMany({
-    orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
+  const rows = db.prepare('SELECT * FROM geofence_zones ORDER BY is_active DESC, created_at DESC').all() as Array<Record<string, unknown>>;
+  return c.json({
+    zones: rows.map((z) => ({
+      id: z.id,
+      name: z.name,
+      address: z.address,
+      latitude: z.latitude,
+      longitude: z.longitude,
+      radiusMeters: z.radius_meters,
+      isActive: Boolean(z.is_active),
+    })),
   });
-  return c.json({ zones });
 });
 
 geofenceRoutes.post('/', async (c) => {
@@ -33,27 +41,16 @@ geofenceRoutes.post('/', async (c) => {
   const parsed = zoneSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: 'Konfigurasi geofence tidak valid.' }, 400);
 
-  const created = await prisma.geofenceZone.create({
-    data: {
-      name: parsed.data.name,
-      address: parsed.data.address || null,
-      latitude: parsed.data.latitude,
-      longitude: parsed.data.longitude,
-      radiusMeters: parsed.data.radiusMeters,
-      isActive: parsed.data.isActive,
-    },
-  });
+  const id = genId('zone');
+  const ts = nowIso();
+  const d = parsed.data;
+  db.prepare(`
+    INSERT INTO geofence_zones (id, name, address, latitude, longitude, radius_meters, is_active, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, d.name, d.address || null, d.latitude, d.longitude, d.radiusMeters, d.isActive ? 1 : 0, ts, ts);
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'GEOFENCE_CREATED',
-    entityType: 'GEOFENCE',
-    entityId: created.id,
-    details: { name: created.name, radiusMeters: created.radiusMeters },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ zone: created }, 201);
+  recordAuditLog({ actorId: auth.session.userId, action: 'GEOFENCE_CREATED', entityType: 'GEOFENCE', entityId: id, ipAddress: getClientIp(c) });
+  return c.json({ zone: { id, ...d } }, 201);
 });
 
 geofenceRoutes.patch('/', async (c) => {
@@ -62,30 +59,14 @@ geofenceRoutes.patch('/', async (c) => {
 
   const body = await c.req.json().catch(() => null);
   const parsed = zoneSchema.safeParse(body);
-  if (!parsed.success || !parsed.data.id) {
-    return c.json({ error: 'ID dan data geofence wajib valid.' }, 400);
-  }
+  if (!parsed.success || !parsed.data.id) return c.json({ error: 'ID dan data geofence wajib valid.' }, 400);
 
-  const updated = await prisma.geofenceZone.update({
-    where: { id: parsed.data.id },
-    data: {
-      name: parsed.data.name,
-      address: parsed.data.address || null,
-      latitude: parsed.data.latitude,
-      longitude: parsed.data.longitude,
-      radiusMeters: parsed.data.radiusMeters,
-      isActive: parsed.data.isActive,
-    },
-  });
+  const d = parsed.data;
+  db.prepare(`
+    UPDATE geofence_zones SET name = ?, address = ?, latitude = ?, longitude = ?, radius_meters = ?, is_active = ?, updated_at = ?
+    WHERE id = ?
+  `).run(d.name, d.address || null, d.latitude, d.longitude, d.radiusMeters, d.isActive ? 1 : 0, nowIso(), d.id!);
 
-  await recordAuditLog({
-    actorId: auth.session.userId,
-    action: 'GEOFENCE_UPDATED',
-    entityType: 'GEOFENCE',
-    entityId: updated.id,
-    details: { name: updated.name, radiusMeters: updated.radiusMeters },
-    ipAddress: getClientIp(c),
-  });
-
-  return c.json({ zone: updated });
+  recordAuditLog({ actorId: auth.session.userId, action: 'GEOFENCE_UPDATED', entityType: 'GEOFENCE', entityId: d.id!, ipAddress: getClientIp(c) });
+  return c.json({ zone: d });
 });

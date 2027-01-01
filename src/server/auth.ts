@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import type { Context } from 'hono';
-import { prisma } from './db';
+import { db, genId, nowIso } from './db';
 import type { AppRole } from '../lib/format';
 
 export const SESSION_COOKIE_NAME = 'tagana_session';
@@ -19,8 +19,7 @@ export interface SessionPayload {
 
 function getJwtSecret(): Uint8Array {
   const secret =
-    process.env.JWT_SECRET ||
-    'dev-only-tagana-bandung-internal-secret-key-min-32-chars';
+    process.env.JWT_SECRET || 'dev-only-tagana-bandung-internal-secret-key-min-32-chars';
   return new TextEncoder().encode(secret);
 }
 
@@ -96,12 +95,13 @@ export async function requireRoles(
     };
   }
 
-  const activeUser = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { id: true, role: true, isActive: true, deletedAt: true },
-  });
+  const activeUser = db
+    .prepare('SELECT id, role, is_active, deleted_at FROM users WHERE id = ?')
+    .get(session.userId) as
+    | { id: string; role: string; is_active: number; deleted_at: string | null }
+    | undefined;
 
-  if (!activeUser || !activeUser.isActive || activeUser.deletedAt) {
+  if (!activeUser || !activeUser.is_active || activeUser.deleted_at) {
     return {
       error: c.json({ error: 'Akun Anda tidak aktif atau telah dinonaktifkan oleh pengurus.' }, 403),
     };
@@ -149,25 +149,28 @@ export function getClientIp(c: Context): string {
   return c.req.header('x-real-ip') || 'unknown';
 }
 
-export async function recordAuditLog(params: {
+export function recordAuditLog(params: {
   actorId?: string | null;
   action: string;
   entityType: string;
   entityId: string;
   details?: Record<string, unknown>;
   ipAddress?: string | null;
-}): Promise<void> {
+}): void {
   try {
-    await prisma.auditLog.create({
-      data: {
-        actorId: params.actorId ?? null,
-        action: params.action,
-        entityType: params.entityType,
-        entityId: params.entityId,
-        detailsJson: params.details ? JSON.stringify(params.details) : null,
-        ipAddress: params.ipAddress ?? null,
-      },
-    });
+    db.prepare(`
+      INSERT INTO audit_logs (id, actor_id, action, entity_type, entity_id, details_json, ip_address, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      genId('aud'),
+      params.actorId ?? null,
+      params.action,
+      params.entityType,
+      params.entityId,
+      params.details ? JSON.stringify(params.details) : null,
+      params.ipAddress ?? null,
+      nowIso()
+    );
   } catch (err) {
     console.error('Gagal mencatat audit log:', err);
   }

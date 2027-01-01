@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { db } from '../db';
 import {
   checkLoginRateLimit,
   clearSessionCookie,
@@ -37,31 +37,19 @@ authRoutes.post('/login', async (c) => {
   const rateKey = `${ip}:${identifier.toLowerCase()}`;
   const limit = checkLoginRateLimit(rateKey);
   if (!limit.allowed) {
-    return c.json(
-      {
-        error: `Terlalu banyak percobaan login. Silakan tunggu ${Math.ceil(
-          limit.retryAfterSec / 60
-        )} menit sebelum mencoba lagi.`,
-      },
-      429
-    );
+    return c.json({ error: `Terlalu banyak percobaan login. Coba lagi dalam ${Math.ceil(limit.retryAfterSec / 60)} menit.` }, 429);
   }
 
-  const user = await prisma.user.findFirst({
-    where: {
-      deletedAt: null,
-      OR: [{ email: identifier }, { niat: identifier }],
-    },
-  });
+  const user = db
+    .prepare(
+      'SELECT id, niat, name, email, password_hash, role, kecamatan, is_active FROM users WHERE deleted_at IS NULL AND (LOWER(email) = LOWER(?) OR LOWER(niat) = LOWER(?)) LIMIT 1'
+    )
+    .get(identifier, identifier) as
+    | { id: string; niat: string; name: string; email: string; password_hash: string; role: string; kecamatan: string; is_active: number }
+    | undefined;
 
-  if (!user || !user.isActive) {
-    return c.json({ error: GENERIC_ERROR }, 401);
-  }
-
-  const valid = await verifyPassword(password, user.passwordHash);
-  if (!valid) {
-    return c.json({ error: GENERIC_ERROR }, 401);
-  }
+  if (!user || !user.is_active) return c.json({ error: GENERIC_ERROR }, 401);
+  if (!(await verifyPassword(password, user.password_hash))) return c.json({ error: GENERIC_ERROR }, 401);
 
   resetLoginRateLimit(rateKey);
   const role = user.role as AppRole;
@@ -75,8 +63,7 @@ authRoutes.post('/login', async (c) => {
   });
 
   setSessionCookie(c, token);
-
-  await recordAuditLog({
+  recordAuditLog({
     actorId: user.id,
     action: 'USER_LOGIN',
     entityType: 'USER',
@@ -86,14 +73,7 @@ authRoutes.post('/login', async (c) => {
   });
 
   return c.json({
-    user: {
-      id: user.id,
-      niat: user.niat,
-      name: user.name,
-      email: user.email,
-      role,
-      kecamatan: user.kecamatan,
-    },
+    user: { id: user.id, niat: user.niat, name: user.name, email: user.email, role, kecamatan: user.kecamatan },
     redirectTo: ROLE_HOME_PATHS[role] || '/dashboard',
   });
 });
@@ -101,13 +81,7 @@ authRoutes.post('/login', async (c) => {
 authRoutes.post('/logout', async (c) => {
   const session = await getSession(c);
   if (session) {
-    await recordAuditLog({
-      actorId: session.userId,
-      action: 'USER_LOGOUT',
-      entityType: 'USER',
-      entityId: session.userId,
-      ipAddress: getClientIp(c),
-    });
+    recordAuditLog({ actorId: session.userId, action: 'USER_LOGOUT', entityType: 'USER', entityId: session.userId, ipAddress: getClientIp(c) });
   }
   clearSessionCookie(c);
   return c.json({ ok: true });
@@ -117,33 +91,37 @@ authRoutes.get('/me', async (c) => {
   const auth = await requireRoles(c);
   if (auth.error) return auth.error;
 
-  const user = await prisma.user.findUnique({
-    where: { id: auth.session.userId },
-    select: {
-      id: true,
-      niat: true,
-      name: true,
-      email: true,
-      role: true,
-      phone: true,
-      kecamatan: true,
-      specialization: true,
-      isActive: true,
-      faceProfile: {
-        select: { id: true, engineVersion: true, embeddingVector: true, updatedAt: true },
-      },
-    },
-  });
+  const user = db
+    .prepare('SELECT id, niat, name, email, role, phone, kecamatan, specialization, is_active FROM users WHERE id = ?')
+    .get(auth.session.userId) as
+    | { id: string; niat: string; name: string; email: string; role: string; phone: string | null; kecamatan: string; specialization: string | null; is_active: number }
+    | undefined;
 
   if (!user) return c.json({ error: 'Pengguna tidak ditemukan.' }, 404);
 
+  const fp = db
+    .prepare('SELECT id, engine_version, embedding_vector, updated_at FROM face_profiles WHERE user_id = ?')
+    .get(user.id) as
+    | { id: string; engine_version: string; embedding_vector: string; updated_at: string }
+    | undefined;
+
   return c.json({
     user: {
-      ...user,
-      faceProfile: user.faceProfile
+      id: user.id,
+      niat: user.niat,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      phone: user.phone,
+      kecamatan: user.kecamatan,
+      specialization: user.specialization,
+      isActive: Boolean(user.is_active),
+      faceProfile: fp
         ? {
-            ...user.faceProfile,
-            embeddingVector: safeJsonParse<number[]>(user.faceProfile.embeddingVector, []),
+            id: fp.id,
+            engineVersion: fp.engine_version,
+            embeddingVector: safeJsonParse<number[]>(fp.embedding_vector, []),
+            updatedAt: fp.updated_at,
           }
         : null,
     },
