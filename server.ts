@@ -932,6 +932,29 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
     parsed.appliedMigrations.push(TAGANA_CLEANUP_NAMES_MIGRATION_ID);
   }
 
+  // One-time migration: rename legacy schedule titles & signatories in existing DBs
+  const TAGANA_CLEANUP_SCHEDULES_MIGRATION_ID = 'tagana_cleanup_schedule_titles_v1';
+  if (!parsed.appliedMigrations.includes(TAGANA_CLEANUP_SCHEDULES_MIGRATION_ID)) {
+    const schedules = Array.isArray(parsed.unitShiftSchedules) ? parsed.unitShiftSchedules : [];
+    for (const s of schedules) {
+      if (s && typeof s === 'object') {
+        if (/linmas|mandalajati/i.test(String(s.title || ''))) {
+          s.title = 'JADWAL PIKET TAGANA KOTA BANDUNG';
+        }
+        s.note = 'Belum ada jadwal piket TAGANA resmi. Absensi tidak terikat jadwal.';
+        s.signatoryTitle = 'KETUA FK.TAGANA KOTA BANDUNG';
+        s.signatoryName = 'ROMLAH';
+        s.signatoryNip = 'NIAT : 13.06.0421';
+        if (s.tte && typeof s.tte === 'object') {
+          s.tte.signerTitle = 'KETUA FK.TAGANA KOTA BANDUNG';
+          s.tte.signerName = 'ROMLAH';
+          s.tte.signerNip = 'NIAT : 13.06.0421';
+        }
+      }
+    }
+    parsed.appliedMigrations.push(TAGANA_CLEANUP_SCHEDULES_MIGRATION_ID);
+  }
+
   // Permanent lockout safeguard: always ensure at least one active super_admin exists
   const activeSuperAdmin = parsed.users.find(
     (u) => u.role === 'super_admin' && (u.status || 'Aktif') === 'Aktif'
@@ -13971,7 +13994,7 @@ async function startServer() {
           unitTugas: unit,
           year: nextYear,
           month: nextMonth,
-          title: `JADWAL PIKET ANGGOTA ${unitTitlePart} BULAN ${formatMonthYearId(nextYear, nextMonth)}`,
+          title: `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearId(nextYear, nextMonth)}`,
           note: prev.note,
           signatoryTitle: prev.signatoryTitle,
           signatoryName: prev.signatoryName,
@@ -14217,7 +14240,7 @@ async function startServer() {
       month,
       title:
         String(body.title ?? '').trim() ||
-        `JADWAL PIKET ANGGOTA ${unitTitlePart} BULAN ${formatMonthYearId(year, month)}`,
+        `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearId(year, month)}`,
       note: body.note ? String(body.note).trim() : undefined,
       signatoryTitle: signTitle,
       signatoryName: signName,
@@ -14403,7 +14426,7 @@ async function startServer() {
       unitTugas: requestedUnit,
       year: nextYear,
       month: nextMonth,
-      title: `JADWAL PIKET ANGGOTA ${unitTitlePart} BULAN ${formatMonthYearId(nextYear, nextMonth)}`,
+      title: `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearId(nextYear, nextMonth)}`,
       note: sourceSchedule.note,
       signatoryTitle: sourceSchedule.signatoryTitle,
       signatoryName: sourceSchedule.signatoryName,

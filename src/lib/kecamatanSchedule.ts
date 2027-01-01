@@ -545,7 +545,7 @@ export function buildNextMonthSchedule(
     unitTugas: source.unitTugas,
     year: nextYear,
     month: nextMonth,
-    title: `JADWAL PIKET ANGGOTA ${unitLabel} BULAN ${formatMonthYearIndo(nextYear, nextMonth)}`,
+    title: `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearIndo(nextYear, nextMonth)}`,
     note: source.note,
     signatoryTitle: source.signatoryTitle,
     signatoryName: source.signatoryName,

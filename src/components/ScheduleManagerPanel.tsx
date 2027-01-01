@@ -186,7 +186,7 @@ function buildEmptySchedule(
     unitTugas,
     year,
     month,
-    title: `JADWAL PIKET ANGGOTA ${unitLabel} BULAN ${formatMonthYearIndo(year, month)}`,
+    title: `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearIndo(year, month)}`,
     note: 'Catatan : Belum ada jadwal piket resmi. Absensi tidak terikat jadwal.',
     signatoryTitle: sigTitle,
     signatoryName: sigName,
