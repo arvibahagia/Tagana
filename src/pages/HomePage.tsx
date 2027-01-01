@@ -502,13 +502,12 @@ export function HomePage() {
           {/* Operational facts */}
           {isSectionVisible(siteConfig, 'home.factsStrip') && (
           <div
-            className="relative mt-12 grid grid-cols-2 gap-y-6 border-t border-white/25 pt-7 md:grid-cols-4 lg:mt-16 lg:pt-8"
+            className="relative mt-12 grid grid-cols-1 gap-y-6 border-t border-white/25 pt-7 sm:grid-cols-3 lg:mt-16 lg:pt-8"
           >
             {[
               { icon: Clock, title: 'Piket Siaga', value: '24 Jam' },
-              { icon: MapPin, title: 'Wilayah Layanan', value: '4 Kelurahan' },
-              { icon: ShieldCheck, title: 'Privasi Pelapor', value: 'Terlindungi' },
-              { icon: QrCode, title: 'Resi Digital', value: 'QR Code' },
+              { icon: MapPin, title: 'Wilayah Cakupan', value: '30 Kecamatan' },
+              { icon: ShieldCheck, title: 'Akses Internal', value: 'Anggota & Admin' },
             ].map(({ icon: Icon, title, value }, index) => (
               <div
                 key={title}
@@ -742,61 +741,6 @@ export function HomePage() {
         </div>
       </section>
       )}
-
-      {/* Cakupan Wilayah 30 Kecamatan Kota Bandung */}
-      <section
-        id="cakupan-wilayah"
-        className="relative scroll-mt-20 border-y border-slate-200/70 theme-page-bg"
-      >
-        <div className="container-shell py-10 sm:py-12">
-          <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-emerald-700 uppercase">
-                  Cakupan Operasional Se-Kota Bandung
-                </p>
-                <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
-                  30 Kecamatan Wilayah Siaga Bencana
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                  TAGANA Kota Bandung memantau kesiapsiagaan kebencanaan, pemetaan titik rawan,
-                  logistik sosial, dan dapur umum lapangan di seluruh 30 kecamatan Kota Bandung.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  to="/peta-rawan-bencana"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-ink-800"
-                >
-                  <MapIcon className="h-3.5 w-3.5 text-mint-300" aria-hidden="true" />
-                  Buka Peta Bencana
-                </Link>
-                <Link
-                  to="/statistik"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-ink-950 transition-colors hover:border-emerald-700/50"
-                >
-                  <ArrowUpRight className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                  Data Statistik
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
-            {KECAMATAN_BANDUNG_LIST.map((kec, idx) => (
-              <div
-                key={kec}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-ink-950 transition-colors hover:border-emerald-700/40"
-              >
-                <span className="font-mono text-[10px] font-bold text-slate-400 tabular-nums">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span className="truncate">{kec}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* News */}
       {showNews && (
