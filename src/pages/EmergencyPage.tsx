@@ -6,10 +6,10 @@ import { EMERGENCY_CONTACTS } from '../lib/emergencyContacts';
 
 const KELURAHAN_POSKO = [
   { name: 'Posko Kota Bandung', area: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung', note: 'Koordinasi Lintas Kelurahan 24 Jam' },
-  { name: 'Posko Kel. Jatihandap', area: 'Wilayah Kelurahan Jatihandap', note: 'Kasi Pemerintahan & Satlinmas Jatihandap' },
-  { name: 'Posko Kel. Pasir Impun', area: 'Wilayah Kelurahan Pasir Impun', note: 'Kasi Pemerintahan & Satlinmas Pasir Impun' },
-  { name: 'Posko Kel. Sindangjaya', area: 'Wilayah Kelurahan Sindangjaya', note: 'Kasi Pemerintahan & Satlinmas Sindangjaya' },
-  { name: 'Posko Kel. Karangpamulang', area: 'Wilayah Kelurahan Karangpamulang', note: 'Kasi Pemerintahan & Satlinmas Karangpamulang' },
+  { name: 'Posko Kel. Jatihandap', area: 'Wilayah Kelurahan Jatihandap', note: 'Ketua FK.TAGANA & Satlinmas Jatihandap' },
+  { name: 'Posko Kel. Pasir Impun', area: 'Wilayah Kelurahan Pasir Impun', note: 'Ketua FK.TAGANA & Satlinmas Pasir Impun' },
+  { name: 'Posko Kel. Sindangjaya', area: 'Wilayah Kelurahan Sindangjaya', note: 'Ketua FK.TAGANA & Satlinmas Sindangjaya' },
+  { name: 'Posko Kel. Karangpamulang', area: 'Wilayah Kelurahan Karangpamulang', note: 'Ketua FK.TAGANA & Satlinmas Karangpamulang' },
 ];
 
 export function EmergencyPage() {

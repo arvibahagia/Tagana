@@ -96,9 +96,9 @@ function getScopedTteSignatory(
   const isKec = unitTugas === 'Satgas Linmas Kecamatan';
   if (isKec) {
     return {
-      title: tteSettings?.kecamatan?.title || 'Kasi. Trantib Kota Bandung',
-      name: tteSettings?.kecamatan?.name || 'OLEH SOLIHIN, SHI',
-      nip: tteSettings?.kecamatan?.nip ?? 'NIP. 19690519 199803 1 004',
+      title: tteSettings?.kecamatan?.title || 'KETUA FK.TAGANA KOTA BANDUNG',
+      name: tteSettings?.kecamatan?.name || 'ROMLAH',
+      nip: tteSettings?.kecamatan?.nip ?? 'NIAT : 13.06.0421',
       enabled: tteSettings?.kecamatan?.enabled !== false,
     };
   }
@@ -187,7 +187,7 @@ function buildEmptySchedule(
     year,
     month,
     title: `JADWAL PIKET ANGGOTA ${unitLabel} BULAN ${formatMonthYearIndo(year, month)}`,
-    note: 'Catatan : untuk yg non shift bila mana ada kegiatan di hari sabtu/minggu mohon untuk menyesuaikan',
+    note: 'Catatan : Belum ada jadwal piket resmi. Absensi tidak terikat jadwal.',
     signatoryTitle: sigTitle,
     signatoryName: sigName,
     signatoryNip: sigNip,
@@ -2259,7 +2259,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                   signatoryTitle:
                     prev.signatoryTitle ||
                     (selectedUnit === 'Satgas Linmas Kecamatan'
-                      ? 'Kasi. Ketentraman dan Ketertiban'
+                      ? 'KETUA FK.TAGANA KOTA BANDUNG'
                       : `Lurah ${selectedUnit}`),
                   tte: buildAutomaticTte(
                     selectedUnit,
@@ -2327,7 +2327,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
           {draft.signatureMode === 'manual' ? (
             <div className="rounded-xl border border-slate-200 bg-white px-4 py-5 text-center font-serif text-slate-900">
               <p className="text-xs sm:text-sm font-bold">
-                {draft.signatoryTitle || 'Kasi. Ketentraman dan Ketertiban'}
+                {draft.signatoryTitle || 'KETUA FK.TAGANA KOTA BANDUNG'}
               </p>
               <div className="mx-auto my-6 h-10 w-44 border-b border-dashed border-slate-300" aria-hidden="true" />
               <p className="text-xs sm:text-sm font-bold uppercase tracking-wide">

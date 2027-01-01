@@ -326,11 +326,11 @@ export function createDefaultKecamatanDesember2026Schedule(): UnitShiftSchedule 
     unitTugas: 'Satgas Linmas Kecamatan',
     year: 2026,
     month: 12,
-    title: 'JADWAL PIKET ANGGOTA SATGAS LINMAS KECAMATAN MANDALAJATI BULAN DESEMBER 2026',
-    note: 'Catatan : untuk yg non shift bila mana ada kegiatan di hari sabtu/minggu mohon untuk menyesuaikan',
-    signatoryTitle: 'Kasi. Ketentraman dan Ketertiban',
-    signatoryName: 'OLEH SOLIHIN, SHI',
-    signatoryNip: 'NIP. 19690519 199803 1 004',
+    title: 'JADWAL PIKET TAGANA KOTA BANDUNG',
+    note: 'Catatan : Belum ada jadwal piket resmi. Absensi tidak terikat jadwal.',
+    signatoryTitle: 'KETUA FK.TAGANA KOTA BANDUNG',
+    signatoryName: 'ROMLAH',
+    signatoryNip: 'NIAT : 13.06.0421',
     members: KECAMATAN_DESEMBER_2026.map((m) => ({
       no: m.no,
       nama: m.nama,
@@ -339,7 +339,7 @@ export function createDefaultKecamatanDesember2026Schedule(): UnitShiftSchedule 
       days: [...m.days],
     })),
     sourceType: 'manual',
-    updatedBy: 'Sistem SiMandja',
+    updatedBy: 'Sistem TAGANA',
     updatedAt: new Date().toISOString(),
   };
 }
@@ -531,7 +531,7 @@ export function continueMemberShiftDays(
 
 export function buildNextMonthSchedule(
   source: UnitShiftSchedule,
-  updatedBy = 'Sistem SiMandja'
+  updatedBy = 'Sistem TAGANA'
 ): UnitShiftSchedule {
   const nextMonth = source.month === 12 ? 1 : source.month + 1;
   const nextYear = source.month === 12 ? source.year + 1 : source.year;

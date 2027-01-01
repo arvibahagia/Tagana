@@ -428,40 +428,38 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
     if (user?.role === 'super_admin') {
       return [
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
+        { to: '/laporan-anggota', label: 'Laporan Anggota' },
         { to: '/bendahara', label: 'Bendahara' },
         { to: '/logistik', label: 'Logistik' },
-        { to: '/absensi', label: 'Absensi Piket' },
-        { to: '/admin/postingan', label: 'Postingan' },
+        { to: '/absensi', label: 'Absensi' },
       ];
     }
     if (user?.role === 'admin_bendahara') {
       return [
         { to: '/bendahara', label: 'Bendahara' },
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
-        { to: '/absensi', label: 'Absensi Piket' },
-        { to: '/informasi-publik', label: 'Informasi Publik' },
+        { to: '/absensi', label: 'Absensi' },
       ];
     }
     if (user?.role === 'admin_logistik') {
       return [
         { to: '/logistik', label: 'Logistik' },
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
-        { to: '/absensi', label: 'Absensi Piket' },
-        { to: '/informasi-publik', label: 'Informasi Publik' },
+        { to: '/absensi', label: 'Absensi' },
       ];
     }
     if (user?.role === 'admin_laporan' || user?.role === 'admin_kelurahan') {
       return [
+        { to: '/laporan-anggota', label: 'Laporan Anggota' },
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
-        { to: '/informasi-publik', label: 'Informasi Publik' },
-        { to: '/absensi', label: 'Absensi Piket' },
+        { to: '/absensi', label: 'Absensi' },
       ];
     }
     if (user?.role === 'anggota') {
       return [
-        { to: '/absensi', label: 'Absensi Piket' },
+        { to: '/anggota', label: 'Laporan Anggota' },
+        { to: '/absensi', label: 'Absensi' },
         { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
-        { to: '/informasi-publik', label: 'Informasi Publik' },
       ];
     }
     return [
@@ -1508,62 +1506,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
             }}
           />
 
-          {/* Footer CTA */}
-          {isSectionVisible(siteConfig, 'footer.cta') && (
-          <div className="relative border-b border-white/15">
-            <div className="container-shell flex flex-col gap-6 py-12 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-2xl space-y-3">
-                <p className="eyebrow text-mint-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {getPageText(siteConfig, 'footer.eyebrow', 'Kanal pengaduan resmi')}
-                </p>
-                <h2 className="font-display text-2xl leading-tight font-extrabold text-white text-balance sm:text-3xl">
-                  {getPageText(siteConfig, 'footer.title', 'Ada kejadian di lingkungan Anda?')}{' '}
-                  <span className="text-mint-300">
-                    {getPageText(siteConfig, 'footer.accent', 'Jangan diamkan.')}
-                  </span>
-                </h2>
-                <p className="max-w-xl text-sm leading-relaxed text-slate-100">
-                  {getPageText(
-                    siteConfig,
-                    'footer.desc',
-                    'Satu laporan warga bisa mencegah gangguan yang lebih besar. Tim piket Satgas Linmas siap menerima dan menindaklanjuti aduan Anda.'
-                  )}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                {user && user.role !== 'pelapor' ? (
-                  <Link
-                    to={getDashboardRouteForRole(user.role)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-mint-400 px-5 py-3 text-sm font-bold text-ink-950 shadow-lg shadow-mint-500/20 transition-transform"
-                  >
-                    Buka Dashboard
-                    <ArrowUp className="h-4 w-4 rotate-45" />
-                  </Link>
-                ) : (
-                  <Link
-                    to="/masuk"
-                    className="inline-flex items-center gap-2 rounded-xl bg-mint-400 px-5 py-3 text-sm font-bold text-ink-950 shadow-lg shadow-mint-500/20 transition-transform"
-                  >
-                    Masuk Portal Anggota / Admin
-                    <ArrowUp className="h-4 w-4 rotate-45" />
-                  </Link>
-                )}
-                {isSectionVisible(siteConfig, 'footer.ctaWhatsapp') && (
-                  <a
-                    href={buildWaUrl(siteConfig.whatsappNumber)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-mint-300 hover:bg-white/15"
-                  >
-                    <Phone className="h-4 w-4 text-mint-300" />
-                    {siteConfig.whatsappLabel || 'WhatsApp Piket'}
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-          )}
+          {/* Footer CTA removed for internal-only TAGANA portal */}
 
           <div className="relative container-shell pt-12 pb-6">
             <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">

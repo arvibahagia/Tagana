@@ -3403,7 +3403,7 @@ width={48} height={48} />
                           : activeSchedule.signatoryTitle) ||
                         scopedSig?.title ||
                         (isKec
-                          ? 'Kasi. Trantib Kota Bandung'
+                          ? 'KETUA FK.TAGANA KOTA BANDUNG'
                           : `Kasi. Pemerintahan Kel. ${activeSchedule.unitTugas}`);
                       const displayName =
                         (activeSchedule.tte?.enabled

@@ -59,6 +59,26 @@ export interface LogisticsTransaction {
   createdAt: string;
 }
 
+export interface TaganaMemberReport {
+  id: string;
+  category: 'assessment' | 'kegiatan' | 'piket';
+  title: string;
+  location: string;
+  description: string;
+  date: string;
+  status: 'Menunggu' | 'Disetujui' | 'Ditolak';
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  actorId: string;
+  actorName: string;
+  createdAt: string;
+}
+
+interface TaganaReportsStore {
+  reports: TaganaMemberReport[];
+}
+
 interface TaganaBendaharaStore {
   kasEntries: KasEntry[];
 }
@@ -265,6 +285,23 @@ export function registerTaganaOpsRoutes(
 ) {
   const getBendaharaPath = () => path.join(getDataDir(), 'tagana-bendahara.json');
   const getLogistikPath = () => path.join(getDataDir(), 'tagana-logistik.json');
+  const getReportsPath = () => path.join(getDataDir(), 'tagana-reports.json');
+
+  const loadReports = (): TaganaReportsStore => {
+    const p = getReportsPath();
+    if (!fs.existsSync(p)) {
+      const seed: TaganaReportsStore = { reports: [] };
+      writeJsonAtomic(p, seed);
+      return seed;
+    }
+    const parsed = readJson<TaganaReportsStore>(p, { reports: [] });
+    if (!Array.isArray(parsed.reports)) parsed.reports = [];
+    return parsed;
+  };
+
+  const saveReports = (store: TaganaReportsStore) => {
+    writeJsonAtomic(getReportsPath(), store);
+  };
 
   const loadBendahara = (): TaganaBendaharaStore => {
     const p = getBendaharaPath();
@@ -302,6 +339,9 @@ export function registerTaganaOpsRoutes(
   const getRole = (req: Request): string =>
     String((req as unknown as { currentUser?: { role?: string } }).currentUser?.role || '');
 
+  const getActorId = (req: Request): string =>
+    String((req as unknown as { currentUser?: { id?: string } }).currentUser?.id || '');
+
   const getActorName = (req: Request): string => {
     const u = (req as unknown as { currentUser?: { namaLengkap?: string; username?: string } }).currentUser;
     return String(u?.namaLengkap || u?.username || 'Admin TAGANA');
@@ -313,6 +353,106 @@ export function registerTaganaOpsRoutes(
 
   const canAccessLogistik = (role: string) =>
     ['super_admin', 'admin_logistik', 'cs'].includes(role);
+
+  const canVerifyReports = (role: string) =>
+    ['super_admin', 'admin_laporan', 'admin_kelurahan'].includes(role);
+
+  // ==========================
+  // LAPORAN ANGGOTA TAGANA (ASSESSMENT / KEGIATAN / PIKET)
+  // ==========================
+  app.get('/api/tagana-reports', opts.requireAuth, (req, res) => {
+    const role = getRole(req);
+    const uid = getActorId(req);
+    const store = loadReports();
+    const isAdmin = ['super_admin', 'admin_laporan', 'admin_bendahara', 'admin_kelurahan'].includes(role);
+    const reports = isAdmin
+      ? store.reports
+      : store.reports.filter((r) => r.actorId === uid);
+    res.json({
+      reports: reports.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')),
+    });
+  });
+
+  app.post('/api/tagana-reports', opts.requireAuth, (req, res) => {
+    const rawCat = String(req.body?.category || 'kegiatan').toLowerCase();
+    const category: 'assessment' | 'kegiatan' | 'piket' =
+      rawCat === 'assessment' || rawCat === 'assesment'
+        ? 'assessment'
+        : rawCat === 'piket'
+          ? 'piket'
+          : 'kegiatan';
+    const title = String(req.body?.title || '').trim();
+    const location = String(req.body?.location || '').trim();
+    const description = String(req.body?.description || '').trim();
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body?.date || ''))
+      ? String(req.body.date)
+      : new Date().toISOString().slice(0, 10);
+
+    if (!title || !location) {
+      res.status(400).json({ error: 'Judul laporan dan lokasi/kecamatan wajib diisi.' });
+      return;
+    }
+
+    const store = loadReports();
+    const report: TaganaMemberReport = {
+      id: `tgn-rpt-${crypto.randomUUID()}`,
+      category,
+      title,
+      location,
+      description,
+      date,
+      status: 'Menunggu',
+      actorId: getActorId(req),
+      actorName: getActorName(req),
+      createdAt: new Date().toISOString(),
+    };
+    store.reports.unshift(report);
+    saveReports(store);
+    res.status(201).json({ report });
+  });
+
+  app.patch('/api/tagana-reports/:id/verify', opts.requireAuth, (req, res) => {
+    if (!canVerifyReports(getRole(req))) {
+      res.status(403).json({ error: 'Hanya Admin Laporan Anggota & Super Admin yang dapat memverifikasi laporan.' });
+      return;
+    }
+    const id = String(req.params.id || '');
+    const statusRaw = String(req.body?.status || '').trim();
+    const status: 'Disetujui' | 'Ditolak' = statusRaw === 'Ditolak' ? 'Ditolak' : 'Disetujui';
+    const reviewNote = String(req.body?.reviewNote || '').trim();
+
+    const store = loadReports();
+    const report = store.reports.find((r) => r.id === id);
+    if (!report) {
+      res.status(404).json({ error: 'Laporan anggota tidak ditemukan.' });
+      return;
+    }
+    report.status = status;
+    report.reviewNote = reviewNote;
+    report.reviewedBy = getActorName(req);
+    report.reviewedAt = new Date().toISOString();
+    saveReports(store);
+    res.json({ report });
+  });
+
+  app.delete('/api/tagana-reports/:id', opts.requireAuth, (req, res) => {
+    const id = String(req.params.id || '');
+    const role = getRole(req);
+    const uid = getActorId(req);
+    const store = loadReports();
+    const report = store.reports.find((r) => r.id === id);
+    if (!report) {
+      res.status(404).json({ error: 'Laporan tidak ditemukan.' });
+      return;
+    }
+    if (!canVerifyReports(role) && report.actorId !== uid) {
+      res.status(403).json({ error: 'Akses ditolak.' });
+      return;
+    }
+    store.reports = store.reports.filter((r) => r.id !== id);
+    saveReports(store);
+    res.json({ ok: true });
+  });
 
   // ==========================
   // BENDAHARA ENDPOINTS
@@ -327,7 +467,22 @@ export function registerTaganaOpsRoutes(
 
     const autoExpenses: AutoExpenseItem[] = [];
 
-    // 1. Verified activity reports -> Assessment / Kegiatan / Piket (Rp 150.000 each)
+    // 0. Approved TAGANA member reports (Assessment / Kegiatan / Piket) -> Rp 150.000 each
+    const taganaReports = loadReports().reports;
+    for (const r of taganaReports) {
+      if (r.status !== 'Disetujui') continue;
+      autoExpenses.push({
+        id: `auto-tgn-${r.id}`,
+        category: r.category,
+        title: `${r.title} (${r.location})`,
+        actorName: r.actorName,
+        date: r.date,
+        amount: MOBILIZATION_RATE_IDR,
+        sourceType: 'activity_report',
+      });
+    }
+
+    // 1. Legacy verified activity reports -> Assessment / Kegiatan / Piket (Rp 150.000 each)
     const activityReports = Array.isArray(dbRef.activityReports) ? dbRef.activityReports : [];
     for (const r of activityReports) {
       const status = r.status ?? r.verificationStatus ?? r.tahap;

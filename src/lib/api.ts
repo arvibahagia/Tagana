@@ -389,11 +389,11 @@ export function formatDateIndo(iso: string, withTime = false): string {
 export function getDashboardRouteForRole(role?: UserRole): string {
   if (role === 'super_admin') return '/admin';
   if (role === 'admin_bendahara') return '/bendahara';
-  if (role === 'admin_laporan') return '/admin?tab=laporan';
+  if (role === 'admin_laporan') return '/laporan-anggota';
   if (role === 'admin_logistik') return '/logistik';
   if (role === 'cs') return '/logistik';
-  if (role === 'admin_kelurahan') return '/admin-kelurahan';
+  if (role === 'admin_kelurahan') return '/laporan-anggota';
   if (role === 'anggota') return '/anggota';
-  return '/dashboard';
+  return '/masuk';
 }
 

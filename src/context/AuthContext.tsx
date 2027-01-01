@@ -179,9 +179,9 @@ function persistMaintenanceCache(next: MaintenanceConfig) {
 
 const DEFAULT_TTE_SETTINGS: TteSettings = {
   kecamatan: {
-    title: 'Kasi. Trantib Kota Bandung',
-    name: 'OLEH SOLIHIN, SHI',
-    nip: 'NIP. 19690519 199803 1 004',
+    title: 'KETUA FK.TAGANA KOTA BANDUNG',
+    name: 'ROMLAH',
+    nip: 'NIAT : 13.06.0421',
     enabled: true,
   },
   kelurahan: {

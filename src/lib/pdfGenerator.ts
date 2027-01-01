@@ -760,11 +760,11 @@ export async function downloadRecapPdf(params: {
   const rightTitle =
     signer?.title ||
     (isSuperAdmin
-      ? 'Kasi. Trantib Kota Bandung'
+      ? 'KETUA FK.TAGANA KOTA BANDUNG'
       : `Kasi. Pemerintahan Kel. ${lockedKelurahan}`);
-  const rightName = signer?.name || (isSuperAdmin ? 'OLEH SOLIHIN, SHI' : user.namaLengkap);
+  const rightName = signer?.name || (isSuperAdmin ? 'ROMLAH' : user.namaLengkap);
   const rightNip =
-    signer?.nip ?? (isSuperAdmin ? 'NIP. 19690519 199803 1 004' : `@${user.username}`);
+    signer?.nip ?? (isSuperAdmin ? 'NIAT : 13.06.0421' : `@${user.username}`);
 
   doc.text(`Mengetahui,\n${rightTitle}`, pageW - margin, sigY, { align: 'right' });
 
@@ -1013,14 +1013,14 @@ export async function renderKtaSideImages(
   const isKecKta = kta.unitTugas === 'Satgas Linmas Kecamatan' && !kta.kelurahan;
   const ktaKel = kta.kelurahan || (kta.unitTugas !== 'Satgas Linmas Kecamatan' ? kta.unitTugas : '');
   const ktaTteCode = kta.tte?.signatureCode || `TTE-KTA-${kta.nomorKta}`;
-  const ktaSignerName = kta.tte?.signerName || (isKecKta ? 'OLEH SOLIHIN, SHI' : '');
+  const ktaSignerName = kta.tte?.signerName || (isKecKta ? 'ROMLAH' : '');
   const ktaSignerTitle =
     kta.tte?.signerTitle ||
     (isKecKta
-      ? 'Kasi. Trantib Kota Bandung'
+      ? 'KETUA FK.TAGANA KOTA BANDUNG'
       : `Kasi. Pemerintahan Kel. ${ktaKel}`);
   const ktaSignerNip =
-    kta.tte?.signerNip ?? (isKecKta ? 'NIP. 19690519 199803 1 004' : '');
+    kta.tte?.signerNip ?? (isKecKta ? 'NIAT : 13.06.0421' : '');
 
   const verifyUrl = `${window.location.origin}/cek-status#kta=${encodeURIComponent(
     kta.nomorKta
@@ -1474,16 +1474,16 @@ function buildScheduleTteInfo(schedule: UnitShiftSchedule) {
     schedule.tte?.signerTitle ||
     schedule.signatoryTitle ||
     (isKec
-      ? 'Kasi. Trantib Kota Bandung'
+      ? 'KETUA FK.TAGANA KOTA BANDUNG'
       : `Kasi. Pemerintahan Kel. ${schedule.unitTugas}`);
   const signerName =
     schedule.tte?.signerName ||
     schedule.signatoryName ||
-    (isKec ? 'OLEH SOLIHIN, SHI' : `Kasi. Pemerintahan Kel. ${schedule.unitTugas}`);
+    (isKec ? 'ROMLAH' : `Kasi. Pemerintahan Kel. ${schedule.unitTugas}`);
   const signerNip =
     schedule.tte?.signerNip ??
     schedule.signatoryNip ??
-    (isKec ? 'NIP. 19690519 199803 1 004' : '');
+    (isKec ? 'NIAT : 13.06.0421' : '');
   const signatureCode =
     schedule.tte?.signatureCode ||
     `TTE-SMJ-${schedule.year}${String(schedule.month).padStart(2, '0')}`;

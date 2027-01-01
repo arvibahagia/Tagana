@@ -502,17 +502,16 @@ export function HomePage() {
           {/* Operational facts */}
           {isSectionVisible(siteConfig, 'home.factsStrip') && (
           <div
-            className="relative mt-12 grid grid-cols-1 gap-y-6 border-t border-white/25 pt-7 sm:grid-cols-3 lg:mt-16 lg:pt-8"
+            className="relative mt-12 grid grid-cols-2 gap-y-6 border-t border-white/25 pt-7 lg:mt-16 lg:pt-8"
           >
             {[
               { icon: Clock, title: 'Piket Siaga', value: '24 Jam' },
               { icon: MapPin, title: 'Wilayah Cakupan', value: '30 Kecamatan' },
-              { icon: ShieldCheck, title: 'Akses Internal', value: 'Anggota & Admin' },
             ].map(({ icon: Icon, title, value }, index) => (
               <div
                 key={title}
                 className={`flex items-center gap-3 px-1 lg:gap-4 ${
-                  index !== 0 ? 'md:border-l md:border-white/25 md:pl-6 lg:pl-8' : ''
+                  index !== 0 ? 'border-l border-white/25 pl-4 sm:pl-6 lg:pl-8' : ''
                 }`}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] text-mint-300 lg:h-11 lg:w-11">

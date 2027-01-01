@@ -285,13 +285,13 @@ function createDefaultKecamatanScheduleSeed(): UnitShiftSchedule {
     unitTugas: 'Satgas Linmas Kecamatan',
     year: 2026,
     month: 12,
-    title: 'JADWAL PIKET ANGGOTA SATGAS LINMAS KECAMATAN MANDALAJATI BULAN DESEMBER 2026',
-    note: 'Catatan : untuk yg non shift bila mana ada kegiatan di hari sabtu/minggu mohon untuk menyesuaikan',
-    signatoryTitle: 'Kasi. Ketentraman dan Ketertiban',
-    signatoryName: 'OLEH SOLIHIN, SHI',
-    signatoryNip: 'NIP. 19690519 199803 1 004',
+    title: 'JADWAL PIKET TAGANA KOTA BANDUNG',
+    note: 'Catatan : Belum ada jadwal piket resmi. Absensi tidak terikat jadwal.',
+    signatoryTitle: 'KETUA FK.TAGANA KOTA BANDUNG',
+    signatoryName: 'ROMLAH',
+    signatoryNip: 'NIAT : 13.06.0421',
     sourceType: 'manual',
-    updatedBy: 'Sistem SiMandja',
+    updatedBy: 'Sistem TAGANA',
     updatedAt: new Date().toISOString(),
     members: [
       {
@@ -778,7 +778,7 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
   );
   if (superUsr) {
     if (superUsr.namaLengkap === 'Komandan Mako Kota Bandung') {
-      superUsr.namaLengkap = 'Oleh Solihin (Kasi Trantib)';
+      superUsr.namaLengkap = 'ROMLAH (Ketua FK.TAGANA)';
     }
     if (superUsr.username === 'superadmin') {
       superUsr.username = 'admin';
@@ -9740,7 +9740,7 @@ async function startServer() {
           id: `prg-${crypto.randomUUID().slice(0, 6)}`,
           tahap: 'Tulis Laporan',
           catatan: 'Laporan resmi diterima oleh sistem TAGANA Kota Bandung dan diteruskan ke piket Mako.',
-          updatedBy: 'Sistem SiMandja',
+          updatedBy: 'Sistem TAGANA',
           updatedByRole: 'sistem',
           timestamp: nowIso,
         },
@@ -14155,7 +14155,7 @@ async function startServer() {
     const effectiveSignTitle = signTitle || scopedTte.signatory.title;
     const effectiveSignName = signName || scopedTte.signatory.name || user.namaLengkap;
     const effectiveSignNip = signNip !== undefined ? signNip : scopedTte.signatory.nip || undefined;
-    // TTE Elektronik diterbitkan otomatis sesuai Kasi Trantib (Kecamatan) atau Kasi Pemerintahan (Kelurahan)
+    // TTE Elektronik diterbitkan otomatis sesuai Ketua FK.TAGANA (Kecamatan) atau Ketua FK.TAGANA (Kelurahan)
     const tte: ScheduleElectronicSignature = buildScheduleAutomaticTte({
       scheduleId,
       unitTugas: requestedUnit,
@@ -21695,7 +21695,7 @@ async function startServer() {
   app.put('/api/tte-settings/kecamatan', requireAuth, (req: AuthedRequest, res) => {
     if (req.currentUser!.role !== 'super_admin') {
       res.status(403).json({
-        error: 'Hanya Super Admin Kecamatan yang berwenang mengubah data Kasi Trantib & TTE Kecamatan.',
+        error: 'Hanya Super Admin Kecamatan yang berwenang mengubah data Ketua FK.TAGANA & TTE Kecamatan.',
       });
       return;
     }
@@ -21704,7 +21704,7 @@ async function startServer() {
     const cleanName = String(name ?? '').trim().slice(0, 120);
     const cleanNip = String(nip ?? '').trim().slice(0, 80);
     if (!cleanTitle || !cleanName) {
-      res.status(400).json({ error: 'Jabatan dan Nama Lengkap Kasi Trantib wajib diisi.' });
+      res.status(400).json({ error: 'Jabatan dan Nama Lengkap Ketua FK.TAGANA wajib diisi.' });
       return;
     }
     const current = getDatabaseTteSettings(db);
@@ -21742,7 +21742,7 @@ async function startServer() {
       (user.role === 'admin_kelurahan' && user.kelurahan === kelurahan);
     if (!allowed) {
       res.status(403).json({
-        error: 'Anda hanya berwenang mengubah data Kasi Pemerintahan & TTE untuk kelurahan Anda sendiri.',
+        error: 'Anda hanya berwenang mengubah data Ketua FK.TAGANA & TTE untuk kelurahan Anda sendiri.',
       });
       return;
     }
@@ -21751,7 +21751,7 @@ async function startServer() {
     const cleanName = String(name ?? '').trim().slice(0, 120);
     const cleanNip = String(nip ?? '').trim().slice(0, 80);
     if (!cleanTitle || !cleanName) {
-      res.status(400).json({ error: 'Jabatan dan Nama Lengkap Kasi Pemerintahan wajib diisi.' });
+      res.status(400).json({ error: 'Jabatan dan Nama Lengkap Ketua FK.TAGANA wajib diisi.' });
       return;
     }
     const current = getDatabaseTteSettings(db);

@@ -228,7 +228,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
       showAuthToast({
         type: 'error',
         title: 'Data Belum Lengkap',
-        message: 'Jabatan dan Nama Lengkap Kasi Trantib wajib diisi.',
+        message: 'Jabatan dan Nama Lengkap Ketua FK.TAGANA wajib diisi.',
       });
       return;
     }
@@ -241,15 +241,15 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
       await refreshTteSettings();
       showAuthToast({
         type: 'success',
-        title: 'Data Kasi Trantib & TTE Tersimpan',
+        title: 'Data Ketua FK.TAGANA & TTE Tersimpan',
         message:
-          'Perubahan Kasi Trantib berhasil disimpan dan otomatis diterapkan pada KTA & jadwal Kecamatan.',
+          'Perubahan Ketua FK.TAGANA berhasil disimpan dan otomatis diterapkan pada KTA & jadwal Kecamatan.',
       });
     } catch (err) {
       showAuthToast({
         type: 'error',
         title: 'Gagal Menyimpan Data',
-        message: (err as Error).message || 'Tidak dapat menyimpan data Kasi Trantib.',
+        message: (err as Error).message || 'Tidak dapat menyimpan data Ketua FK.TAGANA.',
       });
     } finally {
       setSavingKey(null);
@@ -264,7 +264,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
       showAuthToast({
         type: 'error',
         title: 'Data Belum Lengkap',
-        message: `Jabatan dan Nama Lengkap Kasi Pemerintahan Kel. ${kel} wajib diisi.`,
+        message: `Jabatan dan Nama Lengkap Koordinator Wilayah ${kel} wajib diisi.`,
       });
       return;
     }
@@ -280,7 +280,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
       await refreshTteSettings();
       showAuthToast({
         type: 'success',
-        title: `Data Kasi Pemerintahan Kel. ${kel} Tersimpan`,
+        title: `Data Koordinator Wilayah ${kel} Tersimpan`,
         message: `TTE elektronik jadwal piket & KTA Kelurahan ${kel} sudah diperbarui.`,
       });
     } catch (err) {
@@ -288,7 +288,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
         type: 'error',
         title: 'Gagal Menyimpan Data',
         message:
-          (err as Error).message || `Tidak dapat menyimpan data Kasi Pemerintahan Kel. ${kel}.`,
+          (err as Error).message || `Tidak dapat menyimpan data Koordinator Wilayah ${kel}.`,
       });
     } finally {
       setSavingKey(null);
@@ -300,22 +300,22 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
       <div className="min-w-0 space-y-5">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-1.5">
           <h2 className="font-display break-words text-base sm:text-lg font-extrabold text-slate-900">
-            Pengaturan Data Kasi Trantib &amp; TTE Elektronik
+            Pengaturan Data Ketua FK.TAGANA &amp; TTE Elektronik
           </h2>
           <p className="break-words text-xs leading-relaxed text-slate-600">
             Perubahan di sini langsung berlaku pada <strong>TTE Elektronik Jadwal Piket</strong>,{' '}
             <strong>KTA Anggota</strong>, dan <strong>Rekap Laporan PDF</strong>. Jadwal &amp; KTA
-            tingkat Kecamatan memakai TTE Kasi Trantib Kecamatan, sedangkan Jadwal &amp; KTA tiap
-            Kelurahan memakai TTE Kasi Pemerintahan kelurahan masing-masing.
+            tingkat Kecamatan memakai TTE KETUA FK.TAGANA KOTA BANDUNG, sedangkan Jadwal &amp; KTA tiap
+            Kelurahan memakai TTE Ketua FK.TAGANA kelurahan masing-masing.
           </p>
         </div>
 
         <SignatoryEditorCard
           badgeLabel="Tingkat Kecamatan"
-          heading="Kasi Trantib Kota Bandung"
+          heading="KETUA FK.TAGANA KOTA BANDUNG"
           description="Digunakan sebagai penandatangan resmi & TTE Elektronik untuk KTA Satgas Linmas Kecamatan serta Jadwal Piket Kecamatan."
           value={tteSettings.kecamatan}
-          defaultTitle="Kasi. Trantib Kota Bandung"
+          defaultTitle="KETUA FK.TAGANA KOTA BANDUNG"
           saving={savingKey === 'kecamatan'}
           accent="emerald"
           onSave={handleSaveKecamatan}
@@ -324,10 +324,10 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
         <div className="min-w-0 space-y-3">
           <div className="px-0.5">
             <h3 className="font-display break-words text-sm sm:text-base font-extrabold text-slate-900">
-              Data Kasi Pemerintahan &amp; TTE Tiap Kelurahan
+              Data Ketua FK.TAGANA &amp; TTE Tiap Kelurahan
             </h3>
             <p className="break-words text-xs text-slate-600">
-              Admin masing-masing kelurahan juga dapat memperbarui data Kasi Pemerintahan mereka
+              Admin masing-masing kelurahan juga dapat memperbarui data Ketua FK.TAGANA mereka
               sendiri melalui dashboard kelurahan.
             </p>
           </div>
@@ -336,7 +336,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
               <SignatoryEditorCard
                 key={kel}
                 badgeLabel={`Kelurahan ${kel}`}
-                heading={`Kasi Pemerintahan Kel. ${kel}`}
+                heading={`Koordinator Wilayah ${kel}`}
                 description={`TTE Elektronik otomatis untuk Jadwal Piket & KTA Satlinmas / Linmas RW Kelurahan ${kel}.`}
                 value={tteSettings.kelurahan[kel]}
                 defaultTitle={`Kasi. Pemerintahan Kel. ${kel}`}
@@ -364,10 +364,10 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
     <div className="min-w-0 space-y-5">
       <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-1.5">
         <h2 className="font-display break-words text-base sm:text-lg font-extrabold text-slate-900">
-          Data Kasi Pemerintahan &amp; TTE Elektronik: Kel. {ownKelurahan}
+          Data Ketua FK.TAGANA &amp; TTE Elektronik: Kel. {ownKelurahan}
         </h2>
         <p className="break-words text-xs leading-relaxed text-slate-600">
-          Perbarui nama, jabatan, dan NIP Kasi Pemerintahan Kelurahan {ownKelurahan}. Data ini
+          Perbarui nama, jabatan, dan NIP Koordinator Wilayah {ownKelurahan}. Data ini
           otomatis digunakan sebagai <strong>TTE Elektronik</strong> pada seluruh{' '}
           <strong>Jadwal Piket Kelurahan {ownKelurahan}</strong>,{' '}
           <strong>KTA Satlinmas / Linmas RW Kelurahan {ownKelurahan}</strong>, serta{' '}
@@ -377,7 +377,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
 
       <SignatoryEditorCard
         badgeLabel={`Admin Wilayah · Kel. ${ownKelurahan}`}
-        heading={`Kasi Pemerintahan Kel. ${ownKelurahan}`}
+        heading={`Koordinator Wilayah ${ownKelurahan}`}
         description={`Dashboard admin Kelurahan ${ownKelurahan} terhubung langsung ke penandatangan TTE elektronik kelurahan Anda.`}
         value={tteSettings.kelurahan[ownKelurahan]}
         defaultTitle={`Kasi. Pemerintahan Kel. ${ownKelurahan}`}

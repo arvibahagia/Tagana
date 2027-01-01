@@ -307,7 +307,7 @@ export function AdminDashboardPage() {
     chat: 'Layanan Pengaduan Langsung',
     kta: 'Kartu Tanda Anggota (KTA)',
     akun: 'Manajemen Akun & Akses',
-    tte: isSuperAdmin ? 'Data Kasi Trantib & TTE Elektronik' : 'Data Kasi Pemerintahan & TTE',
+    tte: isSuperAdmin ? 'Data Ketua FK.TAGANA & TTE Elektronik' : 'Data Ketua FK.TAGANA & TTE',
     site_config: 'Pengaturan Situs, Halaman & API Key',
     maintenance: 'Mode Maintenance Portal',
     system_health: 'Cek Kesehatan Website & Server',
@@ -4063,8 +4063,8 @@ export function AdminDashboardPage() {
               {
                 id: 'tte',
                 label: isSuperAdmin
-                  ? 'Kasi Trantib & TTE'
-                  : 'Kasi Pemerintahan & TTE',
+                  ? 'Ketua FK.TAGANA & TTE'
+                  : 'Ketua FK.TAGANA & TTE',
                 icon: ShieldCheck,
                 badge: 'TTE',
                 onClick: () => selectTab('tte'),

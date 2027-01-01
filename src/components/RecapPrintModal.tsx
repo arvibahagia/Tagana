@@ -101,9 +101,9 @@ export function RecapPrintModal({
   const kelKey = KELURAHAN_LIST.find((k) => k === lockedKelurahan) as Kelurahan | undefined;
   const activeSigner = isSuperAdmin
     ? {
-        title: tteSettings.kecamatan.title || 'Kasi. Trantib Kota Bandung',
-        name: tteSettings.kecamatan.name || 'OLEH SOLIHIN, SHI',
-        nip: tteSettings.kecamatan.nip ?? 'NIP. 19690519 199803 1 004',
+        title: tteSettings.kecamatan.title || 'KETUA FK.TAGANA KOTA BANDUNG',
+        name: tteSettings.kecamatan.name || 'ROMLAH',
+        nip: tteSettings.kecamatan.nip ?? 'NIAT : 13.06.0421',
       }
     : {
         title:
