@@ -1,6 +1,6 @@
 const FACE_AI_CACHE = 'simandja-face-ai-models-v1';
-const APP_SHELL_CACHE = 'simandja-app-shell-v5';
-const STATIC_ASSET_CACHE = 'simandja-static-assets-v5';
+const APP_SHELL_CACHE = 'tagana-app-shell-v6';
+const STATIC_ASSET_CACHE = 'tagana-static-assets-v6';
 const APP_SHELL_ASSETS = ['/manifest.webmanifest', '/favicon-192x192.png', '/apple-touch-icon.png'];
 
 function isFaceAiModelRequest(url) {
@@ -48,8 +48,10 @@ self.addEventListener('activate', (event) => {
             .filter(
               (k) =>
                 (k.startsWith('simandja-face-ai-models-') && k !== FACE_AI_CACHE) ||
-                (k.startsWith('simandja-app-shell-') && k !== APP_SHELL_CACHE) ||
-                (k.startsWith('simandja-static-assets-') && k !== STATIC_ASSET_CACHE)
+                k.startsWith('simandja-app-shell-') ||
+                k.startsWith('simandja-static-assets-') ||
+                (k.startsWith('tagana-app-shell-') && k !== APP_SHELL_CACHE) ||
+                (k.startsWith('tagana-static-assets-') && k !== STATIC_ASSET_CACHE)
             )
             .map((k) => caches.delete(k))
         )
@@ -143,7 +145,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(APP_SHELL_CACHE).then((cache) => cache.match('/')).then((cached) => {
             if (cached) return cached;
             return new Response(
-              '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAPOR SiMandja (Offline)</title></head><body style="font-family:system-ui,sans-serif;background:#040b09;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center"><div><h1 style="font-size:20px;margin-bottom:8px">Koneksi Sedang Terputus</h1><p style="font-size:14px;color:#cbd5e1;margin-bottom:16px">Periksa jaringan internet Anda lalu coba muat ulang halaman LAPOR SiMandja.</p><button onclick="location.reload()" style="background:#5eeab4;color:#040b09;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer">Muat Ulang</button></div></body></html>',
+              '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TAGANA Kota Bandung (Offline)</title></head><body style="font-family:system-ui,sans-serif;background:#07111f;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center"><div><h1 style="font-size:20px;margin-bottom:8px">Koneksi Sedang Terputus</h1><p style="font-size:14px;color:#cbd5e1;margin-bottom:16px">Periksa jaringan internet Anda lalu coba muat ulang halaman TAGANA Kota Bandung.</p><button onclick="location.reload()" style="background:#ea580c;color:#ffffff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer">Muat Ulang</button></div></body></html>',
               { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
             );
           })
@@ -154,10 +156,10 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'LAPOR SiMandja',
+    title: 'TAGANA Kota Bandung',
     body: 'Ada pembaruan laporan atau pemberitahuan baru.',
     url: '/',
-    tag: `simandja-push-${Date.now()}`,
+    tag: `tagana-push-${Date.now()}`,
     urgent: false,
     sound: 'default',
     timestamp: Date.now(),
