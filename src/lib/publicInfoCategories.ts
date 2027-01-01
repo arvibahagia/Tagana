@@ -53,7 +53,7 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   if (normalized.includes('patroli') || normalized.includes('lapangan')) {
     return {
       icon: Radio,
-      subtitle: 'Giat patroli kewilayahan',
+      subtitle: 'Giat lapangan & asesmen bencana',
       accentText: 'text-teal-700',
       accentBg: 'bg-teal-500/12',
       accentDot: 'bg-teal-500',
@@ -62,7 +62,7 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   if (normalized.includes('anonim') || normalized.includes('privasi')) {
     return {
       icon: Lock,
-      subtitle: 'Kerahasiaan & keamanan identitas',
+      subtitle: 'Kerahasiaan & keamanan data',
       accentText: 'text-indigo-700',
       accentBg: 'bg-indigo-500/12',
       accentDot: 'bg-indigo-500',
@@ -71,22 +71,23 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   if (normalized.includes('perlindungan') || normalized.includes('data') || normalized.includes('keamanan')) {
     return {
       icon: ShieldCheck,
-      subtitle: 'Perlindungan warga & lingkungan',
+      subtitle: 'Kesiapsiagaan & keselamatan jiwa',
       accentText: 'text-emerald-700',
       accentBg: 'bg-emerald-500/12',
       accentDot: 'bg-emerald-500',
     };
   }
-  if (normalized.includes('trantib')) {
+  if (normalized.includes('trantib') || normalized.includes('tagana') || normalized.includes('siaga')) {
     return {
       icon: Shield,
-      subtitle: 'Ketenteraman & ketertiban umum',
+      subtitle: 'Operasi & siaga TAGANA Kota Bandung',
       accentText: 'text-emerald-800',
       accentBg: 'bg-emerald-500/12',
       accentDot: 'bg-emerald-600',
     };
   }
   if (
+    normalized.includes('bandung') ||
     normalized.includes('mandalajati') ||
     normalized.includes('jatihandap') ||
     normalized.includes('pasir') ||
@@ -95,7 +96,7 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   ) {
     return {
       icon: MapPin,
-      subtitle: 'Informasi wilayah kecamatan',
+      subtitle: 'Informasi wilayah Kota Bandung',
       accentText: 'text-cyan-700',
       accentBg: 'bg-cyan-500/12',
       accentDot: 'bg-cyan-500',
@@ -104,7 +105,7 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   if (normalized.includes('pengumuman') || normalized.includes('imbauan') || normalized.includes('sosialisasi')) {
     return {
       icon: Megaphone,
-      subtitle: 'Imbauan & pengumuman resmi',
+      subtitle: 'Imbauan & pengumuman resmi TAGANA',
       accentText: 'text-violet-700',
       accentBg: 'bg-violet-500/12',
       accentDot: 'bg-violet-500',
@@ -113,7 +114,7 @@ export function getPublicCategoryMeta(tag: string): PublicCategoryMeta {
   if (normalized.includes('layanan') || normalized.includes('inovasi')) {
     return {
       icon: Megaphone,
-      subtitle: 'Pembaruan layanan masyarakat',
+      subtitle: 'Pembaruan operasional & logistik',
       accentText: 'text-emerald-700',
       accentBg: 'bg-emerald-500/12',
       accentDot: 'bg-emerald-500',

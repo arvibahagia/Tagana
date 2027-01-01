@@ -288,8 +288,8 @@ function AppRoutes() {
         <Route path="/admin/tambah-postingan" element={<AdminCreatePostPage />} />
         <Route path="/admin/edit-postingan/:id" element={<AdminEditPostPage />} />
         <Route path="/absensi" element={<AttendancePage />} />
-        <Route path="/privasi" element={<LegalPage mode="privasi" />} />
-        <Route path="/syarat-ketentuan" element={<LegalPage mode="syarat" />} />
+        <Route path="/privasi" element={<Navigate to="/" replace />} />
+        <Route path="/syarat-ketentuan" element={<Navigate to="/" replace />} />
         <Route path="/darurat" element={<EmergencyPage />} />
         <Route path="/verifikasi" element={<VerifyDocPage />} />
         <Route path="/verifikasi/:kode" element={<VerifyDocPage />} />

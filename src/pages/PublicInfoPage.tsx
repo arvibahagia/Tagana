@@ -603,7 +603,7 @@ export function PublicInfoPage() {
             <span className="text-mint-300">Kota Bandung.</span>
           </>
         }
-        description="Berita lapangan, pengumuman kewaspadaan bencana, jadwal patroli Trantibum, dan sosialisasi layanan masyarakat."
+        description="Berita kegiatan lapangan, pengumuman kewaspadaan bencana, distribusi logistik, dan edukasi kesiapsiagaan TAGANA Kota Bandung."
         icon={Newspaper}
         meta={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">

@@ -955,6 +955,34 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
     parsed.appliedMigrations.push(TAGANA_CLEANUP_SCHEDULES_MIGRATION_ID);
   }
 
+  // One-time migration: clean up legacy Satgas Linmas / Mandalajati / SiMandja text in public posts
+  const TAGANA_CLEANUP_POSTS_MIGRATION_ID = 'tagana_cleanup_public_posts_v1';
+  if (!parsed.appliedMigrations.includes(TAGANA_CLEANUP_POSTS_MIGRATION_ID)) {
+    const cleanText = (val: unknown) =>
+      String(val || '')
+        .replace(/Satgas\s*Linmas\s*(Kecamatan\s*)?(Mandalajati)?/gi, 'TAGANA Kota Bandung')
+        .replace(/Satlinmas\s*(Kelurahan)?/gi, 'TAGANA Kota Bandung')
+        .replace(/Lapor\s*SiMandja/gi, 'TAGANA Kota Bandung')
+        .replace(/SiMandja/gi, 'TAGANA Kota Bandung')
+        .replace(/Kecamatan\s*Mandalajati/gi, 'Kota Bandung')
+        .replace(/Mandalajati/gi, 'Kota Bandung')
+        .replace(/Trantibum/gi, 'Kesiapsiagaan Bencana');
+    const posts = Array.isArray(parsed.posts) ? parsed.posts : [];
+    for (const p of posts) {
+      if (p && typeof p === 'object') {
+        if (typeof p.judul === 'string') p.judul = cleanText(p.judul);
+        if (typeof p.deskripsi === 'string') p.deskripsi = cleanText(p.deskripsi);
+        if (typeof p.konten === 'string') p.konten = cleanText(p.konten);
+        if (typeof p.isi === 'string') p.isi = cleanText(p.isi);
+        if (typeof p.authorName === 'string') p.authorName = cleanText(p.authorName);
+        if (Array.isArray(p.tags)) {
+          p.tags = p.tags.map((t: unknown) => cleanText(t));
+        }
+      }
+    }
+    parsed.appliedMigrations.push(TAGANA_CLEANUP_POSTS_MIGRATION_ID);
+  }
+
   // Permanent lockout safeguard: always ensure at least one active super_admin exists
   const activeSuperAdmin = parsed.users.find(
     (u) => u.role === 'super_admin' && (u.status || 'Aktif') === 'Aktif'
