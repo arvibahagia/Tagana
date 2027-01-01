@@ -479,16 +479,16 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
         to: getDashboardRouteForRole(user.role),
         label:
           user.role === 'super_admin'
-            ? 'Dashboard Super Admin'
-            : user.role === 'cs'
-              ? 'CS TAGANA Kota Bandung'
-              : user.role === 'admin_kelurahan'
-                ? 'Dashboard Kelurahan'
-                : user.role === 'anggota'
-                  ? isLinmasRwMember(user)
-                    ? 'Dashboard Linmas RW'
-                    : 'Dashboard Anggota'
-                  : 'Dashboard',
+            ? 'Command Center'
+            : user.role === 'admin_bendahara'
+              ? 'Dashboard Bendahara'
+              : user.role === 'admin_laporan' || user.role === 'admin_kelurahan'
+                ? 'Dashboard Laporan Anggota'
+                : user.role === 'admin_logistik' || user.role === 'cs'
+                  ? 'Dashboard Logistik'
+                  : user.role === 'anggota'
+                    ? 'Dashboard Anggota'
+                    : 'Dashboard',
       }
     : null;
 
@@ -1518,19 +1518,19 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                   </div>
                   <div>
                     <p className="font-display text-sm leading-snug font-bold tracking-wide text-white">
-                      SATGAS LINMAS
+                      TAGANA
                       <br />
-                      KECAMATAN MANDALAJATI
+                      KOTA BANDUNG
                     </p>
                     <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-mint-300 uppercase">
-                      Kota Bandung · Jawa Barat
+                      Dinas Sosial · Provinsi Jawa Barat
                     </p>
                   </div>
                 </div>
                 {isSectionVisible(siteConfig, 'footer.brandDesc') && (
                   <p className="max-w-sm text-sm leading-relaxed text-slate-100">
-                    Sistem Informasi Pengaduan Masyarakat untuk ketenteraman, ketertiban umum, deteksi
-                    dini bencana, dan keamanan lingkungan.
+                    Taruna Siaga Bencana (TAGANA) Kota Bandung — Portal koordinasi relawan,
+                    pemetaan rawan bencana, logistik, bendahara, dan absensi anggota.
                   </p>
                 )}
                 <div className="flex items-start gap-2.5 text-sm text-slate-100">
