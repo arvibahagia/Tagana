@@ -755,9 +755,8 @@ export function PetaRawanBencanaPage() {
                 <span className="text-mint-300">Prakiraan Cuaca.</span>
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-                Pemetaan titik rawan longsor, banjir cileuncang, angin kencang, dan kebakaran di 4
-                kelurahan (Jatihandap, Karangpamulang, Pasir Impun, Sindangjaya) beserta prakiraan
-                cuaca terkini.
+                Pemetaan titik rawan banjir, tanah longsor, angin kencang, dan kebakaran di seluruh
+                30 Kecamatan Kota Bandung beserta prakiraan cuaca terkini.
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-slate-300">
                 <span className="inline-flex items-center gap-2">
@@ -772,10 +771,8 @@ export function PetaRawanBencanaPage() {
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <AlertTriangle className="h-3.5 w-3.5 text-mint-400" />
-                  <strong className="font-mono font-bold text-white tabular-nums">
-                    {summary?.totals.totalKelurahan ?? 4}
-                  </strong>{' '}
-                  kelurahan
+                  <strong className="font-mono font-bold text-white tabular-nums">30</strong>{' '}
+                  kecamatan se-Kota Bandung
                 </span>
                 <span aria-hidden="true" className="hidden text-white/20 sm:inline">
                   ·
@@ -848,14 +845,14 @@ export function PetaRawanBencanaPage() {
             </p>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-display text-lg font-bold text-slate-900 tabular-nums sm:text-2xl">
-                {summary?.totals.totalKelurahan ?? 4} Kel.
+                30 Kec.
               </span>
               <span className="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums sm:text-xs">
-                48 RW
+                Kota Bandung
               </span>
             </div>
             <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-              Jatihandap, Karangpamulang, Pasir Impun, Sindangjaya
+              Seluruh wilayah kecamatan se-Kota Bandung
             </p>
           </div>
 
@@ -872,30 +869,30 @@ export function PetaRawanBencanaPage() {
               </span>
             </div>
             <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-              Longsor KBU, banjir cileuncang, angin, kebakaran
+              Longsor, banjir, angin kencang, kebakaran
             </p>
           </div>
 
           <div className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-4">
             <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
-              Posko Siaga Linmas
+              Posko Siaga TAGANA
             </p>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-display text-lg font-bold text-slate-900 tabular-nums sm:text-2xl">
-                {summary?.totals.commandPostCount ?? 5} Posko
+                Mako
               </span>
               <span className="font-mono text-[11px] font-semibold text-emerald-700 sm:text-xs">
                 24/7
               </span>
             </div>
             <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-slate-500 sm:text-[11px]">
-              1 Kantor Kecamatan &amp; 4 Kantor Kelurahan
+              Mako TAGANA Kota Bandung · Rancasari
             </p>
           </div>
 
           <div className="min-w-0 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-4">
             <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
-              Laporan Warga Live
+              Laporan Terverifikasi
             </p>
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-display text-lg font-bold text-slate-900 tabular-nums sm:text-2xl">
@@ -1375,10 +1372,10 @@ export function PetaRawanBencanaPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-3.5 sm:px-5">
               <div className="min-w-0">
                 <h2 className="font-display text-sm font-bold text-slate-900 sm:text-base">
-                  Statistik Kerawanan Bencana (4 Kelurahan)
+                  Statistik Kerawanan Bencana Kota Bandung (30 Kecamatan)
                 </h2>
                 <p className="text-[11px] text-slate-500 sm:text-xs">
-                  Pilih kelurahan untuk memfokuskan peta &amp; memuat prakiraan cuaca wilayahnya.
+                  Pilih wilayah untuk memfokuskan peta &amp; memuat prakiraan cuaca terkini.
                 </p>
               </div>
               <span className="shrink-0 font-mono text-[11px] font-medium text-slate-500">

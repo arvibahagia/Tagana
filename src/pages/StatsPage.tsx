@@ -326,7 +326,7 @@ export function StatsPage() {
       value: scopedView.total,
       hint:
         selectedKelurahan === 'Semua'
-          ? 'Akumulasi 4 kelurahan Mandalajati'
+          ? 'Akumulasi 30 Kecamatan Kota Bandung'
           : `${districtTotal > 0 ? Math.round((scopedView.total / districtTotal) * 100) : 0}% dari total kecamatan`,
       icon: ClipboardList,
       color: 'text-ink-950',
@@ -374,7 +374,7 @@ export function StatsPage() {
         description={getPageText(
           siteConfig,
           'stats.desc',
-          'Ringkasan performa respons, rasio penyelesaian kasus, klasifikasi gangguan trantibum, dan peta daerah rawan di 4 kelurahan Kota Bandung.'
+          'Ringkasan data kebencanaan, performa respons, dan pemetaan wilayah rawan di seluruh 30 Kecamatan Kota Bandung.'
         )}
         icon={BarChart3}
         meta={
@@ -699,7 +699,7 @@ export function StatsPage() {
                   Sebaran Wilayah
                 </p>
                 <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink-950">
-                  Proporsi Empat Kelurahan
+                  Sebaran Wilayah Kota Bandung
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Pilih salah satu kelurahan untuk menyaring angka dan peta di halaman ini.
