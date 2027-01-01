@@ -882,48 +882,48 @@ export function HomePage() {
       )}
 
       {/* Quick access */}
-      <section className="border-t border-slate-200/70 bg-[#eef3ee]">
-        <div className="container-shell py-8 md:py-9">
-          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+      <section className="border-t border-slate-200 bg-slate-100/90">
+        <div className="container-shell py-8 sm:py-10">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-4">
             <Reveal>
               <Link
                 to={user ? getDashboardRouteForRole(user.role) : '/masuk'}
-                className="group flex h-full items-center gap-3.5 rounded-xl bg-ink-950 px-4 py-3.5 text-white transition-colors hover:bg-ink-900"
+                className="group flex h-full items-center gap-4 rounded-2xl border border-ink-800 bg-ink-900 p-4 text-white transition-colors hover:bg-ink-800"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mint-400 text-ink-950">
-                  <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mint-500 text-white">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-semibold tracking-wide text-mint-300 uppercase">
-                    Akses Internal
+                  <span className="font-mono block text-[10px] font-bold tracking-wider text-mint-300 uppercase">
+                    Portal Petugas
                   </span>
-                  <span className="font-display block truncate text-sm font-bold text-white lg:text-[15px]">
+                  <span className="font-display mt-0.5 block truncate text-sm font-bold text-white sm:text-[15px]">
                     {user ? 'Buka Dashboard Petugas' : 'Masuk Anggota / Admin'}
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-slate-300">
-                    Absensi biometrik, logistik, bendahara &amp; laporan.
+                  <span className="mt-0.5 block truncate text-xs text-slate-300">
+                    Absensi, laporan, bendahara &amp; logistik.
                   </span>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-mint-300 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </Reveal>
 
-            <Reveal delay={0.07}>
+            <Reveal delay={0.06}>
               <Link
                 to="/peta-rawan-bencana"
-                className="group flex h-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-emerald-700/50"
+                className="group flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-700/50"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100">
-                  <MapIcon className="h-4.5 w-4.5" aria-hidden="true" />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-100">
+                  <MapIcon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-semibold tracking-wide text-emerald-700 uppercase">
+                  <span className="font-mono block text-[10px] font-bold tracking-wider text-emerald-700 uppercase">
                     Pemantauan Wilayah
                   </span>
-                  <span className="font-display block truncate text-sm font-bold text-ink-950 lg:text-[15px]">
+                  <span className="font-display mt-0.5 block truncate text-sm font-bold text-ink-950 sm:text-[15px]">
                     Peta Rawan Bencana
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-slate-500">
+                  <span className="mt-0.5 block truncate text-xs text-slate-500">
                     Sebaran titik rawan 30 Kecamatan Kota Bandung.
                   </span>
                 </div>
@@ -931,26 +931,26 @@ export function HomePage() {
               </Link>
             </Reveal>
 
-            <Reveal delay={0.14}>
+            <Reveal delay={0.12}>
               <Link
                 to="/informasi-publik"
-                className="group flex h-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-colors hover:border-amber-600/50"
+                className="group flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-teal-600/50"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-100">
-                  <Newspaper className="h-4.5 w-4.5" aria-hidden="true" />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-colors group-hover:bg-teal-100">
+                  <Newspaper className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-semibold tracking-wide text-amber-700 uppercase">
+                  <span className="font-mono block text-[10px] font-bold tracking-wider text-teal-700 uppercase">
                     Warta &amp; Edukasi
                   </span>
-                  <span className="font-display block truncate text-sm font-bold text-ink-950 lg:text-[15px]">
+                  <span className="font-display mt-0.5 block truncate text-sm font-bold text-ink-950 sm:text-[15px]">
                     Informasi Publik
                   </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-slate-500">
+                  <span className="mt-0.5 block truncate text-xs text-slate-500">
                     Berita kegiatan &amp; kesiapsiagaan bencana.
                   </span>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-600" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700" aria-hidden="true" />
               </Link>
             </Reveal>
           </div>

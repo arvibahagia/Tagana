@@ -919,6 +919,19 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
     parsed.appliedMigrations.push(TAGANA_ROLES_SEED_MIGRATION_ID);
   }
 
+  // One-time migration: replace legacy Kasi Trantib name in existing DBs
+  const TAGANA_CLEANUP_NAMES_MIGRATION_ID = 'tagana_cleanup_old_names_v1';
+  if (!parsed.appliedMigrations.includes(TAGANA_CLEANUP_NAMES_MIGRATION_ID)) {
+    for (const u of parsed.users) {
+      if (
+        /solihin|kasi\s*trantib/i.test(String(u.namaLengkap || ''))
+      ) {
+        u.namaLengkap = 'ROMLAH (Ketua FK.TAGANA)';
+      }
+    }
+    parsed.appliedMigrations.push(TAGANA_CLEANUP_NAMES_MIGRATION_ID);
+  }
+
   // Permanent lockout safeguard: always ensure at least one active super_admin exists
   const activeSuperAdmin = parsed.users.find(
     (u) => u.role === 'super_admin' && (u.status || 'Aktif') === 'Aktif'
