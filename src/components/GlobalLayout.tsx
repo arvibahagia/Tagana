@@ -466,7 +466,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
       { to: '/peta-rawan-bencana', label: 'Peta Bencana' },
       { to: '/informasi-publik', label: 'Informasi Publik' },
       { to: '/tentang', label: 'Tentang TAGANA' },
-      { to: '/pusat-bantuan', label: 'Kontak Mako' },
+      { to: '/pusat-bantuan', label: 'Kontak Darurat' },
       ...dynamicExtras,
     ];
   })();
@@ -1632,7 +1632,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                           className="group inline-flex items-center gap-1.5 text-slate-300 transition-colors hover:text-white"
                         >
                           <span className="h-px w-0 bg-mint-400 transition-all group-hover:w-3" />
-                          Pusat Bantuan
+                          Kontak Darurat
                         </Link>
                       </li>
                       <li>

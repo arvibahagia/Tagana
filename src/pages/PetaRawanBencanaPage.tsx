@@ -541,6 +541,116 @@ export function PetaRawanBencanaPage() {
     })) as unknown as CommandPost[];
   }, []);
 
+  const bandungDistrictStats = useMemo(() => {
+    const scoreForRisk = (risk: 'Tinggi' | 'Sedang' | 'Rendah') =>
+      risk === 'Tinggi' ? 85 : risk === 'Sedang' ? 68 : 48;
+
+    const map = new Map<
+      string,
+      {
+        district: string;
+        latSum: number;
+        lngSum: number;
+        count: number;
+        riskSum: number;
+        maxRisk: 'Tinggi' | 'Sedang' | 'Rendah';
+        hazardBreakdown: { longsor: number; banjir: number; angin: number; kebakaran: number };
+      }
+    >();
+
+    for (const z of BANDUNG_HAZARD_ZONES) {
+      const key = z.kelurahan.trim();
+      const entry = map.get(key) || {
+        district: key,
+        latSum: 0,
+        lngSum: 0,
+        count: 0,
+        riskSum: 0,
+        maxRisk: 'Rendah' as 'Tinggi' | 'Sedang' | 'Rendah',
+        hazardBreakdown: { longsor: 0, banjir: 0, angin: 0, kebakaran: 0 },
+      };
+      entry.latSum += z.lat;
+      entry.lngSum += z.lng;
+      entry.count += 1;
+      entry.riskSum += scoreForRisk(z.riskLevel);
+      if (
+        z.riskLevel === 'Tinggi' ||
+        (z.riskLevel === 'Sedang' && entry.maxRisk === 'Rendah')
+      ) {
+        entry.maxRisk = z.riskLevel;
+      }
+      if (z.hazardType === 'Tanah Longsor') entry.hazardBreakdown.longsor += 1;
+      else if (z.hazardType === 'Banjir / Genangan') entry.hazardBreakdown.banjir += 1;
+      else if (z.hazardType === 'Angin Kencang') entry.hazardBreakdown.angin += 1;
+      else if (z.hazardType === 'Kebakaran') entry.hazardBreakdown.kebakaran += 1;
+      map.set(key, entry);
+    }
+
+    return Array.from(map.values())
+      .map((d) => {
+        const dominantHazards: string[] = [];
+        if (d.hazardBreakdown.banjir > 0) dominantHazards.push('Banjir / Genangan');
+        if (d.hazardBreakdown.longsor > 0) dominantHazards.push('Tanah Longsor');
+        if (d.hazardBreakdown.kebakaran > 0) dominantHazards.push('Kebakaran');
+        if (d.hazardBreakdown.angin > 0) dominantHazards.push('Angin Kencang');
+        const riskScore = Math.round(d.riskSum / Math.max(1, d.count));
+        const riskLevel: 'Tinggi' | 'Sedang' | 'Rendah' =
+          riskScore >= 80 ? 'Tinggi' : riskScore >= 60 ? 'Sedang' : 'Rendah';
+        return {
+          district: d.district,
+          lat: d.latSum / d.count,
+          lng: d.lngSum / d.count,
+          riskLevel,
+          riskScore,
+          dominantHazards,
+          hazardBreakdown: d.hazardBreakdown,
+          mappedZoneCount: d.count,
+        };
+      })
+      .sort((a, b) => b.riskScore - a.riskScore || b.mappedZoneCount - a.mappedZoneCount);
+  }, []);
+
+  const bandungCategoryDistribution = useMemo(() => {
+    const scoreForRisk = (risk: 'Tinggi' | 'Sedang' | 'Rendah') =>
+      risk === 'Tinggi' ? 86 : risk === 'Sedang' ? 68 : 48;
+
+    const categories: Array<'Tanah Longsor' | 'Banjir / Genangan' | 'Angin Kencang' | 'Kebakaran'> = [
+      'Banjir / Genangan',
+      'Tanah Longsor',
+      'Kebakaran',
+      'Angin Kencang',
+    ];
+
+    return categories
+      .map((category) => {
+        const zones = BANDUNG_HAZARD_ZONES.filter((z) => z.hazardType === category);
+        const avgIndex =
+          zones.length > 0
+            ? Math.round(
+                zones.reduce((acc, z) => acc + scoreForRisk(z.riskLevel), 0) / zones.length
+              )
+            : 0;
+        const primaryDistricts = Array.from(new Set(zones.map((z) => z.kelurahan))).slice(0, 3);
+        return {
+          category,
+          avgIndex,
+          zoneCount: zones.length,
+          primaryKelurahan: primaryDistricts.join(', ') || 'Kota Bandung',
+        };
+      })
+      .sort((a, b) => b.avgIndex - a.avgIndex || b.zoneCount - a.zoneCount);
+  }, []);
+
+  const bandungDataSources = useMemo(
+    () => [
+      'BPBD Kota Bandung — Data titik rawan banjir, longsor, angin kencang & kebakaran.',
+      'Dinas Sosial & FK TAGANA Kota Bandung — Pemetaan posko siaga & riwayat penanganan.',
+      'InaRISK BNPB — Kajian indeks bahaya dan kerentanan wilayah Kota Bandung.',
+      'BMKG Stasiun Geofisika Bandung — Referensi peringatan dini cuaca & curah hujan.',
+    ],
+    []
+  );
+
   const filteredLiveReports = useMemo(() => {
     if (!summary) return [];
     if (activeTab.kelurahan === 'Semua') return summary.liveReports;
@@ -1353,17 +1463,17 @@ export function PetaRawanBencanaPage() {
           </aside>
         </div>
 
-        {/* Statistics Section: 4 Kelurahan Table/Cards + Hazard Category Breakdown */}
+        {/* Statistics Section: Kota Bandung Kecamatan Risk Stats + Hazard Category Breakdown */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-          {/* 4-Kelurahan Risk Statistics */}
+          {/* Kota Bandung District Risk Statistics */}
           <section className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-3.5 sm:px-5">
               <div className="min-w-0">
                 <h2 className="font-display text-sm font-bold text-slate-900 sm:text-base">
-                  Statistik Kerawanan Bencana Kota Bandung (30 Kecamatan)
+                  Statistik Kerawanan Bencana Kota Bandung ({bandungDistrictStats.length} Kecamatan Terpetakan)
                 </h2>
                 <p className="text-[11px] text-slate-500 sm:text-xs">
-                  Pilih wilayah untuk memfokuskan peta &amp; memuat prakiraan cuaca terkini.
+                  Klik kecamatan untuk memfokuskan peta langsung ke titik rawan di wilayah tersebut.
                 </p>
               </div>
               <span className="shrink-0 font-mono text-[11px] font-medium text-slate-500">
@@ -1372,156 +1482,128 @@ export function PetaRawanBencanaPage() {
             </div>
 
             {/* Mobile Stacked Cards (zero horizontal overflow on phones) */}
-            <div className="divide-y divide-slate-100 md:hidden">
-              {(summary?.kelurahanStats || []).map((kel) => {
-                const isSelected = selectedAreaId === kel.areaId;
-                return (
-                  <button
-                    key={`mob-${kel.kelurahan}`}
-                    type="button"
-                    onClick={() => handleSelectArea(kel.areaId)}
-                    className={`w-full cursor-pointer space-y-2.5 px-3.5 py-3.5 text-left transition-colors ${
-                      isSelected ? 'bg-emerald-50/70' : 'bg-white active:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900">Kel. {kel.kelurahan}</p>
-                        <p className="font-mono text-[11px] text-slate-500 tabular-nums">
-                          {kel.areaKm2} km² · {kel.rwCount} RW · {kel.elevationMeters} mdpl
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-bold ${getRiskBadgeClass(kel.riskLevel)}`}
-                      >
-                        {kel.riskLevel} ({kel.riskScore})
-                      </span>
+            <div className="max-h-[520px] divide-y divide-slate-100 overflow-y-auto md:hidden">
+              {bandungDistrictStats.map((dist) => (
+                <button
+                  key={`mob-${dist.district}`}
+                  type="button"
+                  onClick={() => {
+                    setFocusTarget({ lat: dist.lat, lng: dist.lng, zoom: 14 });
+                    mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="w-full cursor-pointer space-y-2.5 bg-white px-3.5 py-3.5 text-left transition-colors active:bg-slate-50"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900">Kec. {dist.district}</p>
+                      <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        {dist.mappedZoneCount} titik rawan terpetakan
+                      </p>
                     </div>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-bold ${getRiskBadgeClass(dist.riskLevel)}`}
+                    >
+                      {dist.riskLevel} ({dist.riskScore})
+                    </span>
+                  </div>
 
-                    <p className="text-xs font-medium text-slate-800">
-                      {kel.dominantHazards.join(' · ')}
-                    </p>
+                  <p className="text-xs font-medium text-slate-800">
+                    {dist.dominantHazards.join(' · ')}
+                  </p>
 
-                    <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-200/70 bg-slate-50/70 p-2 text-center font-mono text-[10px] tabular-nums">
-                      <div>
-                        <span className="block text-slate-500">Longsor</span>
-                        <strong className="text-slate-900">{kel.hazardBreakdown.longsor}</strong>
-                      </div>
-                      <div>
-                        <span className="block text-slate-500">Banjir</span>
-                        <strong className="text-slate-900">{kel.hazardBreakdown.banjir}</strong>
-                      </div>
-                      <div>
-                        <span className="block text-slate-500">Angin</span>
-                        <strong className="text-slate-900">{kel.hazardBreakdown.angin}</strong>
-                      </div>
-                      <div>
-                        <span className="block text-slate-500">Api</span>
-                        <strong className="text-slate-900">{kel.hazardBreakdown.kebakaran}</strong>
-                      </div>
+                  <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-slate-200/70 bg-slate-50/70 p-2 text-center font-mono text-[10px] tabular-nums">
+                    <div>
+                      <span className="block text-slate-500">Longsor</span>
+                      <strong className="text-slate-900">{dist.hazardBreakdown.longsor}</strong>
                     </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                      <span>
-                        <strong className="font-mono text-slate-900 tabular-nums">
-                          {kel.mappedZoneCount}
-                        </strong>{' '}
-                        titik rawan ·{' '}
-                        <strong className="font-mono text-slate-900 tabular-nums">
-                          {kel.liveReportCount}
-                        </strong>{' '}
-                        laporan
-                      </span>
-                      <span className="font-semibold text-emerald-700">{kel.poskoName}</span>
+                    <div>
+                      <span className="block text-slate-500">Banjir</span>
+                      <strong className="text-slate-900">{dist.hazardBreakdown.banjir}</strong>
                     </div>
-                  </button>
-                );
-              })}
+                    <div>
+                      <span className="block text-slate-500">Angin</span>
+                      <strong className="text-slate-900">{dist.hazardBreakdown.angin}</strong>
+                    </div>
+                    <div>
+                      <span className="block text-slate-500">Api</span>
+                      <strong className="text-slate-900">{dist.hazardBreakdown.kebakaran}</strong>
+                    </div>
+                  </div>
+                </button>
+              ))}
             </div>
 
             {/* Desktop & Tablet Comparative Table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-600 uppercase">
-                    <th className="px-4 py-3">Kelurahan</th>
+            <div className="hidden max-h-[540px] overflow-auto md:block">
+              <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+                <thead className="sticky top-0 z-10">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase">
+                    <th className="px-4 py-3">Kecamatan</th>
                     <th className="px-3 py-3">Tingkat &amp; Skor</th>
                     <th className="px-3 py-3">Ancaman Dominan</th>
                     <th className="px-3 py-3 text-right">Titik Rawan</th>
-                    <th className="px-3 py-3 text-right">Laporan</th>
-                    <th className="px-4 py-3">Posko &amp; KSB</th>
+                    <th className="px-4 py-3 text-right">Aksi Peta</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {(summary?.kelurahanStats || []).map((kel) => {
-                    const isSelected = selectedAreaId === kel.areaId;
-                    return (
-                      <tr
-                        key={kel.kelurahan}
-                        onClick={() => handleSelectArea(kel.areaId)}
-                        className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-emerald-50/70' : 'hover:bg-slate-50/80'
-                        }`}
-                      >
-                        <td className="px-4 py-3.5 align-top">
-                          <p className="font-bold text-slate-900">{kel.kelurahan}</p>
-                          <p className="mt-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
-                            {kel.areaKm2} km² · {kel.rwCount} RW · {kel.elevationMeters} mdpl
-                          </p>
-                        </td>
-                        <td className="px-3 py-3.5 align-top">
-                          <span
-                            className={`inline-block rounded border px-2 py-0.5 text-[11px] font-bold ${getRiskBadgeClass(kel.riskLevel)}`}
-                          >
-                            {kel.riskLevel}
+                  {bandungDistrictStats.map((dist) => (
+                    <tr
+                      key={dist.district}
+                      onClick={() => {
+                        setFocusTarget({ lat: dist.lat, lng: dist.lng, zoom: 14 });
+                        mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="cursor-pointer transition-colors hover:bg-slate-50/80"
+                    >
+                      <td className="px-4 py-3 align-top">
+                        <p className="font-bold text-slate-900">Kec. {dist.district}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">Kota Bandung</p>
+                      </td>
+                      <td className="px-3 py-3 align-top">
+                        <span
+                          className={`inline-block rounded border px-2 py-0.5 text-[11px] font-bold ${getRiskBadgeClass(dist.riskLevel)}`}
+                        >
+                          {dist.riskLevel}
+                        </span>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
+                            <div
+                              className={`h-full rounded-full ${
+                                dist.riskScore >= 80
+                                  ? 'bg-red-600'
+                                  : dist.riskScore >= 60
+                                    ? 'bg-amber-600'
+                                    : 'bg-emerald-600'
+                              }`}
+                              style={{ width: `${dist.riskScore}%` }}
+                            />
+                          </div>
+                          <span className="font-mono text-[11px] font-bold text-slate-700 tabular-nums">
+                            {dist.riskScore}
                           </span>
-                          <div className="mt-1.5 flex items-center gap-2">
-                            <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
-                              <div
-                                className={`h-full rounded-full ${
-                                  kel.riskScore >= 80
-                                    ? 'bg-red-600'
-                                    : kel.riskScore >= 70
-                                      ? 'bg-amber-600'
-                                      : 'bg-emerald-600'
-                                }`}
-                                style={{ width: `${kel.riskScore}%` }}
-                              />
-                            </div>
-                            <span className="font-mono text-[11px] font-bold text-slate-700 tabular-nums">
-                              {kel.riskScore}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3.5 align-top">
-                          <p className="font-medium text-slate-800">
-                            {kel.dominantHazards.join(', ')}
-                          </p>
-                          <div className="mt-1 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 tabular-nums">
-                            <span>Longsor: {kel.hazardBreakdown.longsor}</span>
-                            <span>· Banjir: {kel.hazardBreakdown.banjir}</span>
-                            <span>· Angin: {kel.hazardBreakdown.angin}</span>
-                            <span>· Api: {kel.hazardBreakdown.kebakaran}</span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3.5 text-right align-top font-mono font-bold text-slate-900 tabular-nums">
-                          {kel.mappedZoneCount} titik
-                        </td>
-                        <td className="px-3 py-3.5 text-right align-top">
-                          <p className="font-mono font-bold text-slate-900 tabular-nums">
-                            {kel.liveReportCount} total
-                          </p>
-                          <p className="font-mono text-[10px] text-slate-500 tabular-nums">
-                            {kel.activeHandlingCount} proses · {kel.resolvedCount} selesai
-                          </p>
-                        </td>
-                        <td className="px-4 py-3.5 align-top">
-                          <p className="font-semibold text-slate-800">{kel.poskoName}</p>
-                          <p className="text-[11px] text-emerald-700">{kel.ksbStatus}</p>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 align-top">
+                        <p className="font-medium text-slate-800">
+                          {dist.dominantHazards.join(', ')}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 tabular-nums">
+                          <span>Longsor: {dist.hazardBreakdown.longsor}</span>
+                          <span>· Banjir: {dist.hazardBreakdown.banjir}</span>
+                          <span>· Angin: {dist.hazardBreakdown.angin}</span>
+                          <span>· Api: {dist.hazardBreakdown.kebakaran}</span>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-right align-top font-mono font-bold text-slate-900 tabular-nums">
+                        {dist.mappedZoneCount} titik
+                      </td>
+                      <td className="px-4 py-3 text-right align-top">
+                        <span className="text-[11px] font-semibold text-emerald-700">
+                          Fokus Peta →
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -1541,7 +1623,7 @@ export function PetaRawanBencanaPage() {
               </p>
 
               <div className="mt-4 space-y-3.5">
-                {(summary?.categoryDistribution || []).map((cat) => {
+                {bandungCategoryDistribution.map((cat) => {
                   const icon = cat.category.includes('Longsor') ? (
                     <Mountain className="h-3.5 w-3.5 text-red-600" />
                   ) : cat.category.includes('Banjir') ? (
@@ -1577,8 +1659,8 @@ export function PetaRawanBencanaPage() {
                         />
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Fokus: {cat.primaryKelurahan}</span>
-                        <span className="font-mono tabular-nums">{cat.zoneCount} titik</span>
+                        <span className="truncate pr-2">Fokus: {cat.primaryKelurahan}</span>
+                        <span className="shrink-0 font-mono tabular-nums">{cat.zoneCount} titik</span>
                       </div>
                     </div>
                   );
@@ -1592,7 +1674,7 @@ export function PetaRawanBencanaPage() {
                 Sumber Data &amp; Rujukan Pemetaan
               </h3>
               <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-600">
-                {(summary?.dataSources || []).map((src) => (
+                {bandungDataSources.map((src) => (
                   <li key={src} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-700" />
                     <span>{src}</span>

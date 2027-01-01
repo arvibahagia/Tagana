@@ -88,19 +88,19 @@ export function ContactPage() {
   return (
     <div className="theme-page-bg">
       <PageHero
-        eyebrow={getPageText(siteConfig, 'contact.eyebrow', 'Kontak & Bantuan Resmi')}
+        eyebrow={getPageText(siteConfig, 'contact.eyebrow', 'Kontak Darurat Resmi')}
         title={
           <>
-            {getPageText(siteConfig, 'contact.title', 'Hubungi piket Mako')}{' '}
+            {getPageText(siteConfig, 'contact.title', 'Kontak Darurat')}{' '}
             <span className="text-mint-300">
-              {getPageText(siteConfig, 'contact.accent', 'Kota Bandung.')}
+              {getPageText(siteConfig, 'contact.accent', 'TAGANA Kota Bandung.')}
             </span>
           </>
         }
         description={getPageText(
           siteConfig,
           'contact.desc',
-          'Hubungi piket Mako TAGANA Kota Bandung melalui kanal resmi di bawah ini, atau mulai percakapan langsung dengan admin.'
+          'Daftar nomor darurat dan kanal komunikasi resmi Mako TAGANA Kota Bandung untuk pelaporan cepat kejadian bencana.'
         )}
         icon={Headphones}
         actions={
@@ -329,35 +329,6 @@ export function ContactPage() {
           </section>
         </Reveal>
         )}
-
-        <Reveal delay={0.15}>
-          <div className="relative overflow-hidden rounded-3xl bg-ink-950 p-6 text-white sm:p-8">
-            <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
-              <div className="max-w-xl space-y-3">
-                <div className="inline-flex items-center gap-2.5 text-[11px] font-semibold text-mint-300">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Layanan Pengaduan Langsung
-                  <span className="rounded-full border border-mint-400/25 bg-mint-400/10 px-2 py-0.5 font-mono text-[10px] tracking-wide">
-                    LIVE CHAT
-                  </span>
-                </div>
-                <h2 className="font-display text-2xl leading-tight font-bold text-balance">
-                  Perlu bicara langsung dengan admin piket?
-                </h2>
-                <p className="text-sm leading-relaxed text-slate-400">
-                  Kirim pesan langsung ke admin piket Mako Kota Bandung.
-                </p>
-              </div>
-              <Link
-                to="/layanan-pengaduan-langsung"
-                className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-mint-400 px-5 py-3.5 text-sm font-bold whitespace-nowrap text-ink-950 transition-transform"
-              >
-                Mulai Percakapan
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </div>
-        </Reveal>
 
         <div className="grid gap-4 md:grid-cols-2">
           <Reveal delay={0.2}>

@@ -124,13 +124,15 @@ width={640} height={400} />
             ))}
           </div>
           <div className="flex flex-wrap gap-2 pt-2">
-            <Link
-              to="/layanan-pengaduan-langsung"
+            <a
+              href="https://wa.me/6282298355523?text=Halo%20Mako%20TAGANA%20Kota%20Bandung%2C%20saya%20ingin%20melaporkan%20kejadian%20bencana."
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              Kontak Siaga Mako TAGANA
-            </Link>
+              WhatsApp Mako TAGANA
+            </a>
             <Link
               to="/peta-rawan-bencana"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
