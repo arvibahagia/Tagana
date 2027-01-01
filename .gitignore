@@ -14,6 +14,13 @@
 /build
 /dist
 
+# local env files
+.env
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
 # sqlite local db
 /prisma/*.db
 /prisma/*.db-journal
