@@ -1146,7 +1146,7 @@ export function PetaRawanBencanaPage() {
                             Risiko {selectedItem.item.riskLevel}
                           </span>
                           <span className="font-mono text-[10px] text-slate-500 tabular-nums">
-                            Kel. {selectedItem.item.kelurahan} · Radius {selectedItem.item.radiusMeters} m
+                            Kec. {selectedItem.item.kelurahan} · Radius {selectedItem.item.radiusMeters} m
                           </span>
                         </div>
                         <h3 className="text-sm font-bold text-slate-900">
@@ -1196,14 +1196,14 @@ export function PetaRawanBencanaPage() {
                           {selectedItem.item.judul}
                         </h3>
                         <p className="text-xs text-slate-600">
-                          {selectedItem.item.kategori} · Kel. {selectedItem.item.kelurahan} ·{' '}
+                          {selectedItem.item.kategori} · Kec. {selectedItem.item.kelurahan} ·{' '}
                           {selectedItem.item.lokasi}
                         </p>
                         <Link
-                          to={`/cek-status/${encodeURIComponent(selectedItem.item.ticketNumber)}`}
+                          to="/masuk"
                           className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"
                         >
-                          Lihat Progres Tiket
+                          Masuk Portal TAGANA
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </>
@@ -1753,7 +1753,7 @@ export function PetaRawanBencanaPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200/70 pt-2 text-[11px]">
-                      <span className="font-semibold text-emerald-800">Kel. {zone.kelurahan}</span>
+                      <span className="font-semibold text-emerald-800">Kec. {zone.kelurahan}</span>
                       <span className="font-mono text-[10px] text-slate-500 tabular-nums">
                         {zone.lat.toFixed(4)}, {zone.lng.toFixed(4)}
                       </span>

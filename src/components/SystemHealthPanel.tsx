@@ -404,7 +404,7 @@ export function SystemHealthPanel() {
     {
       key: 'websocket',
       name: 'Koneksi Langsung (WebSocket)',
-      subtitle: 'Live Chat & Notifikasi Lonceng',
+      subtitle: 'WebSocket & Notifikasi Real-Time',
       status: data.services.websocket.status,
       latency: 'Aktif',
       detail: `${data.services.websocket.connectedClients} koneksi aktif · Admin ${

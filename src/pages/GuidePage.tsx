@@ -5,50 +5,50 @@ import { PageHero } from '../components/ui/PageHero';
 
 const STEPS = [
   {
-    icon: FilePlus2,
-    title: '1. Isi Formulir Laporan',
-    desc: 'Pilih kelurahan, kategori kejadian, tingkat urgensi, lokasi (bisa pakai titik GPS), lalu lampirkan foto bukti agar petugas lebih cepat bergerak.',
-  },
-  {
     icon: ShieldCheck,
-    title: '2. Terima Nomor Tiket / Resi',
-    desc: 'Setelah terkirim, simpan Nomor Tiket (SMJ-...) atau unduh Resi PDF. Jika Anda mengisi nomor WhatsApp/email aktif, update dikirim otomatis.',
+    title: '1. Masuk Akun Resmi TAGANA',
+    desc: 'Login melalui menu Masuk menggunakan akun yang diterbitkan Super Admin sesuai peran (Anggota, Admin Laporan, Bendahara, Logistik, atau Super Admin).',
   },
   {
     icon: Clock,
-    title: '3. Verifikasi & Disposisi Petugas',
-    desc: 'Admin Laporan Anggota memverifikasi laporan Assessment, Kegiatan & Piket anggota lalu meneruskannya otomatis ke Bendahara (Rp 150.000/giat).',
+    title: '2. Absensi Biometrik & Jadwal Piket',
+    desc: 'Anggota melakukan presensi Shift Pagi (07:00-19:00 WIB) atau Shift Malam (19:00-07:00 WIB) di Mako TAGANA tanpa terikat jadwal tetap.',
+  },
+  {
+    icon: FilePlus2,
+    title: '3. Laporan Assessment, Kegiatan & Piket',
+    desc: 'Anggota mengirim laporan Assessment, Kegiatan, atau Piket beserta bukti foto. Admin Laporan Anggota memverifikasi dan meneruskannya otomatis ke Bendahara (Rp 150.000/giat).',
   },
   {
     icon: Search,
-    title: '4. Lacak Progres & Beri Ulasan',
-    desc: 'Pantau status laporan di halaman Cek Status. Setelah selesai, Anda bisa memberi penilaian dan ulasan.',
+    title: '4. Logistik POS & Peta Bencana 30 Kecamatan',
+    desc: 'Admin Logistik mencatat keluar-masuk barang via scan barcode/QR kasir & Pilih Cepat, sementara tim memantau sebaran rawan bencana se-Kota Bandung.',
   },
 ];
 
 const SLA_ROWS = [
-  { level: 'Darurat', target: '≤ 15 Menit', note: 'Ancaman keselamatan, kebakaran, longsor, konflik aktif' },
-  { level: 'Tinggi', target: '≤ 2 Jam', note: 'Gangguan kamtibmas berat, fasilitas vital rusak' },
-  { level: 'Sedang', target: '≤ 12 Jam', note: 'Ketertiban umum, sampah/drainase tersumbat, penerangan' },
-  { level: 'Rendah', target: '≤ 24 Jam', note: 'Saran, aduan ringan, pemantauan lingkungan rutin' },
+  { level: 'Darurat', target: '≤ 15 Menit', note: 'Banjir bandang, longsor, gempa, kebakaran permukiman, evakuasi cepat' },
+  { level: 'Tinggi', target: '≤ 2 Jam', note: 'Pendirian dapur umum lapangan, shelter darurat, dorong logistik awal' },
+  { level: 'Sedang', target: '≤ 12 Jam', note: 'Assessment dampak bencana, pendataan pengungsi, distribusi bantuan' },
+  { level: 'Rutin', target: '24 Jam', note: 'Piket siaga Mako TAGANA, kesiapsiagaan peralatan, dan pemetaan wilayah' },
 ];
 
 const FAQS = [
   {
-    q: 'Apakah identitas saya bisa disembunyikan?',
-    a: 'Ya. Saat mengisi formulir laporan, aktifkan opsi Lapor Anonim agar nama Anda tidak ditampilkan ke publik.',
+    q: 'Siapa saja yang dapat mengakses portal TAGANA Kota Bandung?',
+    a: 'Portal ini khusus internal personel dan admin TAGANA Kota Bandung (5 peran: Super Admin, Admin Bendahara, Admin Laporan Anggota, Admin Logistik, dan Anggota).',
   },
   {
-    q: 'Bagaimana jika sinyal putus saat mengisi laporan?',
-    a: 'Isian formulir tersimpan sementara di browser Anda, jadi tidak hilang saat halaman dimuat ulang.',
+    q: 'Bagaimana perhitungan uang pengerahan anggota TAGANA?',
+    a: 'Setiap laporan Assessment, Kegiatan, atau Piket yang disetujui oleh Admin Laporan Anggota otomatis terhitung Rp 150.000 pada Dashboard Admin Bendahara.',
   },
   {
-    q: 'Apakah saya bisa memverifikasi keaslian KTA petugas atau resi laporan?',
-    a: 'Bisa melalui halaman Verifikasi Dokumen (/verifikasi) dengan mengetik nomor tiket/KTA atau memindai QR code.',
+    q: 'Apakah absensi anggota TAGANA terikat jadwal piket?',
+    a: 'Tidak. Jadwal piket TAGANA tetap tersedia sebagai acuan operasional, namun anggota dapat melakukan absensi biometrik kapan saja sesuai pengerahan lapangan.',
   },
   {
-    q: 'Kapan saya harus menelepon 112?',
-    a: 'Gunakan panggilan darurat 112 (atau 110/113/119) untuk kondisi yang mengancam jiwa secara langsung dan memerlukan penanganan segera.',
+    q: 'Bagaimana cara melaporkan kejadian bencana darurat di Kota Bandung?',
+    a: 'Gunakan tombol Kontak Darurat atau WhatsApp Mako TAGANA Kota Bandung serta panggilan darurat 112 untuk penanganan segera.',
   },
 ];
 
@@ -56,28 +56,28 @@ export function GuidePage() {
   return (
     <div className="min-h-screen theme-page-bg pb-16">
       <PageHero
-        eyebrow="Panduan Layanan Warga"
+        eyebrow="Panduan Operasional TAGANA"
         title={
           <>
-            Cara Menggunakan <span className="text-mint-300">TAGANA Kota Bandung</span>
+            Cara Menggunakan Portal <span className="text-orange-300">TAGANA Kota Bandung</span>
           </>
         }
-        description="Alur membuat laporan, target waktu tanggapan petugas, dan cara memantau statusnya."
+        description="Panduan alur operasional 5 peran internal TAGANA Kota Bandung, absensi biometrik, pelaporan anggota, keuangan, dan logistik."
         icon={BookOpen}
         actions={
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/buat-laporan"
-              className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-ink-950 hover:bg-mint-100"
+              to="/masuk"
+              className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-ink-950 hover:bg-orange-50"
             >
-              Buat Laporan Sekarang
+              Masuk Portal TAGANA
             </Link>
             <Link
               to="/darurat"
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
             >
               <PhoneCall className="h-3.5 w-3.5" />
-              Nomor Darurat
+              Kontak Darurat
             </Link>
           </div>
         }
@@ -93,7 +93,7 @@ export function GuidePage() {
                   key={st.title}
                   className="flex items-start gap-3.5"
                 >
-                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -109,7 +109,7 @@ export function GuidePage() {
         </section>
 
         <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-3">
-          <h2 className="text-base font-extrabold text-ink-950">Standar Target Waktu Respon (SLA)</h2>
+          <h2 className="text-base font-extrabold text-ink-950">Standar Target Waktu Respon Kebencanaan</h2>
           <p className="text-[11px] text-slate-500 sm:hidden">
             Geser ke samping untuk melihat seluruh kolom.
           </p>

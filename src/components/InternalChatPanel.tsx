@@ -53,24 +53,38 @@ interface InternalChatPanelProps {
   focusNonce?: number;
 }
 
-function getRoleBadge(role: UserRole, kelurahan?: string) {
+function getRoleBadge(role: UserRole, _kelurahan?: string) {
   if (role === 'super_admin') {
     return {
       label: 'Super Admin',
-      short: 'Kecamatan',
+      short: 'Command Center',
       cls: 'bg-ink-950 text-mint-300 border-ink-800',
     };
   }
-  if (role === 'admin_kelurahan') {
+  if (role === 'admin_laporan' || role === 'admin_kelurahan') {
     return {
-      label: kelurahan ? `Admin ${kelurahan}` : 'Admin Kelurahan',
-      short: kelurahan || 'Kelurahan',
+      label: 'Admin Laporan',
+      short: 'Laporan',
       cls: 'bg-emerald-100 text-emerald-900 border-emerald-200',
     };
   }
+  if (role === 'admin_bendahara') {
+    return {
+      label: 'Admin Bendahara',
+      short: 'Bendahara',
+      cls: 'bg-amber-100 text-amber-900 border-amber-200',
+    };
+  }
+  if (role === 'admin_logistik') {
+    return {
+      label: 'Admin Logistik',
+      short: 'Logistik',
+      cls: 'bg-orange-100 text-orange-900 border-orange-200',
+    };
+  }
   return {
-    label: kelurahan ? `Anggota · ${kelurahan}` : 'Anggota',
-    short: kelurahan || 'Satgas',
+    label: 'Anggota TAGANA',
+    short: 'TAGANA',
     cls: 'bg-slate-100 text-slate-700 border-slate-200',
   };
 }
@@ -781,10 +795,10 @@ export function InternalChatPanel({
                   </h2>
                   <p className="truncate text-[10px] text-mint-300/85">
                     {isSuperAdmin
-                      ? 'Grup 4 Kelurahan & Semua Anggota'
+                      ? 'Grup Koordinasi & Semua Personel TAGANA'
                       : isAdminKel
-                        ? `Grup Koordinasi & Anggota ${user?.kelurahan || ''}`
-                        : 'Super Admin & Admin Kelurahan Anda'}
+                        ? 'Grup Koordinasi & Personel TAGANA'
+                        : 'Super Admin & Pengurus TAGANA Kota Bandung'}
                   </p>
                 </div>
               </div>
@@ -805,7 +819,7 @@ export function InternalChatPanel({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama atau kelurahan..."
+                placeholder="Cari nama personel atau admin..."
                 className="w-full rounded-xl border border-white/15 bg-white/10 py-2 pr-3 pl-9 text-xs text-white placeholder-slate-400 outline-none focus:border-mint-400/50 focus:bg-white/15"
               />
             </div>
@@ -1065,8 +1079,8 @@ export function InternalChatPanel({
               </h3>
               <p className="mt-1 max-w-sm text-xs text-slate-500">
                 {canUseGroup
-                  ? 'Gunakan Grup 4 Kelurahan untuk koordinasi bersama atau pilih kontak untuk chat pribadi secara langsung.'
-                  : 'Pilih Super Admin atau Admin Kelurahan Anda untuk memulai chat pribadi.'}
+                  ? 'Gunakan Grup Koordinasi TAGANA untuk komunikasi bersama atau pilih kontak untuk chat pribadi secara langsung.'
+                  : 'Pilih Super Admin atau Admin TAGANA Kota Bandung untuk memulai chat pribadi.'}
               </p>
             </div>
           ) : (
@@ -1303,7 +1317,7 @@ export function InternalChatPanel({
                       </p>
                       <p className="mt-1 max-w-xs text-[11px] text-slate-500">
                         {selected.type === 'group'
-                          ? 'Mulai koordinasi cepat antara Super Admin dan Admin 4 Kelurahan di sini.'
+                          ? 'Mulai koordinasi cepat antara Super Admin dan pengurus TAGANA Kota Bandung di sini.'
                           : 'Ketik pesan di bawah untuk langsung memulai chat pribadi.'}
                       </p>
                     </div>
@@ -1596,7 +1610,7 @@ width={640} height={400} />
                     isLockedForCurrentUser
                       ? 'Percakapan diakhiri oleh Super Admin...'
                       : selected.type === 'group'
-                        ? 'Kirim pesan ke Grup 4 Kelurahan...'
+                        ? 'Kirim pesan ke Grup Koordinasi TAGANA...'
                         : `Tulis pesan untuk ${activePeer?.namaLengkap || 'penerima'}...`
                   }
                   className="max-h-[120px] min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-snug text-ink-950 placeholder-slate-400 outline-none focus:border-emerald-500 focus:bg-white sm:text-[13px] disabled:opacity-60"

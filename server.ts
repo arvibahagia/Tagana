@@ -26219,11 +26219,11 @@ async function startServer() {
     );
   });
 
-  // Direct download route for PDF Panduan Penggunaan (tidak ditampilkan di UI website/dashboard)
-  app.get('/download/panduan-lapor-simandja.pdf', (_req, res) => {
+  // Direct download route for PDF Panduan Penggunaan TAGANA Kota Bandung
+  app.get('/download/panduan-tagana.pdf', (_req, res) => {
     const candidates = [
-      path.resolve(__dirname, 'public/Panduan_Penggunaan_LAPOR_SiMandja.pdf'),
-      path.resolve(__dirname, 'dist/Panduan_Penggunaan_LAPOR_SiMandja.pdf'),
+      path.resolve(__dirname, 'public/Panduan_Penggunaan_TAGANA_Kota_Bandung.pdf'),
+      path.resolve(__dirname, 'dist/Panduan_Penggunaan_TAGANA_Kota_Bandung.pdf'),
     ];
     const pdfPath = candidates.find((p) => fs.existsSync(p));
     if (!pdfPath) {
@@ -26232,7 +26232,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
-      'attachment; filename="Panduan_Penggunaan_LAPOR_SiMandja.pdf"'
+      'attachment; filename="Panduan_Penggunaan_TAGANA_Kota_Bandung.pdf"'
     );
     return res.sendFile(pdfPath);
   });

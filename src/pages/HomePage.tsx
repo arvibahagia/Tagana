@@ -49,53 +49,53 @@ interface TransparencyStep {
 const TRANSPARENCY_STEPS: TransparencyStep[] = [
   {
     num: '01',
-    title: 'Tulis Laporan',
-    desc: 'Warga mengirim kronologi kejadian lengkap dengan kelurahan, lokasi, foto bukti, opsi anonim, dan tingkat urgensi.',
-    actor: 'Warga / Pelapor',
-    output: 'Nomor resi dan QR Code langsung terbit untuk melacak laporan.',
+    title: 'Laporan Anggota',
+    desc: 'Anggota TAGANA Kota Bandung mencatat laporan assessment, kegiatan lapangan, dan piket siaga lengkap dengan lokasi kecamatan dan dokumentasi.',
+    actor: 'Anggota TAGANA',
+    output: 'Data operasional tersimpan rapi di basis data TAGANA Kota Bandung.',
     icon: FileEdit,
-    ctaLabel: 'Buat Laporan Sekarang',
-    ctaTo: '/buat-laporan',
+    ctaLabel: 'Masuk Portal TAGANA',
+    ctaTo: '/masuk',
   },
   {
     num: '02',
-    title: 'Proses Verifikasi',
-    desc: 'Piket Mako Kecamatan atau Admin Kelurahan memeriksa keabsahan laporan dan menentukan prioritas penanganan.',
-    actor: 'Piket Mako & Admin Kelurahan',
-    output: 'Status validasi tercatat dan personel piket/Non Shift ditugaskan.',
+    title: 'Verifikasi Admin Laporan',
+    desc: 'Admin Laporan Anggota memeriksa kelengkapan bukti lapangan dan memverifikasi setiap laporan pengerahan.',
+    actor: 'Admin Laporan Anggota',
+    output: 'Status validasi tercatat dan siap diteruskan ke bendahara.',
     icon: ShieldCheck,
-    ctaLabel: 'Cek Status Laporan',
-    ctaTo: '/cek-status',
+    ctaLabel: 'Masuk Portal TAGANA',
+    ctaTo: '/masuk',
   },
   {
     num: '03',
-    title: 'Tindak Lanjut',
-    desc: 'Anggota TAGANA yang bertugas piket atau Non Shift bergerak ke titik lokasi serta mengunggah dokumentasi lapangan.',
-    actor: 'Anggota TAGANA',
-    output: 'Foto penanganan lapangan dan catatan aksi petugas langsung tampil ke pelapor.',
+    title: 'Dukungan Logistik',
+    desc: 'Admin Logistik menyiapkan dorongan logistik bantuan dan mencatat barang keluar secara real-time melalui pemindai barcode.',
+    actor: 'Admin Logistik',
+    output: 'Stok gudang Mako TAGANA terpantau otomatis berikut berita acara dorongan.',
     icon: Send,
-    ctaLabel: 'Lacak Progres Lapangan',
-    ctaTo: '/cek-status',
+    ctaLabel: 'Peta Rawan Bencana',
+    ctaTo: '/peta-rawan-bencana',
   },
   {
     num: '04',
-    title: 'Beri Tanggapan',
-    desc: 'Admin menyampaikan tanggapan resmi hasil penanganan lapangan serta koordinasi lanjutan kepada pelapor sebelum kasus dinyatakan tuntas.',
-    actor: 'Admin & Super Admin',
-    output: 'Ringkasan tanggapan resmi dan dokumentasi tindak lanjut tersedia pada tiket.',
+    title: 'Pencatatan Bendahara',
+    desc: 'Admin Bendahara mencatat alokasi uang pengerahan Rp 150.000 otomatis untuk setiap assessment, kegiatan, dan piket yang disetujui.',
+    actor: 'Admin Bendahara',
+    output: 'Laporan kas masuk, kas keluar, dan rekap keuangan selalu akurat.',
     icon: MessageSquareText,
-    ctaLabel: 'Pengaduan Langsung',
-    ctaTo: '/layanan-pengaduan-langsung',
+    ctaLabel: 'Kontak Darurat',
+    ctaTo: '/pusat-bantuan',
   },
   {
     num: '05',
-    title: 'Selesai',
-    desc: 'Penanganan dinyatakan selesai, pelapor dapat memberi ulasan & rating layanan hingga kasus ditutup resmi oleh Super Admin dan tersimpan permanen di arsip digital.',
-    actor: 'Super Admin & Arsip Sistem',
-    output: 'Forum ulasan pelapor aktif hingga penutupan kasus; arsip resi siap diunduh kapan saja.',
+    title: 'Kendali Command Center',
+    desc: 'Super Admin memantau seluruh aktivitas personel, absensi biometrik, logistik, dan rekap PDF TAGANA Kota Bandung.',
+    actor: 'Super Admin TAGANA',
+    output: 'Arsip operasional 30 kecamatan Kota Bandung siap dicetak kapan saja.',
     icon: CheckCircle2,
-    ctaLabel: 'Lihat Statistik Publik',
-    ctaTo: '/statistik',
+    ctaLabel: 'Lihat Peta Bencana',
+    ctaTo: '/peta-rawan-bencana',
   },
 ];
 
@@ -592,8 +592,8 @@ export function HomePage() {
             {/* Metadata header bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-5">
               <div className="flex min-w-0 items-center gap-2 text-[11px] font-semibold tracking-[0.06em] text-slate-700 uppercase">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
-                <span className="truncate">Basis Data Laporan Warga · Kota Bandung</span>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-hidden="true" />
+                <span className="truncate">Basis Data Kebencanaan · TAGANA Kota Bandung</span>
               </div>
               <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
                 {stats ? `${totalReports} entri · Real-time` : 'Memuat data...'}
@@ -655,7 +655,7 @@ export function HomePage() {
                         </span>
                       </div>
                       <p className="font-display mt-3 text-3xl font-extrabold tracking-tight text-ink-950 tabular-nums sm:text-4xl lg:text-[2.6rem]">
-                        {kpi.value === undefined ? '—' : <CountUp value={kpi.value} />}
+                        {kpi.value === undefined ? '-' : <CountUp value={kpi.value} />}
                       </p>
                     </div>
 
@@ -697,22 +697,22 @@ export function HomePage() {
             >
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-emerald-700 uppercase">
-                    Pemetaan Geospasial Wilayah
+                  <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-orange-700 uppercase">
+                    Pemetaan Geospasial 30 Kecamatan
                   </p>
                   <h3 className="font-display mt-1 text-base font-bold text-ink-950 lg:text-lg">
-                    Peta Heatmap &amp; Sebaran Kejadian
+                    Peta Rawan Bencana &amp; Sebaran Wilayah Kota Bandung
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    Visualisasi kepadatan laporan warga (identitas disamarkan) dan kantor resmi
-                    se-Kota Bandung.
+                    Visualisasi sebaran titik rawan bencana 30 kecamatan dan lokasi Mako TAGANA
+                    Kota Bandung.
                   </p>
                 </div>
                 <Link
-                  to="/statistik"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:underline"
+                  to="/peta-rawan-bencana"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-700 hover:underline"
                 >
-                  Lihat Analisis Lengkap
+                  Buka Peta Rawan Bencana
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

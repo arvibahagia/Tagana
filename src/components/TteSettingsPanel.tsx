@@ -150,7 +150,7 @@ function SignatoryEditorCard({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
             <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
-              Pratinjau Tanda Tangan Dokumen &amp; KTA
+              Pratinjau Tanda Tangan Dokumen Resmi TAGANA
             </p>
             <p className="break-words text-xs font-semibold text-slate-700">
               {title.trim() || defaultTitle}
@@ -159,7 +159,7 @@ function SignatoryEditorCard({
               {name.trim() || '(Belum diisi)'}
             </p>
             <p className="break-all font-mono text-[11px] text-slate-600">
-              {nip.trim() || 'NIP belum dicantumkan'}
+              {nip.trim() || 'NIAT belum dicantumkan'}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-start sm:items-end gap-1">
@@ -187,7 +187,7 @@ function SignatoryEditorCard({
         <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
           <span className="break-words">
-            Otomatis sinkron ke Jadwal Piket, KTA, dan Rekap PDF sesuai wilayah.
+            Otomatis sinkron ke Jadwal Piket TAGANA dan seluruh Rekap Laporan PDF.
           </span>
         </span>
         <button
@@ -210,7 +210,6 @@ function SignatoryEditorCard({
 export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
   const { tteSettings, refreshTteSettings, showAuthToast } = useAuth();
   const isSuperAdmin = user.role === 'super_admin';
-  const ownKelurahan = user.kelurahan;
 
   const [savingKey, setSavingKey] = useState<string | null>(null);
 
@@ -243,7 +242,7 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
         type: 'success',
         title: 'Data Ketua FK.TAGANA & TTE Tersimpan',
         message:
-          'Perubahan Ketua FK.TAGANA berhasil disimpan dan otomatis diterapkan pada KTA & jadwal Kecamatan.',
+          'Perubahan penandatangan FK.TAGANA berhasil disimpan dan otomatis diterapkan pada Jadwal Piket & Rekap PDF TAGANA Kota Bandung.',
       });
     } catch (err) {
       showAuthToast({
@@ -256,106 +255,10 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
     }
   };
 
-  const handleSaveKelurahan = async (
-    kel: Kelurahan,
-    payload: { title: string; name: string; nip: string; enabled: boolean }
-  ) => {
-    if (!payload.title || !payload.name) {
-      showAuthToast({
-        type: 'error',
-        title: 'Data Belum Lengkap',
-        message: `Jabatan dan Nama Lengkap Koordinator Wilayah ${kel} wajib diisi.`,
-      });
-      return;
-    }
-    setSavingKey(kel);
-    try {
-      await apiFetch<{ tteSettings: TteSettings }>(
-        `/api/tte-settings/kelurahan/${encodeURIComponent(kel)}`,
-        {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        }
-      );
-      await refreshTteSettings();
-      showAuthToast({
-        type: 'success',
-        title: `Data Koordinator Wilayah ${kel} Tersimpan`,
-        message: `TTE elektronik jadwal piket & KTA Kelurahan ${kel} sudah diperbarui.`,
-      });
-    } catch (err) {
-      showAuthToast({
-        type: 'error',
-        title: 'Gagal Menyimpan Data',
-        message:
-          (err as Error).message || `Tidak dapat menyimpan data Koordinator Wilayah ${kel}.`,
-      });
-    } finally {
-      setSavingKey(null);
-    }
-  };
-
-  if (isSuperAdmin) {
-    return (
-      <div className="min-w-0 space-y-5">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-1.5">
-          <h2 className="font-display break-words text-base sm:text-lg font-extrabold text-slate-900">
-            Pengaturan Data Ketua FK.TAGANA &amp; TTE Elektronik
-          </h2>
-          <p className="break-words text-xs leading-relaxed text-slate-600">
-            Perubahan di sini langsung berlaku pada <strong>TTE Elektronik Jadwal Piket</strong>,{' '}
-            <strong>KTA Anggota</strong>, dan <strong>Rekap Laporan PDF</strong>. Jadwal &amp; KTA
-            tingkat Kecamatan memakai TTE KETUA FK.TAGANA KOTA BANDUNG, sedangkan Jadwal &amp; KTA tiap
-            Kelurahan memakai TTE Ketua FK.TAGANA kelurahan masing-masing.
-          </p>
-        </div>
-
-        <SignatoryEditorCard
-          badgeLabel="Tingkat Kecamatan"
-          heading="KETUA FK.TAGANA KOTA BANDUNG"
-          description="Digunakan sebagai penandatangan resmi & TTE Elektronik untuk KTA Satgas Linmas Kecamatan serta Jadwal Piket Kecamatan."
-          value={tteSettings.kecamatan}
-          defaultTitle="KETUA FK.TAGANA KOTA BANDUNG"
-          saving={savingKey === 'kecamatan'}
-          accent="emerald"
-          onSave={handleSaveKecamatan}
-        />
-
-        <div className="min-w-0 space-y-3">
-          <div className="px-0.5">
-            <h3 className="font-display break-words text-sm sm:text-base font-extrabold text-slate-900">
-              Data Ketua FK.TAGANA &amp; TTE Tiap Kelurahan
-            </h3>
-            <p className="break-words text-xs text-slate-600">
-              Admin masing-masing kelurahan juga dapat memperbarui data Ketua FK.TAGANA mereka
-              sendiri melalui dashboard kelurahan.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {KELURAHAN_LIST.map((kel) => (
-              <SignatoryEditorCard
-                key={kel}
-                badgeLabel={`Kelurahan ${kel}`}
-                heading={`Koordinator Wilayah ${kel}`}
-                description={`TTE Elektronik otomatis untuk Jadwal Piket & KTA Satlinmas / Linmas RW Kelurahan ${kel}.`}
-                value={tteSettings.kelurahan[kel]}
-                defaultTitle={`Kasi. Pemerintahan Kel. ${kel}`}
-                saving={savingKey === kel}
-                accent="slate"
-                onSave={(payload) => handleSaveKelurahan(kel, payload)}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!ownKelurahan) {
+  if (!isSuperAdmin) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs font-semibold text-amber-900">
-        Akun Admin Kelurahan ini belum memiliki wilayah kelurahan yang terdaftar. Hubungi Super
-        Admin Kecamatan untuk melengkapi data wilayah.
+        Pengaturan TTE Elektronik resmi FK.TAGANA Kota Bandung hanya dapat dikelola oleh Super Admin.
       </div>
     );
   }
@@ -364,27 +267,23 @@ export function TteSettingsPanel({ user }: TteSettingsPanelProps) {
     <div className="min-w-0 space-y-5">
       <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-1.5">
         <h2 className="font-display break-words text-base sm:text-lg font-extrabold text-slate-900">
-          Data Ketua FK.TAGANA &amp; TTE Elektronik: Kel. {ownKelurahan}
+          Pengaturan Data Ketua FK.TAGANA &amp; TTE Elektronik
         </h2>
         <p className="break-words text-xs leading-relaxed text-slate-600">
-          Perbarui nama, jabatan, dan NIP Koordinator Wilayah {ownKelurahan}. Data ini
-          otomatis digunakan sebagai <strong>TTE Elektronik</strong> pada seluruh{' '}
-          <strong>Jadwal Piket Kelurahan {ownKelurahan}</strong>,{' '}
-          <strong>KTA Satlinmas / Linmas RW Kelurahan {ownKelurahan}</strong>, serta{' '}
-          <strong>Rekap PDF Kelurahan</strong>.
+          Perubahan di sini langsung berlaku pada <strong>TTE Elektronik Jadwal Piket TAGANA</strong>{' '}
+          dan <strong>Rekap Laporan PDF TAGANA Kota Bandung</strong> di seluruh 30 Kecamatan.
         </p>
       </div>
 
       <SignatoryEditorCard
-        badgeLabel={`Admin Wilayah · Kel. ${ownKelurahan}`}
-        heading={`Koordinator Wilayah ${ownKelurahan}`}
-        description={`Dashboard admin Kelurahan ${ownKelurahan} terhubung langsung ke penandatangan TTE elektronik kelurahan Anda.`}
-        value={tteSettings.kelurahan[ownKelurahan]}
-        defaultTitle={`Kasi. Pemerintahan Kel. ${ownKelurahan}`}
-        fallbackName={user.namaLengkap || ''}
-        saving={savingKey === ownKelurahan}
+        badgeLabel="FK.TAGANA Kota Bandung"
+        heading="KETUA FK.TAGANA KOTA BANDUNG"
+        description="Digunakan sebagai penandatangan resmi & TTE Elektronik untuk Jadwal Piket TAGANA serta Rekap Laporan Operasional Kota Bandung."
+        value={tteSettings.kecamatan}
+        defaultTitle="KETUA FK.TAGANA KOTA BANDUNG"
+        saving={savingKey === 'kecamatan'}
         accent="emerald"
-        onSave={(payload) => handleSaveKelurahan(ownKelurahan, payload)}
+        onSave={handleSaveKecamatan}
       />
     </div>
   );

@@ -566,7 +566,7 @@ export function SiteConfigManagerPanel({
                   Tampilan Hero Beranda
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Tampilkan atau sembunyikan badge identitas Satgas Linmas di atas judul utama
+                  Tampilkan atau sembunyikan badge identitas TAGANA Kota Bandung di atas judul utama
                   halaman beranda. Klik <strong>Simpan Pengaturan</strong> di atas untuk menerapkan
                   perubahan.
                 </p>
@@ -911,30 +911,6 @@ export function SiteConfigManagerPanel({
                           type="time"
                           value={sh.malamEnd}
                           onChange={(e) => setSh({ malamEnd: e.target.value })}
-                          className="mt-0.5 w-full min-w-0 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-sm text-slate-800 sm:text-xs"
-                        />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3">
-                    <p className="text-[11px] font-bold text-sky-900">Non Shift (N)</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="text-[10px] font-semibold text-slate-500">
-                        Mulai
-                        <input
-                          type="time"
-                          value={sh.nonShiftStart}
-                          onChange={(e) => setSh({ nonShiftStart: e.target.value })}
-                          className="mt-0.5 w-full min-w-0 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-sm text-slate-800 sm:text-xs"
-                        />
-                      </label>
-                      <label className="text-[10px] font-semibold text-slate-500">
-                        Pulang
-                        <input
-                          type="time"
-                          value={sh.nonShiftEnd}
-                          onChange={(e) => setSh({ nonShiftEnd: e.target.value })}
                           className="mt-0.5 w-full min-w-0 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-sm text-slate-800 sm:text-xs"
                         />
                       </label>
@@ -1707,14 +1683,14 @@ export function SiteConfigManagerPanel({
               </div>
             </div>
 
-            {/* Jenis Laporan Masyarakat */}
+            {/* Kategori Laporan Operasional TAGANA */}
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <div>
                 <h3 className="font-display text-sm font-extrabold text-slate-900">
-                  Jenis Laporan Masyarakat ({laporanItems.length})
+                  Kategori Laporan Kebencanaan &amp; Operasional ({laporanItems.length})
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Muncul pada form pengaduan warga (`/buat-laporan`) dan statistik laporan. Klik{' '}
+                  Muncul pada form laporan anggota TAGANA Kota Bandung dan rekap kebencanaan. Klik{' '}
                   <strong>Simpan Pengaturan</strong> di atas agar perubahan aktif.
                 </p>
               </div>

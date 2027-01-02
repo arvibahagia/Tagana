@@ -2,9 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
-Disallow: /admin-kelurahan
 Disallow: /anggota
+Disallow: /bendahara
+Disallow: /logistik
+Disallow: /laporan-anggota
+Disallow: /absensi
 Disallow: /dashboard
 Disallow: /pengaturan
-Disallow: /cs
 Disallow: /reset-sandi

@@ -662,7 +662,7 @@ export const AdminFaceSettingsPanel: React.FC<AdminFaceSettingsPanelProps> = ({
                   Radius Lokasi Absensi (Geofence)
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Atur jarak minimal dan maksimal dari Kantor Kecamatan atau Kantor Kelurahan.
+                  Atur jarak minimal dan maksimal dari titik koordinat Mako TAGANA Kota Bandung.
                 </p>
               </div>
               {isSuperAdmin && (

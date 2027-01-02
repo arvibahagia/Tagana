@@ -201,13 +201,11 @@ width={640} height={400} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <h3 className="font-display truncate text-xs font-extrabold text-white sm:text-sm">
-                      {isLinmasRw ? 'KTA Linmas RW' : 'Kartu Tanda Anggota'}
+                      Kartu Identitas Personel TAGANA
                     </h3>
-                    {isLinmasRw && (
-                      <span className="rounded-full border border-sky-400/40 bg-sky-400/20 px-1.5 py-0.5 text-[10px] font-extrabold text-sky-200">
-                        Linmas RW{kta.rw ? ` ${kta.rw}` : ''}
-                      </span>
-                    )}
+                    <span className="rounded-full border border-orange-400/40 bg-orange-400/20 px-1.5 py-0.5 text-[10px] font-extrabold text-orange-200">
+                      TAGANA Kota Bandung
+                    </span>
                   </div>
                   <p className="truncate font-mono text-[10px] font-semibold text-lime-glow">
                     No. {kta.nomorKta}

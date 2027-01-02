@@ -942,7 +942,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
     }
     if (!isScheduleSatisfied) {
       setError(
-        'Hari ini Anda tidak terjadwal piket (Lepas Piket / Belum Terjadwal). Absensi hanya bisa dilakukan sesuai jadwal piket atau klik Mode Dinas Luar / WFH P3K.'
+        'Hari ini Anda tidak terjadwal piket (Lepas Piket / Belum Terjadwal). Absensi dapat dilakukan sesuai jadwal piket atau klik Mode Dinas Luar.'
       );
       return false;
     }
@@ -954,11 +954,11 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
     }
     if (isWfh) {
       if (wfhKeterangan.trim().length < 5) {
-        setError('Untuk Mode WFH P3K, isi uraian rencana kerja / tugas WFH minimal 5 karakter.');
+        setError('Isi uraian rencana kerja / tugas minimal 5 karakter.');
         return false;
       }
       if (wfhDateMode === 'multi' && wfhTanggalList.length === 0) {
-        setError('Pilih minimal 1 tanggal WFH atau beralih ke mode Satu Hari.');
+        setError('Pilih minimal 1 tanggal tugas atau beralih ke mode Satu Hari.');
         return false;
       }
     } else if (isDinasLuar) {
@@ -977,7 +977,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
     } else {
       if (!geoCoords || !geoCheck) {
         setError(
-          'Lokasi GPS belum terdeteksi. Aktifkan GPS akurasi tinggi dan pastikan berada di dekat Mako TAGANA Kota Bandung atau Kantor Kelurahan.'
+          'Lokasi GPS belum terdeteksi. Aktifkan GPS akurasi tinggi dan pastikan berada di dekat Mako TAGANA Kota Bandung.'
         );
         return false;
       }
@@ -989,9 +989,9 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
       }
       if (!geoCheck.inside) {
         setError(
-          `Maaf kamu tidak berada di wilayah kantor. Lokasi Anda berjarak ${formatDistanceIndo(
+          `Maaf Anda berada di luar radius Mako TAGANA Kota Bandung. Lokasi Anda berjarak ${formatDistanceIndo(
             geoCheck.distanceMeters
-          )} dari ${geoCheck.nearestOfficeName} (batas maksimal ${geoCheck.maxRadiusMeters} m dari Kantor Kecamatan/Kelurahan).`
+          )} dari Mako TAGANA Kota Bandung (batas maksimal ${geoCheck.maxRadiusMeters} m).`
         );
         return false;
       }
@@ -1131,13 +1131,13 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
           if (geoErr.code === geoErr.PERMISSION_DENIED) {
             finish(
               new Error(
-                'Izin lokasi GPS ditolak. Izinkan akses lokasi di browser dan pastikan Anda berada di dekat Kantor Kecamatan/Kelurahan.'
+                'Izin lokasi GPS ditolak. Izinkan akses lokasi di browser dan pastikan Anda berada di dekat Mako TAGANA Kota Bandung.'
               )
             );
           } else {
             finish(
               new Error(
-                'Gagal mendapatkan lokasi GPS terkini. Aktifkan GPS akurasi tinggi, pindah ke area terbuka dekat kantor, lalu coba lagi.'
+                'Gagal mendapatkan lokasi GPS terkini. Aktifkan GPS akurasi tinggi, pindah ke area terbuka dekat Mako TAGANA, lalu coba lagi.'
               )
             );
           }
@@ -1193,15 +1193,15 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
     if (!check.inside) {
       if (check.tooClose) {
         throw new Error(
-          `Lokasi Anda terlalu dekat dengan titik kantor (${formatDistanceIndo(
+          `Lokasi Anda terlalu dekat dengan titik Mako TAGANA (${formatDistanceIndo(
             check.distanceMeters
-          )} dari ${check.nearestOfficeName}, batas minimal ${check.minRadiusMeters ?? 0} m).`
+          )}, batas minimal ${check.minRadiusMeters ?? 0} m).`
         );
       }
       throw new Error(
-        `Maaf kamu tidak berada di wilayah kantor. Lokasi Anda berjarak ${formatDistanceIndo(
+        `Maaf Anda berada di luar radius Mako TAGANA Kota Bandung. Lokasi Anda berjarak ${formatDistanceIndo(
           check.distanceMeters
-        )} dari ${check.nearestOfficeName} (batas maksimal ${check.maxRadiusMeters} m dari Kantor Kecamatan/Kelurahan).`
+        )} dari Mako TAGANA Kota Bandung (batas maksimal ${check.maxRadiusMeters} m).`
       );
     }
     return {
@@ -1291,13 +1291,9 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
         ket === 'Telat' && res.record.telatMenit
           ? ` (Telat ${res.record.telatMenit} menit)`
           : '';
-      const modeLabel = res.record.isWfh
-        ? ' [WFH P3K]'
-        : res.record.isDinasLuar
-          ? ` [Dinas Luar: ${res.record.dinasLuarLokasi}]`
-          : res.record.detectedKelurahan
-            ? ` [Wilayah Kel. ${res.record.detectedKelurahan}]`
-            : '';
+      const modeLabel = res.record.isDinasLuar
+        ? ` [Dinas Luar: ${res.record.dinasLuarLokasi}]`
+        : ' [Mako TAGANA Kota Bandung]';
       const methodNote =
         params.metode_absen === 'wajah' && typeof res.record.skor_kemiripan === 'number'
           ? ` · Verifikasi Wajah (${Math.round(res.record.skor_kemiripan)}%)`
@@ -1388,7 +1384,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
           geoTampered: gps.tampered,
         };
       } catch {
-        // WFH P3K / Dinas Luar tetap bisa akhiri tugas walau GPS kantor tidak aktif
+        // Dinas Luar tetap bisa akhiri tugas walau GPS Mako tidak aktif
       }
       return gpsPayload;
     }
@@ -1400,21 +1396,21 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
     });
     if (check.accuracyTooLow) {
       throw new Error(
-        `Sinyal GPS terlalu lemah (±${check.accuracyMeters ?? 0} m, maksimal ${MAX_ALLOWED_GPS_ACCURACY_METERS} m). Pindah ke area terbuka dekat kantor lalu coba lagi.`
+        `Sinyal GPS terlalu lemah (±${check.accuracyMeters ?? 0} m, maksimal ${MAX_ALLOWED_GPS_ACCURACY_METERS} m). Pindah ke area terbuka dekat Mako TAGANA lalu coba lagi.`
       );
     }
     if (!check.inside) {
       if (check.tooClose) {
         throw new Error(
-          `Tidak bisa mengakhiri piket karena lokasi Anda terlalu dekat dengan titik kantor (${formatDistanceIndo(
+          `Tidak bisa mengakhiri piket karena lokasi Anda terlalu dekat dengan titik Mako TAGANA (${formatDistanceIndo(
             check.distanceMeters
-          )} dari ${check.nearestOfficeName}, batas minimal ${check.minRadiusMeters ?? 0} m).`
+          )}, batas minimal ${check.minRadiusMeters ?? 0} m).`
         );
       }
       throw new Error(
-        `Tidak bisa mengakhiri piket karena lokasi Anda jauh dari kantor. Jarak Anda ${formatDistanceIndo(
+        `Tidak bisa mengakhiri piket karena lokasi Anda berada di luar radius Mako TAGANA Kota Bandung. Jarak Anda ${formatDistanceIndo(
           check.distanceMeters
-        )} dari ${check.nearestOfficeName} (batas maksimal ${check.maxRadiusMeters} m dari Kantor Kecamatan/Kelurahan).`
+        )} (batas maksimal ${check.maxRadiusMeters} m).`
       );
     }
     return {
@@ -1482,7 +1478,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
         ? ` Status kini: ${res.dutyStatus.dutyType}.`
         : '';
       setMessage(
-        `${res.record.isWfh ? 'WFH P3K' : 'Piket'} ${res.record.namaAnggota} (${res.record.shift}) telah selesai dicatat${methodLabel}.${nextStatusLabel}`
+        `Piket ${res.record.namaAnggota} (${res.record.shift}) telah selesai dicatat${methodLabel}.${nextStatusLabel}`
       );
       void refreshUser();
       onAttendanceChanged?.(res.dutyStatus);
@@ -1798,13 +1794,13 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
               {!myActiveClockOutLock.canClockOut && myActiveClockOutLock.allowFlexibleExit && (
                 <div className="mt-1 w-full sm:max-w-xs space-y-1 rounded-xl border border-sky-400/35 bg-white/10 p-2.5">
                   <label className="block text-[10.5px] font-bold text-sky-200">
-                    Pulang Fleksibel Non Shift (isi alasan min. 5 karakter):
+                    Pulang Fleksibel (isi alasan min. 5 karakter):
                   </label>
                   <input
                     type="text"
                     value={flexExitReason}
                     onChange={(e) => setFlexExitReason(e.target.value)}
-                    placeholder="Contoh: Tugas lapangan selesai / koordinasi kelurahan"
+                    placeholder="Contoh: Tugas lapangan selesai / koordinasi posko"
                     className="w-full rounded-lg border border-white/20 bg-slate-950/80 px-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
                   />
                 </div>
@@ -1831,7 +1827,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
               <p className="text-xs text-slate-500 mt-0.5">
                 Lampirkan <strong>foto bukti di lokasi</strong> &amp; pastikan berada sangat dekat
                 (≤ {effectiveMaxRadiusMeters} m) dengan <strong>Mako TAGANA Kota Bandung</strong>{' '}
-                atau <strong>Kantor Kelurahan</strong> (atau gunakan <strong>Mode Dinas Luar</strong>).
+                (atau gunakan <strong>Mode Dinas Luar</strong>).
               </p>
             </div>
 
@@ -1848,12 +1844,12 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
               </div>
             )}
 
-            {/* Step 1: Geofencing Lokasi Kantor Kecamatan/Kelurahan & Anti-Fake GPS */}
+            {/* Step 1: Geofencing Lokasi Mako TAGANA Kota Bandung & Anti-Fake GPS */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
                   <MapPin className="h-4 w-4 text-emerald-700" />
-                  Lokasi Wilayah Kantor Absensi
+                  Lokasi Mako TAGANA Kota Bandung
                 </span>
                 <button
                   type="button"
@@ -1895,12 +1891,12 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       <span>
                         Sinyal GPS terlalu lemah (±{geoCheck.accuracyMeters ?? 0} m, batas maksimal{' '}
                         {MAX_ALLOWED_GPS_ACCURACY_METERS} m). Pindah ke area terbuka agar titik GPS
-                        kantor terbaca akurat lalu klik <strong>Deteksi GPS</strong>.
+                        Mako TAGANA terbaca akurat lalu klik <strong>Deteksi GPS</strong>.
                       </span>
                     </div>
                   ) : geoCheck.inside ? (
                     <span>
-                      Terverifikasi di wilayah <strong>{geoCheck.nearestOfficeName}</strong> (jarak{' '}
+                      Terverifikasi di area <strong>Mako TAGANA Kota Bandung</strong> (jarak{' '}
                       {formatDistanceIndo(geoCheck.distanceMeters)}
                       {geoCheck.accuracyMeters !== undefined
                         ? ` · akurasi ±${geoCheck.accuracyMeters}m`
@@ -1912,12 +1908,11 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       <AlertTriangle className="h-4 w-4 text-red-700 shrink-0 mt-0.5" />
                       <div>
                         <p className="font-extrabold text-red-800">
-                          Maaf kamu tidak berada di wilayah kantor.
+                          Maaf Anda berada di luar radius Mako TAGANA Kota Bandung.
                         </p>
                         <p className="font-medium text-red-800 mt-0.5">
-                          Jarak Anda {formatDistanceIndo(geoCheck.distanceMeters)} dari{' '}
-                          {geoCheck.nearestOfficeName} (harus ≤ {geoCheck.maxRadiusMeters} m dari
-                          Mako TAGANA Kota Bandung atau Kantor Kelurahan
+                          Jarak Anda {formatDistanceIndo(geoCheck.distanceMeters)} dari Mako TAGANA
+                          Kota Bandung (harus ≤ {geoCheck.maxRadiusMeters} m
                           {geoCheck.accuracyMeters !== undefined
                             ? ` · akurasi ±${geoCheck.accuracyMeters}m`
                             : ''}
@@ -1930,30 +1925,8 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
               ) : (
                 <p className="text-[11px] text-slate-600">
                   {geoError ||
-                    `Wajib berada di radius ≤ ${effectiveMaxRadiusMeters} m dari Mako TAGANA Kota Bandung atau Kantor Kelurahan (Jatihandap, Karangpamulang, Pasir Impun, Sindangjaya).`}
+                    `Wajib berada di radius ≤ ${effectiveMaxRadiusMeters} m dari Mako TAGANA Kota Bandung (Jl. Babakan Karet, Derwati, Kec. Rancasari).`}
                 </p>
-              )}
-
-              {isP3kEligible && (
-                <label className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2.5 cursor-pointer">
-                  <span className="flex items-center gap-2 text-xs font-bold text-indigo-950">
-                    <Home className="h-4 w-4 text-indigo-700" />
-                    Mode WFH (Khusus P3K)
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={isWfh}
-                    onChange={(e) => {
-                      const next = e.target.checked;
-                      setIsWfh(next);
-                      if (next) {
-                        setIsDinasLuar(false);
-                        setShift('Non Shift');
-                      }
-                    }}
-                    className="h-4 w-4 accent-indigo-700 rounded"
-                  />
-                </label>
               )}
 
               {isWfh && isP3kEligible && (
@@ -2184,13 +2157,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                     Unit Tugas (Terisi Otomatis Sesuai Akun)
                   </label>
                   <div className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold bg-slate-100 text-slate-900 flex items-center justify-between gap-2 min-w-0">
-                    <span className="truncate">
-                      {isLinmasRwMember(user)
-                        ? `Linmas RW ${user.rw || '-'} · Kel. ${user.kelurahan || lockedUnitTugas}`
-                        : lockedUnitTugas === 'Satgas Linmas Kecamatan'
-                          ? 'TAGANA Kota Bandung'
-                          : `Posko Wilayah ${lockedUnitTugas}`}
-                    </span>
+                    <span className="truncate">TAGANA Kota Bandung</span>
                     <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   </div>
                 </div>
@@ -2233,9 +2200,8 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       )}
                       {!hasScheduledDutyToday && !isDinasLuar && !isWfh && (
                         <p className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900">
-                          Hari ini jadwal Anda <strong>Lepas Piket / Libur</strong>. Absensi hanya
-                          diizinkan saat jadwal piket atau setelah klik <strong>Mode Dinas Luar</strong>
-                          {isP3kEligible ? ' / Mode WFH P3K' : ''}.
+                          Hari ini jadwal Anda <strong>Lepas Piket / Libur</strong>. Aktifkan{' '}
+                          <strong>Mode Dinas Luar</strong> jika sedang bertugas di lapangan.
                         </p>
                       )}
                     </div>
@@ -2251,11 +2217,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
 
               {isDinasLuar || isWfh ? (
                 <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-3.5 text-xs text-sky-950">
-                  <p className="font-bold">
-                    {isDinasLuar
-                      ? 'Mode Dinas Luar Aktif: Jadwal Mandiri'
-                      : 'Mode WFH P3K Aktif: Jadwal Mandiri'}
-                  </p>
+                  <p className="font-bold">Mode Dinas Luar Aktif: Jadwal Mandiri</p>
                   <p className="mt-0.5 text-[11px] text-sky-800">
                     Tidak terikat jadwal piket, jam buka/tutup shift, maupun status{' '}
                     <strong>Tepat Waktu / Telat</strong>. Jadwal tanggal dan jam ditentukan sendiri
@@ -2356,9 +2318,7 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                 </span>
                 <span className="font-bold whitespace-nowrap">
                   {punctualityPreview.ketepatan === 'Mandiri'
-                    ? isDinasLuar
-                      ? 'Dinas Luar · Mandiri'
-                      : 'WFH · Mandiri'
+                    ? 'Dinas Luar · Mandiri'
                     : punctualityPreview.ketepatan === 'Telat'
                       ? `Telat (${punctualityPreview.telatMenit} mnt)`
                       : 'Tepat Waktu'}
@@ -2444,11 +2404,9 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       <ScanFace className="h-4 w-4" />
                       {clockInBusy
                         ? 'Menyimpan Absensi...'
-                        : isWfh
-                          ? 'Absen WFH P3K (Verifikasi Wajah)'
-                          : isDinasLuar
-                            ? 'Absen Dinas Luar (Verifikasi Wajah)'
-                            : 'Absen Wajah Langsung (Auto-Capture)'}
+                        : isDinasLuar
+                          ? 'Absen Dinas Luar (Verifikasi Wajah)'
+                          : 'Absen Wajah Langsung (Auto-Capture)'}
                     </button>
                   )}
 
@@ -2472,13 +2430,13 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Catatan Kesiapsiagaan / Patroli (Opsional)
+                  Catatan Kesiapsiagaan / Piket (Opsional)
                 </label>
                 <textarea
                   rows={2}
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
-                  placeholder="Contoh: Siaga Mako Kecamatan, kelengkapan HT & kendaraan patroli siap."
+                  placeholder="Contoh: Siaga Mako TAGANA Kota Bandung, kelengkapan HT & kendaraan rescue siap."
                   className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-700"
                 />
               </div>
@@ -2512,24 +2470,21 @@ export function AttendanceWorkspace({ onAttendanceChanged }: AttendanceWorkspace
                       )}
                       {!isScheduleSatisfied && (
                         <li>
-                          Memiliki jadwal piket hari ini atau aktifkan <strong>Mode Dinas Luar</strong>
-                          {isP3kEligible ? ' / Mode WFH (Khusus P3K)' : ''}.
+                          Memiliki jadwal piket hari ini atau aktifkan <strong>Mode Dinas Luar</strong>.
                         </li>
                       )}
                       {!isWfh && !isDinasLuar && !clockInWindow.allowed && <li>{clockInWindow.reason}</li>}
                       {!isFakeGpsBlocked && !isLocationSatisfied && (
                         <li>
-                          {isWfh
-                            ? 'Isi uraian tugas / rencana kerja WFH (minimal 5 karakter).'
-                            : isDinasLuar
-                              ? 'Isi lokasi dan keterangan tugas Dinas Luar.'
-                              : geoCheck?.accuracyTooLow
-                                ? `Sinyal GPS terlalu lemah (±${geoCheck.accuracyMeters ?? 0} m, maks ${MAX_ALLOWED_GPS_ACCURACY_METERS} m). Klik Deteksi GPS ulang.`
-                                : geoCheck && !geoCheck.inside
-                                  ? `Maaf kamu tidak berada di wilayah kantor (jarak ${formatDistanceIndo(
-                                      geoCheck.distanceMeters
-                                    )} dari ${geoCheck.nearestOfficeName}).`
-                                  : `Lokasi GPS harus berada di dekat (≤ ${effectiveMaxRadiusMeters} m) Mako TAGANA Kota Bandung atau Kantor Kelurahan.`}
+                          {isDinasLuar
+                            ? 'Isi lokasi dan keterangan tugas Dinas Luar.'
+                            : geoCheck?.accuracyTooLow
+                              ? `Sinyal GPS terlalu lemah (±${geoCheck.accuracyMeters ?? 0} m, maks ${MAX_ALLOWED_GPS_ACCURACY_METERS} m). Klik Deteksi GPS ulang.`
+                              : geoCheck && !geoCheck.inside
+                                ? `Maaf Anda berada di luar radius Mako TAGANA Kota Bandung (jarak ${formatDistanceIndo(
+                                    geoCheck.distanceMeters
+                                  )}).`
+                                : `Lokasi GPS harus berada di dekat (≤ ${effectiveMaxRadiusMeters} m) Mako TAGANA Kota Bandung.`}
                         </li>
                       )}
                     </ul>
@@ -2699,11 +2654,9 @@ width={64} height={64} />
                         <LogIn className="w-3.5 h-3.5" />
                         {clockInBusy
                           ? 'Menyimpan Absensi...'
-                          : isWfh
-                            ? 'Catat Absen WFH P3K (Manual)'
-                            : isDinasLuar
-                              ? 'Catat Absen Dinas Luar (Manual)'
-                              : 'Catat Masuk Piket (Manual)'}
+                          : isDinasLuar
+                            ? 'Catat Absen Dinas Luar (Manual)'
+                            : 'Catat Masuk Piket (Manual)'}
                       </button>
                     </div>
                   )}
@@ -2755,7 +2708,6 @@ width={64} height={64} />
           ) : (
             <div className="space-y-3">
               {filteredRecords.map((rec) => {
-                const displayUnit = rec.unitTugas || rec.kelurahan || 'Satgas Linmas Kecamatan';
                 const ketepatan = rec.ketepatan || 'Tepat Waktu';
                 const isLate = ketepatan === 'Telat';
                 return (
@@ -2775,7 +2727,9 @@ width={64} height={64} />
                             src={rec.foto_bukti || rec.fotoUrl}
                             alt={`Foto piket ${rec.namaAnggota}`}
                             className="w-12 h-12 object-cover transition-transform group-hover:scale-105"
-width={48} height={48} />
+                            width={48}
+                            height={48}
+                          />
                         </button>
                       )}
                       <div className="space-y-1">
@@ -2783,9 +2737,7 @@ width={48} height={48} />
                           <span className="font-bold text-slate-900">{rec.namaAnggota}</span>
                           <span aria-hidden="true" className="text-slate-400">·</span>
                           <span className="font-semibold text-emerald-800">
-                            {displayUnit === 'Satgas Linmas Kecamatan'
-                              ? 'TAGANA Kota Bandung'
-                              : `Posko Wilayah ${displayUnit}`}
+                            TAGANA Kota Bandung
                           </span>
                           <span aria-hidden="true" className="text-slate-400">·</span>
                           <span className="font-mono font-semibold text-slate-700">
@@ -2817,22 +2769,17 @@ width={48} height={48} />
                               Manual
                             </span>
                           )}
-                          {rec.isWfh ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-900 border border-indigo-200">
-                              <Home className="h-3 w-3" />
-                              WFH P3K
-                            </span>
-                          ) : rec.isDinasLuar ? (
+                          {rec.isDinasLuar ? (
                             <span className="inline-flex items-center gap-1 rounded-md bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900 border border-sky-200">
                               <Briefcase className="h-3 w-3" />
                               Dinas Luar: {rec.dinasLuarLokasi}
                             </span>
-                          ) : rec.detectedKelurahan ? (
+                          ) : (
                             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100/80 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
                               <MapPin className="h-3 w-3" />
-                              Kel. {rec.detectedKelurahan}
+                              Mako TAGANA
                             </span>
-                          ) : null}
+                          )}
                           {rec.metode_absen === 'wajah' &&
                             typeof rec.skor_liveness === 'number' &&
                             typeof rec.skor_antispoof === 'number' && (
@@ -2842,16 +2789,6 @@ width={48} height={48} />
                               </span>
                             )}
                         </div>
-                        {rec.isWfh && rec.wfhKeterangan && (
-                          <p className="text-[11px] text-indigo-900">
-                            Tugas WFH: {rec.wfhKeterangan}
-                          </p>
-                        )}
-                        {rec.isWfh && Array.isArray(rec.wfhTanggalList) && rec.wfhTanggalList.length > 0 && (
-                          <p className="font-mono text-[10.5px] font-semibold text-indigo-700">
-                            Tanggal WFH: {rec.wfhTanggalList.map((d) => formatDateIndo(d)).join(', ')}
-                          </p>
-                        )}
                         {rec.isDinasLuar && rec.dinasLuarKeterangan && (
                           <p className="text-[11px] text-sky-900">
                             Tugas: {rec.dinasLuarKeterangan}
@@ -2916,9 +2853,7 @@ width={48} height={48} />
                         }`}
                       >
                         {ketepatan === 'Mandiri'
-                          ? rec.isDinasLuar
-                            ? 'Dinas Luar · Mandiri'
-                            : 'WFH · Mandiri'
+                          ? 'Dinas Luar · Mandiri'
                           : isLate && rec.telatMenit
                             ? `Telat (${rec.telatMenit} menit)`
                             : ketepatan}
@@ -2950,14 +2885,10 @@ width={48} height={48} />
                               >
                                 <ScanFace className="w-3.5 h-3.5" />
                                 {clockOutBusyId === rec.id
-                                  ? rec.isWfh
-                                    ? 'Menyelesaikan WFH...'
-                                    : 'Cek Lokasi GPS...'
+                                  ? 'Cek Lokasi GPS...'
                                   : rowFlexReady
                                     ? 'Pulang Fleksibel (Wajah)'
-                                    : rec.isWfh
-                                      ? 'Selesai WFH (Wajah)'
-                                      : 'Akhiri Piket (Wajah)'}
+                                    : 'Akhiri Piket (Wajah)'}
                               </button>
                             )}
                             {manualEnabled && (
@@ -3006,9 +2937,7 @@ width={48} height={48} />
                             <span className="text-[10px] text-slate-500 text-right max-w-[190px]">
                               {rec.shift === 'Pagi'
                                 ? 'Shift Pagi (12 jam) pulang pukul 19:00 WIB'
-                                : rec.shift === 'Malam'
-                                  ? 'Shift Malam (12 jam) pulang pukul 07:00 WIB'
-                                  : 'Non Shift (8 jam) pulang 16:00 WIB atau isi alasan Pulang Fleksibel di banner atas'}
+                                : 'Shift Malam (12 jam) pulang pukul 07:00 WIB'}
                             </span>
                           </div>
                         );

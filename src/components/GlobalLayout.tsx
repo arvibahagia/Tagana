@@ -1409,7 +1409,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                   {incomingAlert.urgensi}
                 </p>
                 <p className="line-clamp-1 text-[11px] text-slate-700 sm:text-xs">
-                  Kel. {incomingAlert.kelurahan}: {incomingAlert.judul}
+                  {incomingAlert.kelurahan ? `${incomingAlert.kelurahan}: ` : ''}{incomingAlert.judul}
                 </p>
               </div>
             </div>

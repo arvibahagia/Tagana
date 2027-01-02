@@ -211,14 +211,14 @@ export function buildCorporateEmailHtml(opts: CorporateEmailOptions): string {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
                 <tr>
                   <td align="left" valign="top" style="word-break:normal;overflow-wrap:normal;">
-                    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6ee7b7;line-height:1.4;word-break:normal;overflow-wrap:normal;">
-                      PEMERINTAH KOTA BANDUNG &bull; MANDALAJATI
+                    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fb923c;line-height:1.4;word-break:normal;overflow-wrap:normal;">
+                      DINAS SOSIAL KOTA BANDUNG &bull; TAGANA
                     </div>
                     <div class="email-brand" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;line-height:1.2;text-align:left;margin-top:4px;word-break:normal;overflow-wrap:normal;">
                       TAGANA <span style="color:#fb923c;">Kota Bandung</span>
                     </div>
                     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11.5px;color:#cbd5e1;margin-top:3px;text-align:left;line-height:1.4;word-break:normal;overflow-wrap:normal;">
-                      TAGANA Kota Bandung
+                      Taruna Siaga Bencana · 30 Kecamatan Kota Bandung
                     </div>
                   </td>
                 </tr>
@@ -246,7 +246,7 @@ export function buildCorporateEmailHtml(opts: CorporateEmailOptions): string {
               <p style="margin:18px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.55;color:#475569;">
                 Hormat kami,<br />
                 <strong style="color:#0f172a;">Tim Pengelola TAGANA Kota Bandung</strong><br />
-                <span style="font-size:11.5px;color:#64748b;">Kota Bandung &bull; Kota Bandung</span>
+                <span style="font-size:11.5px;color:#64748b;">Dinas Sosial Kota Bandung &bull; Jawa Barat</span>
               </p>
             </td>
           </tr>
@@ -268,8 +268,7 @@ export function buildCorporateEmailHtml(opts: CorporateEmailOptions): string {
                 )}
               </p>
               <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10.5px;color:#94a3b8;">
-                &copy; ${year} TAGANA Kota Bandung &bull; Jawa Barat<br />
-                Dikelola oleh <strong style="color:#047857;">Bahagia Digital Group</strong>
+                &copy; ${year} TAGANA Kota Bandung &bull; Dinas Sosial Kota Bandung
               </p>
             </td>
           </tr>
@@ -299,9 +298,9 @@ export function buildVerifyEmailTemplate(params: {
   });
   return {
     subject: params.isResend
-      ? 'Kode Verifikasi Email Baru — TAGANA Kota Bandung'
-      : 'Verifikasi Email Akun Pelapor — TAGANA Kota Bandung',
-    text: `Halo ${params.namaLengkap},\n\nTerima kasih telah mendaftar pada layanan resmi TAGANA Kota Bandung.\nKode OTP Verifikasi Email Anda: ${params.otpCode}\n\nBerlaku 30 menit dan hanya dapat digunakan satu kali.\nJangan bagikan kode ini kepada siapa pun.`,
+      ? 'Kode Verifikasi Email Baru - TAGANA Kota Bandung'
+      : 'Verifikasi Email Akun TAGANA Kota Bandung',
+    text: `Halo ${params.namaLengkap},\n\nBerikut kode OTP verifikasi email akun portal internal TAGANA Kota Bandung Anda: ${params.otpCode}\n\nBerlaku 30 menit dan hanya dapat digunakan satu kali.\nJangan bagikan kode ini kepada siapa pun.`,
     html: buildCorporateEmailHtml({
       preheader: `Kode OTP verifikasi email TAGANA Kota Bandung Anda: ${params.otpCode} (berlaku 30 menit).`,
       badgeText: 'Verifikasi Akun',
@@ -312,19 +311,19 @@ export function buildVerifyEmailTemplate(params: {
       recipientName: params.namaLengkap,
       introParagraphs: [
         params.isResend
-          ? `Sesuai permintaan Anda, berikut kami kirimkan kembali kode verifikasi terbaru untuk mengaktifkan akun <strong>TAGANA Kota Bandung</strong> dengan email <strong>${safeEmail}</strong>.`
-          : `Terima kasih telah mendaftar pada layanan pengaduan masyarakat resmi <strong>TAGANA Kota Bandung</strong> Kota Bandung. Untuk memastikan keamanan data pelapor, mohon selesaikan verifikasi alamat email <strong>${safeEmail}</strong> dengan memasukkan kode OTP berikut:`,
+          ? `Sesuai permintaan Anda, berikut kami kirimkan kembali kode verifikasi terbaru untuk akun <strong>TAGANA Kota Bandung</strong> dengan email <strong>${safeEmail}</strong>.`
+          : `Untuk memastikan keamanan akun portal internal <strong>TAGANA Kota Bandung</strong>, mohon selesaikan verifikasi alamat email <strong>${safeEmail}</strong> dengan memasukkan kode OTP berikut:`,
       ],
       otpCode: params.otpCode,
       otpLabel: 'Kode Verifikasi Email (OTP)',
       otpExpiryText: 'Berlaku 30 menit · Hanya sekali pakai',
       metaRows: [
         { label: 'Alamat Email', value: params.email },
-        ...(params.kelurahan ? [{ label: 'Wilayah Domisili', value: `Kelurahan ${params.kelurahan}` }] : []),
+        ...(params.kelurahan ? [{ label: 'Wilayah Tugas', value: params.kelurahan }] : []),
         { label: 'Waktu Permintaan', value: `${wibNow} WIB` },
       ],
       securityNotice:
-        'Demi keamanan akun Anda, jangan pernah membagikan kode OTP ini kepada siapa pun, termasuk pihak yang mengatasnamakan petugas Satgas Linmas atau Dinas Sosial Kota Bandung.',
+        'Demi keamanan akun Anda, jangan pernah membagikan kode OTP ini kepada siapa pun, termasuk pihak yang mengatasnamakan admin atau pengurus TAGANA Kota Bandung.',
     }),
   };
 }
@@ -452,30 +451,30 @@ export function buildReportReceiptEmailTemplate(params: {
     minute: '2-digit',
   });
   return {
-    subject: `Bukti Laporan [${params.ticketNumber}] — TAGANA Kota Bandung`,
-    text: `Halo ${params.namaPelapor},\n\nTerima kasih, laporan Anda telah diterima oleh layanan resmi TAGANA Kota Bandung.\n\nNomor Resi: ${params.ticketNumber}\nJudul: ${params.judul}\nJenis: ${params.jenisLaporan}\nWilayah: Kelurahan ${params.kelurahan}\nLokasi: ${params.lokasi}\nUrgensi: ${params.urgensi}\nStatus: ${params.status}\nWaktu: ${wibNow} WIB\n\nSimpan nomor resi ini untuk melacak progres penanganan melalui halaman Lacak Status TAGANA Kota Bandung.`,
+    subject: `Arsip Laporan [${params.ticketNumber}] - TAGANA Kota Bandung`,
+    text: `Halo ${params.namaPelapor},\n\nLaporan operasional Anda telah tercatat pada portal TAGANA Kota Bandung.\n\nNomor Arsip: ${params.ticketNumber}\nJudul: ${params.judul}\nJenis: ${params.jenisLaporan}\nWilayah: ${params.kelurahan || 'Kota Bandung'}\nLokasi: ${params.lokasi}\nUrgensi: ${params.urgensi}\nStatus: ${params.status}\nWaktu: ${wibNow} WIB\n\nPantau progres laporan melalui dashboard portal internal TAGANA Kota Bandung.`,
     html: buildCorporateEmailHtml({
-      preheader: `Bukti penerimaan laporan ${params.ticketNumber}: ${params.judul}.`,
-      badgeText: 'Bukti Resi',
+      preheader: `Arsip laporan ${params.ticketNumber}: ${params.judul}.`,
+      badgeText: 'Arsip Laporan',
       badgeTone: params.urgensi === 'Darurat' ? 'amber' : 'emerald',
-      heading: 'Laporan Anda Telah Diterima',
+      heading: 'Laporan Operasional Tercatat',
       recipientName: params.namaPelapor,
       introParagraphs: [
-        'Terima kasih telah berpartisipasi menjaga keamanan dan ketertiban lingkungan melalui layanan resmi <strong>TAGANA Kota Bandung</strong> Kota Bandung. Berikut adalah bukti penerimaan laporan Anda:',
+        'Laporan operasional Anda telah diterima dan dicatat pada sistem resmi <strong>TAGANA Kota Bandung</strong> (Dinas Sosial Kota Bandung). Berikut ringkasan arsip laporan:',
       ],
       otpCode: params.ticketNumber,
-      otpLabel: 'Nomor Resi / Tiket Laporan',
+      otpLabel: 'Nomor Arsip Laporan',
       otpExpiryText: `Status saat ini: ${params.status}`,
       metaRows: [
         { label: 'Judul Laporan', value: params.judul },
         { label: 'Jenis Laporan', value: params.jenisLaporan },
-        { label: 'Wilayah', value: `Kelurahan ${params.kelurahan}` },
+        { label: 'Wilayah', value: params.kelurahan || 'Kota Bandung' },
         { label: 'Lokasi', value: params.lokasi || '-' },
         { label: 'Tingkat Urgensi', value: params.urgensi },
         { label: 'Waktu Diterima', value: `${wibNow} WIB` },
       ],
       securityNotice:
-        'Simpan nomor resi ini untuk memantau progres penanganan kapan saja melalui menu Lacak Status pada website TAGANA Kota Bandung.',
+        'Pantau status verifikasi dan rekapitulasi laporan melalui portal internal TAGANA Kota Bandung.',
     }),
   };
 }
@@ -502,9 +501,9 @@ export function buildReportStatusUpdateEmailTemplate(params: {
     minute: '2-digit',
   });
   const metaRows: Array<{ label: string; value: string }> = [
-    { label: 'Nomor Tiket', value: params.ticketNumber },
+    { label: 'Nomor Arsip', value: params.ticketNumber },
     { label: 'Judul Laporan', value: params.judul },
-    { label: 'Wilayah', value: `Kelurahan ${params.kelurahan}` },
+    { label: 'Wilayah', value: params.kelurahan || 'Kota Bandung' },
     { label: 'Status Terbaru', value: params.status },
     { label: 'Diperbarui Oleh', value: `${params.updatedBy} (${params.updatedByRoleLabel})` },
     ...(params.disposisiKe
@@ -517,7 +516,7 @@ export function buildReportStatusUpdateEmailTemplate(params: {
     { label: 'Waktu Update', value: `${wibNow} WIB` },
   ];
   return {
-    subject: `Update Status [${params.ticketNumber}] — ${params.status}`,
+    subject: `Update Status [${params.ticketNumber}] - ${params.status}`,
     text: [
       `Halo ${params.namaPelapor},`,
       ``,

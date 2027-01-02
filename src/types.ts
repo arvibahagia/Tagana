@@ -117,22 +117,13 @@ export function isLinmasRwMember(
   return Boolean(user && user.role === 'anggota' && user.memberCategory === 'linmas_rw');
 }
 
-export function getMemberCategoryLabel(params: {
+export function getMemberCategoryLabel(_params: {
   memberCategory?: MemberCategory;
   unitTugas?: UnitAbsensi;
   kelurahan?: Kelurahan;
   rw?: string;
 }): string {
-  if (params.memberCategory === 'linmas_rw') {
-    const rwStr = params.rw ? ` RW ${params.rw.replace(/^RW\s*/i, '')}` : ' RW';
-    const kelStr = params.kelurahan ? ` Kel. ${params.kelurahan}` : '';
-    return `Linmas${rwStr}${kelStr}`;
-  }
-  if (params.unitTugas === 'Satgas Linmas Kecamatan') {
-    return 'Satgas Linmas Kecamatan Mandalajati';
-  }
-  const kel = params.unitTugas || params.kelurahan;
-  return kel ? `Satlinmas Kel. ${kel}` : 'Satgas Linmas Kecamatan';
+  return 'Anggota TAGANA Kota Bandung';
 }
 
 export const KELURAHAN_LIST: Kelurahan[] = [

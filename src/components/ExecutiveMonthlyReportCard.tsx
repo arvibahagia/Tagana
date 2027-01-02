@@ -88,24 +88,24 @@ export function ExecutiveMonthlyReportCard() {
         `Total Presensi Hadir,${summary.kpi.totalAttendance}`,
         `Total Laporan Giat,${summary.kpi.totalActivities}`,
         '',
-        'REKAP PER KELURAHAN',
-        'Kelurahan,Total Masuk,Selesai,Diproses,Persentase Tuntas',
+        'REKAP PER WILAYAH',
+        'Wilayah,Total Masuk,Selesai,Diproses,Persentase Tuntas',
         ...summary.byKelurahan.map((k) =>
           [k.kelurahan, k.total, k.selesai, k.diproses, `${k.completionRate}%`]
             .map(escapeCsvCell)
             .join(',')
         ),
         '',
-        'KATEGORI PENGADUAN',
+        'KATEGORI KEGIATAN',
         'Kategori,Jumlah',
         ...summary.byJenis.map((j) => [j.jenis, j.count].map(escapeCsvCell).join(',')),
         '',
-        'ANGGOTA PALING AKTIF',
-        'Nama Lengkap,Satuan/Wilayah,Laporan Ditangani,Absensi Hadir,Giat Dilaporkan,Skor Aktivitas',
+        'ANGGOTA TAGANA PALING AKTIF',
+        'Nama Lengkap,Satuan,Laporan Ditangani,Absensi Hadir,Giat Dilaporkan,Skor Aktivitas',
         ...summary.topMembers.map((m) =>
           [
             m.namaLengkap,
-            m.unitTugas,
+            'TAGANA Kota Bandung',
             m.laporanDitangani,
             m.absensiHadir,
             m.giatDilaporkan,
@@ -124,7 +124,7 @@ export function ExecutiveMonthlyReportCard() {
       const csvContent = `\uFEFF${lines.join('\r\n')}`;
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const safeMonth = String(summary.month).padStart(2, '0');
-      const filename = `Laporan-Bulanan-Pimpinan-${summary.year}-${safeMonth}.csv`;
+      const filename = `Laporan-Bulanan-TAGANA-Kota-Bandung-${summary.year}-${safeMonth}.csv`;
       triggerBlobDownload(blob, filename);
       setStatusMsg(`File Excel/CSV berhasil diunduh: ${filename}`);
     } catch (err) {
@@ -140,16 +140,16 @@ export function ExecutiveMonthlyReportCard() {
     <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-emerald-900 uppercase">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-orange-900 uppercase">
             <CalendarDays className="h-3 w-3" />
-            Laporan Eksekutif Bulanan
+            Laporan Eksekutif Bulanan TAGANA
           </div>
           <h3 className="font-display text-sm font-extrabold text-ink-950 sm:text-base">
-            Laporan Bulanan Otomatis untuk Pimpinan
+            Laporan Bulanan Otomatis TAGANA Kota Bandung
           </h3>
           <p className="text-xs text-slate-600">
-            Sekali klik untuk mengunduh rekap KPI, grafik tren bulanan, per kelurahan, waktu respon
-            rata-rata, dan daftar anggota paling aktif.
+            Sekali klik untuk mengunduh rekap KPI, grafik tren bulanan, per wilayah Kota Bandung,
+            waktu respon rata-rata, dan daftar anggota TAGANA paling aktif.
           </p>
         </div>
 

@@ -395,7 +395,7 @@ export default function OperationalToolsPanel({
         @media print{body{background:#fff;padding:0;}}
       </style></head><body>
       <div class="card">
-        <div class="hdr">TAGANA Kota Bandung · Pos Patroli Linmas</div>
+        <div class="hdr">TAGANA Kota Bandung · Pos Siaga Bencana</div>
         <div class="ttl">${esc(cp.name)}</div>
         <div class="loc">${esc(cp.lokasi)}</div>
         <img src="${dataUrl}" alt="QR ${esc(cp.code)}"
@@ -836,7 +836,7 @@ width={640} height={400} />
 
   const exportInventoryCsv = () => {
     downloadCsv(
-      `inventaris-linmas-${new Date().toISOString().slice(0, 10)}.csv`,
+      `inventaris-tagana-${new Date().toISOString().slice(0, 10)}.csv`,
       ['Kode', 'Nama Barang', 'Kategori', 'Unit', 'Jumlah', 'Satuan', 'Kondisi', 'Penanggung Jawab', 'Catatan'],
       filteredInventory.map((i) => [
         i.code,
@@ -1052,10 +1052,9 @@ width={640} height={400} />
                 </label>
                 <label className="text-xs font-semibold text-ink-700 space-y-1">
                   <span>Shift</span>
-                  <select value={corShift} onChange={(e) => setCorShift(e.target.value as 'Pagi' | 'Malam' | 'Non Shift')} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                  <select value={corShift} onChange={(e) => setCorShift(e.target.value as 'Pagi' | 'Malam')} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs">
                     <option value="Pagi">Pagi</option>
                     <option value="Malam">Malam</option>
-                    <option value="Non Shift">Non Shift</option>
                   </select>
                 </label>
                 <label className="text-xs font-semibold text-ink-700 space-y-1">
@@ -1138,7 +1137,7 @@ width={640} height={400} />
                         <p className="text-[11px] text-slate-500">{c.alasan}</p>
                         {isSuperAdmin && Boolean(c.kelurahan) && c.status === 'Menunggu' && (
                           <p className="text-[11px] font-semibold text-amber-700">
-                            Mode baca saja: diputuskan oleh Admin Kelurahan {c.kelurahan}.
+                            Mode baca saja: diputuskan oleh Admin Laporan Anggota.
                           </p>
                         )}
                       </div>
@@ -1254,7 +1253,7 @@ width={640} height={400} />
                         <p className="text-[11px] text-slate-500">{s.unitTugas} · {s.alasan}</p>
                         {isSuperAdmin && Boolean(s.kelurahan) && s.status === 'Menunggu Admin' && (
                           <p className="text-[11px] font-semibold text-amber-700">
-                            Mode baca saja: diputuskan oleh Admin Kelurahan {s.kelurahan}.
+                            Mode baca saja: diputuskan oleh Admin Laporan Anggota.
                           </p>
                         )}
                       </div>
@@ -1674,7 +1673,7 @@ width={640} height={400} />
 
           {isAdmin && (
             <form onSubmit={addInventory} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
-              <h3 className="text-sm font-extrabold text-ink-900">Tambah Inventaris / Sarpras Linmas</h3>
+              <h3 className="text-sm font-extrabold text-ink-900">Tambah Inventaris / Sarpras TAGANA</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <input required value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Nama Barang (misal: HT Baofeng)" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />
                 <input value={invCat} onChange={(e) => setInvCat(e.target.value)} placeholder="Kategori" className="rounded-xl border border-slate-200 px-3 py-2 text-xs" />

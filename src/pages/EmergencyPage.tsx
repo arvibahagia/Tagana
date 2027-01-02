@@ -5,7 +5,7 @@ import { PageHero } from '../components/ui/PageHero';
 import { EMERGENCY_CONTACTS } from '../lib/emergencyContacts';
 
 const KELURAHAN_POSKO = [
-  { name: 'Posko Kota Bandung', area: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung', note: 'Koordinasi Lintas Kelurahan 24 Jam' },
+  { name: 'Mako TAGANA Kota Bandung', area: 'Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung', note: 'Koordinasi 30 Kecamatan Kota Bandung 24 Jam' },
   { name: 'Posko Wilayah Bandung Utara', area: 'Cidadap, Sukasari, Coblong, Cibeunying Kaler', note: 'Koordinasi Kesiapsiagaan Longsor & Banjir Bandang' },
   { name: 'Posko Wilayah Bandung Timur', area: 'Rancasari, Gedebage, Cibiru, Ujungberung, Mandalajati', note: 'Koordinasi Mako TAGANA Kota Bandung & Dapur Umum' },
   { name: 'Posko Wilayah Bandung Selatan', area: 'Buahbatu, Bandung Kidul, Regol, Lengkong, Batununggal', note: 'Koordinasi Genangan & Logistik Bencana' },
@@ -22,7 +22,7 @@ export function EmergencyPage() {
             Nomor <span className="text-mint-300">Darurat Cepat</span>
           </>
         }
-        description="Akses panggilan cepat 1x sentuh ke layanan darurat Kota Bandung dan posko wilayah Kota Bandung untuk kondisi mendesak."
+        description="Akses panggilan cepat 1x sentuh ke layanan darurat Kota Bandung dan Mako TAGANA Kota Bandung untuk kondisi mendesak."
         icon={ShieldAlert}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -34,10 +34,10 @@ export function EmergencyPage() {
               Panggil Bandung Siaga 112
             </a>
             <Link
-              to="/buat-laporan"
+              to="/masuk"
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
             >
-              Buat Laporan Tertulis
+              Masuk Portal TAGANA
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -49,8 +49,8 @@ export function EmergencyPage() {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <p>
             <strong>Prioritas Keselamatan:</strong> Bila kejadian mengancam keselamatan jiwa (kebakaran besar,
-            bencana longsor/banjir parah, kecelakaan berat, atau tindak kriminal aktif), <strong>telepon 112</strong>{' '}
-            terlebih dahulu sebelum mengisi formulir laporan daring.
+            bencana longsor/banjir parah, kecelakaan berat, atau kondisi darurat aktif), <strong>telepon 112</strong>{' '}
+            atau hubungi Mako TAGANA Kota Bandung terlebih dahulu untuk koordinasi penanganan cepat.
           </p>
         </div>
 

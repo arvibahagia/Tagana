@@ -18,7 +18,7 @@ interface AdminBulkDeleteModalProps {
 }
 
 const TARGET_LABELS: Record<BulkDeleteTarget, string> = {
-  reports: 'Laporan Warga',
+  reports: 'Laporan Operasional',
   activities: 'Laporan Kegiatan',
   findings: 'Laporan Temuan Kejadian',
 };
@@ -101,7 +101,7 @@ export function AdminBulkDeleteModal({
       return completedReports.map((r) => ({
         id: r.id,
         title: r.judul,
-        meta: `${r.ticketNumber} / Kel. ${r.kelurahan}`,
+        meta: `${r.ticketNumber} / ${r.kelurahan || 'Kota Bandung'}`,
         dateStr: r.tanggalKejadian || r.createdAt,
       }));
     }
@@ -109,14 +109,14 @@ export function AdminBulkDeleteModal({
       return activities.map((a) => ({
         id: a.id,
         title: a.judul,
-        meta: `${a.namaAnggota} / ${a.unitTugas}`,
+        meta: `${a.namaAnggota} / ${a.unitTugas === 'Satgas Linmas Kecamatan' ? 'TAGANA Kota Bandung' : a.unitTugas || 'TAGANA Kota Bandung'}`,
         dateStr: a.tanggal || a.createdAt,
       }));
     }
     return findings.map((f) => ({
       id: f.id,
       title: f.judul,
-      meta: `${f.reportedByName} / Kel. ${f.kelurahan}`,
+      meta: `${f.reportedByName} / ${f.kelurahan || 'Kota Bandung'}`,
       dateStr: f.createdAt,
     }));
   }, [target, completedReports, activities, findings]);
@@ -293,7 +293,7 @@ export function AdminBulkDeleteModal({
               </div>
               {target === 'reports' && (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
-                  Hanya laporan warga berstatus <strong>Selesai</strong> yang dapat dihapus. Laporan
+                  Hanya laporan operasional berstatus <strong>Selesai</strong> yang dapat dihapus. Laporan
                   baru maupun yang sedang diproses tetap aman dan tidak ditampilkan di daftar ini.
                 </p>
               )}
@@ -339,7 +339,7 @@ export function AdminBulkDeleteModal({
                       type="text"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Cari judul, nomor tiket, atau nama..."
+                      placeholder="Cari judul, nomor arsip, atau nama..."
                       aria-label="Cari laporan untuk dihapus"
                       className="field rounded-xl border-slate-200 bg-slate-50 py-2.5 pr-3 pl-10 text-base sm:text-xs"
                     />
@@ -359,7 +359,7 @@ export function AdminBulkDeleteModal({
                   {filteredItems.length === 0 ? (
                     <p className="p-4 text-center text-slate-500">
                       {target === 'reports'
-                        ? 'Tidak ada laporan warga berstatus Selesai yang dapat dihapus.'
+                        ? 'Tidak ada laporan operasional berstatus Selesai yang dapat dihapus.'
                         : 'Tidak ada laporan yang cocok untuk dipilih.'}
                     </p>
                   ) : (

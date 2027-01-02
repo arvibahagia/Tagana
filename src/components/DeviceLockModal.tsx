@@ -285,7 +285,7 @@ export function DeviceLockModal({ user, onClose, onUpdated }: Props) {
                   Status: {enabled ? 'Kunci Perangkat Aktif' : 'Tidak Terkunci'}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-600">
-                  Hanya berlaku untuk akun Anggota Satgas &amp; Satlinmas.
+                  Hanya berlaku untuk akun Anggota TAGANA Kota Bandung.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

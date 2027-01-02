@@ -129,19 +129,19 @@ export async function downloadReceiptPdf(
   const contentW = pageW - margin * 2;
 
   const [logo, qrDataUrl, evidencePhoto] = await Promise.all([
-    toRasterDataUrl(OFFICIAL_LOGO_BANDUNG, 240, 2500),
+    toRasterDataUrl(OFFICIAL_LOGO_CREST, 240, 2500),
     QRCode.toDataURL(statusUrl, {
       width: 280,
       margin: 1,
-      color: { dark: '#040b09', light: '#FFFFFF' },
+      color: { dark: '#07111f', light: '#FFFFFF' },
     }).catch(() => ''),
     mode === 'full' && report.fotoUrl
       ? toRasterDataUrl(report.fotoUrl, 720, 3500)
       : Promise.resolve(null),
   ]);
 
-  // Soft sage frame backdrop around card
-  doc.setFillColor(243, 246, 243);
+  // Neutral slate frame backdrop around card
+  doc.setFillColor(241, 245, 249);
   doc.rect(0, 0, pageW, pageH, 'F');
 
   const cardX = margin;
@@ -150,22 +150,20 @@ export async function downloadReceiptPdf(
 
   // White card base
   doc.setFillColor(255, 255, 255);
-  doc.setDrawColor(213, 223, 217);
+  doc.setDrawColor(203, 213, 225);
   doc.setLineWidth(0.4);
   doc.roundedRect(cardX, cardY, cardW, pageH - 24, 5, 5, 'FD');
 
-  // Obsidian-mint header banner
+  // TAGANA Navy & Orange header banner
   const bannerH = 58;
-  doc.setFillColor(4, 11, 9);
+  doc.setFillColor(7, 17, 31);
   doc.roundedRect(cardX, cardY, cardW, bannerH, 5, 5, 'F');
   doc.rect(cardX, cardY + bannerH - 8, cardW, 8, 'F');
-  // Subtle right emerald accent band
-  doc.setFillColor(12, 42, 34);
+  doc.setFillColor(15, 32, 56);
   doc.rect(cardX + cardW - 62, cardY + 2, 62, bannerH - 4, 'F');
-  // Mint-lime bottom accent strip
-  doc.setFillColor(46, 217, 154);
+  doc.setFillColor(234, 88, 12);
   doc.rect(cardX, cardY + bannerH - 1.6, cardW * 0.65, 1.6, 'F');
-  doc.setFillColor(211, 245, 107);
+  doc.setFillColor(251, 146, 60);
   doc.rect(cardX + cardW * 0.65, cardY + bannerH - 1.6, cardW * 0.35, 1.6, 'F');
 
   const innerX = cardX + 8;
@@ -179,21 +177,21 @@ export async function downloadReceiptPdf(
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(255, 255, 255);
-    doc.text('SATGAS LINMAS KECAMATAN MANDALAJATI', innerX + lw + 3.5, cardY + 10.5);
+    doc.text('TAGANA KOTA BANDUNG', innerX + lw + 3.5, cardY + 10.5);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.setTextColor(157, 243, 205);
-    doc.text('Kota Bandung · Portal Resmi TAGANA Kota Bandung', innerX + lw + 3.5, cardY + 15);
+    doc.setTextColor(253, 186, 116);
+    doc.text('Dinas Sosial Kota Bandung · Taruna Siaga Bencana', innerX + lw + 3.5, cardY + 15);
   } else {
     drawVectorShield(doc, innerX, cardY + 6, 11);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(255, 255, 255);
-    doc.text('SATGAS LINMAS KECAMATAN MANDALAJATI', innerX + 14.5, cardY + 10.5);
+    doc.text('TAGANA KOTA BANDUNG', innerX + 14.5, cardY + 10.5);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.setTextColor(157, 243, 205);
-    doc.text('Kota Bandung · Portal Resmi TAGANA Kota Bandung', innerX + 14.5, cardY + 15);
+    doc.setTextColor(253, 186, 116);
+    doc.text('Dinas Sosial Kota Bandung · Taruna Siaga Bencana', innerX + 14.5, cardY + 15);
   }
 
   // QR Box on top-right of dark banner
@@ -208,15 +206,15 @@ export async function downloadReceiptPdf(
   }
   doc.setFont('courier', 'bold');
   doc.setFontSize(6.5);
-  doc.setTextColor(7, 19, 16);
-  doc.text('PINDAI CEK STATUS', qrBoxX + qrBoxW / 2, qrBoxY + 38.5, { align: 'center' });
+  doc.setTextColor(7, 17, 31);
+  doc.text('VERIFIKASI ARSIP', qrBoxX + qrBoxW / 2, qrBoxY + 38.5, { align: 'center' });
 
   // Ticket Number & Status inside dark banner
   doc.setFont('courier', 'bold');
   doc.setFontSize(7.5);
-  doc.setTextColor(94, 234, 180);
+  doc.setTextColor(253, 186, 116);
   doc.text(
-    mode === 'full' ? 'ARSIP RESMI LAPORAN LENGKAP' : 'BUKTI TANDA TERIMA DIGITAL',
+    mode === 'full' ? 'ARSIP RESMI LAPORAN TAGANA' : 'ARSIP DIGITAL TAGANA KOTA BANDUNG',
     innerX,
     cardY + 26.5
   );
@@ -231,11 +229,11 @@ export async function downloadReceiptPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   const statusPillW = Math.min(82, doc.getTextWidth(statusStr) + 8);
-  doc.setFillColor(16, 61, 47);
-  doc.setDrawColor(94, 234, 180);
+  doc.setFillColor(23, 37, 64);
+  doc.setDrawColor(251, 146, 60);
   doc.setLineWidth(0.3);
   doc.roundedRect(innerX, cardY + 40.5, statusPillW, 7.5, 3.5, 3.5, 'FD');
-  doc.setTextColor(211, 245, 107);
+  doc.setTextColor(253, 186, 116);
   doc.text(statusStr, innerX + 4, cardY + 45.5);
 
   const urgStr = `Urgensi: ${report.urgensi}`;
@@ -245,7 +243,7 @@ export async function downloadReceiptPdf(
     doc.setFillColor(153, 27, 27);
     doc.setDrawColor(248, 113, 113);
   } else {
-    doc.setFillColor(24, 41, 36);
+    doc.setFillColor(15, 23, 42);
     doc.setDrawColor(148, 163, 184);
   }
   doc.roundedRect(urgPillX, cardY + 40.5, urgPillW, 7.5, 3.5, 3.5, 'FD');
@@ -253,19 +251,12 @@ export async function downloadReceiptPdf(
   doc.text(urgStr, urgPillX + 3.5, cardY + 45.5);
 
   // Body Metadata Tiles
-  const displayName =
-    mode === 'full'
-      ? report.isAnonim
-        ? `${report.namaPelapor} (Anonim di Publik)`
-        : report.namaPelapor
-      : report.isAnonim
-        ? 'Anonim (Identitas Dilindungi)'
-        : report.namaPelapor;
+  const displayName = report.namaPelapor || 'Anggota TAGANA';
 
   const tiles: [string, string][] = [
-    ['PELAPOR', displayName],
+    ['PERSONEL / PELAPOR', displayName],
     ['TANGGAL MASUK', formatDateIndo(report.createdAt, true)],
-    ['WILAYAH KELURAHAN', report.kelurahan],
+    ['WILAYAH TUGAS', report.kelurahan || 'Kota Bandung'],
     ['UNIT PENANGANAN', 'TAGANA Kota Bandung'],
   ];
 
@@ -418,7 +409,7 @@ export async function downloadRecapPdf(params: {
   const pageH = doc.internal.pageSize.getHeight(); // 210
   const margin = 12;
 
-  const logo = await toRasterDataUrl(OFFICIAL_LOGO_BANDUNG, 220, 2500);
+  const logo = await toRasterDataUrl(OFFICIAL_LOGO_CREST, 220, 2500);
 
   // Kop Surat Header
   if (logo) {
@@ -484,7 +475,7 @@ export async function downloadRecapPdf(params: {
   doc.text(`Periode Data: ${periodLabel}`, pageW / 2 + 4, 47);
   doc.setFont('helvetica', 'normal');
   doc.text(
-    `Dicetak Oleh: ${user.namaLengkap} (${isSuperAdmin ? 'Super Admin Kecamatan' : `Admin Kel. ${lockedKelurahan}`})`,
+    `Dicetak Oleh: ${user.namaLengkap} (${ROLE_LABELS[user.role] || 'Admin TAGANA Kota Bandung'})`,
     margin + 4,
     52
   );
@@ -496,16 +487,16 @@ export async function downloadRecapPdf(params: {
       ? [
           ['TOTAL KEGIATAN', String(activities.length)],
           [
-            'SATGAS KECAMATAN',
-            String(activities.filter((a) => a.unitTugas === 'Satgas Linmas Kecamatan').length),
+            'TERPANTAU / DIVERIFIKASI',
+            String(activities.filter((a) => a.statusPantauan === 'Terpantau').length),
           ],
           [
-            'SATLINMAS KELURAHAN',
-            String(activities.filter((a) => a.unitTugas !== 'Satgas Linmas Kecamatan').length),
+            'MENUNGGU VERIFIKASI',
+            String(activities.filter((a) => a.statusPantauan !== 'Terpantau').length),
           ],
           [
-            'TERPANTAU / MENUNGGU',
-            `${activities.filter((a) => a.statusPantauan === 'Terpantau').length} / ${activities.filter((a) => a.statusPantauan !== 'Terpantau').length}`,
+            'CAKUPAN WILAYAH',
+            '30 Kecamatan Kota Bandung',
           ],
         ]
       : [
@@ -526,14 +517,14 @@ export async function downloadRecapPdf(params: {
 
   const boxW = (pageW - margin * 2 - 9) / 4;
   const kpiAccents: [number, number, number][] = [
-    [15, 23, 42],
-    [5, 150, 105],
+    [7, 17, 31],
+    [234, 88, 12],
     [217, 119, 6],
     [3, 105, 161],
   ];
   summaryItems.forEach(([lbl, val], idx) => {
     const bx = margin + idx * (boxW + 3);
-    const [ar, ag, ab] = kpiAccents[idx] || [15, 23, 42];
+    const [ar, ag, ab] = kpiAccents[idx] || [7, 17, 31];
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(203, 213, 225);
     doc.setLineWidth(0.3);
@@ -544,8 +535,8 @@ export async function downloadRecapPdf(params: {
     doc.setFontSize(6.6);
     doc.setTextColor(100, 116, 139);
     doc.text(lbl, bx + 4, 63.2);
-    doc.setFontSize(11);
-    doc.setTextColor(4, 11, 9);
+    doc.setFontSize(10.5);
+    doc.setTextColor(7, 17, 31);
     doc.text(val, bx + 4, 69.8);
   });
 
@@ -569,10 +560,7 @@ export async function downloadRecapPdf(params: {
       activities.length === 0
         ? [[{ content: 'Tidak ada laporan kegiatan yang sesuai dengan filter.', colSpan: includePhotos ? 7 : 6 }]]
         : activities.map((act, idx) => {
-            const unitLabel =
-              act.unitTugas === 'Satgas Linmas Kecamatan'
-                ? 'Satgas Linmas Kecamatan'
-                : `Satlinmas Kel. ${act.unitTugas}`;
+            const unitLabel = 'TAGANA Kota Bandung';
             const jenis =
               act.jenisKegiatan === 'Lainnya' && act.jenisLainnya
                 ? `${act.jenisKegiatan} (${act.jenisLainnya})`
@@ -602,7 +590,7 @@ export async function downloadRecapPdf(params: {
               detail,
               pantauan,
             ];
-            if (includePhotos) row.push(photoCache.has(act.id) ? '' : '—');
+            if (includePhotos) row.push(photoCache.has(act.id) ? '' : '-');
             return row;
           });
 
@@ -620,7 +608,7 @@ export async function downloadRecapPdf(params: {
         lineWidth: 0.2,
       },
       headStyles: {
-        fillColor: [4, 11, 9],
+        fillColor: [7, 17, 31],
         textColor: [255, 255, 255],
         fontStyle: 'bold',
         cellPadding: 2.6,
@@ -669,11 +657,7 @@ export async function downloadRecapPdf(params: {
       attendanceRecords.length === 0
         ? [[{ content: 'Tidak ada catatan absensi anggota yang sesuai dengan filter.', colSpan: 7 }]]
         : attendanceRecords.map((rec, idx) => {
-            const unit = rec.unitTugas || rec.kelurahan || 'Satgas Linmas Kecamatan';
-            const unitLabel =
-              unit === 'Satgas Linmas Kecamatan'
-                ? 'Satgas Linmas Kecamatan'
-                : `Satlinmas Kel. ${unit}`;
+            const unitLabel = 'TAGANA Kota Bandung';
             const ket = rec.ketepatan || 'Tepat Waktu';
             const ketText =
               ket === 'Telat' && rec.telatMenit ? `Telat (${rec.telatMenit} mnt)` : ket;
@@ -683,16 +667,15 @@ export async function downloadRecapPdf(params: {
             ]
               .filter(Boolean)
               .join('\n');
-            const locNote = [
-              rec.isDinasLuar
-                ? `DINAS LUAR: ${rec.dinasLuarLokasi || '-'}${rec.dinasLuarKeterangan ? ` (${rec.dinasLuarKeterangan})` : ''}`
-                : rec.detectedKelurahan
-                  ? `Wilayah: ${rec.detectedKelurahan}`
-                  : '',
-              rec.catatan ? rec.catatan : '',
-            ]
-              .filter(Boolean)
-              .join('\n') || '—';
+            const locNote =
+              [
+                rec.isDinasLuar
+                  ? `DINAS LUAR: ${rec.dinasLuarLokasi || '-'}${rec.dinasLuarKeterangan ? ` (${rec.dinasLuarKeterangan})` : ''}`
+                  : 'Mako TAGANA Kota Bandung',
+                rec.catatan ? rec.catatan : '',
+              ]
+                .filter(Boolean)
+                .join('\n') || '-';
 
             return [
               String(idx + 1),
@@ -719,7 +702,7 @@ export async function downloadRecapPdf(params: {
         lineWidth: 0.2,
       },
       headStyles: {
-        fillColor: [4, 11, 9],
+        fillColor: [7, 17, 31],
         textColor: [255, 255, 255],
         fontStyle: 'bold',
         cellPadding: 2.6,
@@ -750,20 +733,21 @@ export async function downloadRecapPdf(params: {
   doc.setFontSize(8.5);
   doc.setTextColor(51, 65, 85);
   doc.text('Arsip Pelaporan Elektronik', margin, sigY);
-  doc.text('Sistem TAGANA Kota Bandung Kota Bandung', margin, sigY + 4);
-  const rightTitle =
-    signer?.title ||
-    (isSuperAdmin
-      ? 'KETUA FK.TAGANA KOTA BANDUNG'
-      : `Kasi. Pemerintahan Kel. ${lockedKelurahan}`);
-  const rightName = signer?.name || (isSuperAdmin ? 'ROMLAH' : user.namaLengkap);
-  const rightNip =
-    signer?.nip ?? (isSuperAdmin ? 'NIAT : 13.06.0421' : `@${user.username}`);
+  doc.text('TAGANA Kota Bandung · Dinas Sosial Kota Bandung', margin, sigY + 4);
+  const rawSigTitle = signer?.title || '';
+  const rawSigName = signer?.name || '';
+  const rawSigNip = signer?.nip || '';
+  const isLegacySig = /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+    `${rawSigTitle} ${rawSigName} ${rawSigNip}`
+  );
+  const rightTitle = !rawSigTitle || isLegacySig ? 'KETUA FK.TAGANA KOTA BANDUNG' : rawSigTitle;
+  const rightName = !rawSigName || isLegacySig ? 'ROMLAH' : rawSigName;
+  const rightNip = !rawSigNip || isLegacySig ? 'NIAT : 13.06.0421' : rawSigNip;
 
   doc.text(`Mengetahui,\n${rightTitle}`, pageW - margin, sigY, { align: 'right' });
 
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(4, 11, 9);
+  doc.setTextColor(7, 17, 31);
   doc.text(user.namaLengkap, margin, sigY + 22);
   doc.text(rightName, pageW - margin, sigY + 22, {
     align: 'right',
@@ -772,11 +756,7 @@ export async function downloadRecapPdf(params: {
   doc.setFont('courier', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
-  doc.text(
-    isSuperAdmin ? 'Super Admin Kota Bandung' : `Admin Kel. ${lockedKelurahan}`,
-    margin,
-    sigY + 26.5
-  );
+  doc.text(ROLE_LABELS[user.role] || 'Admin TAGANA Kota Bandung', margin, sigY + 26.5);
   doc.text(rightNip, pageW - margin, sigY + 26.5, { align: 'right' });
 
   addPageFooters(doc, `TAGANA Kota Bandung · ${docNumber}`);
@@ -792,7 +772,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
   anggota: 'Anggota TAGANA',
   admin_kelurahan: 'Admin Laporan Anggota',
   cs: 'Admin Logistik',
-  pelapor: 'Anggota / Pelapor',
+  pelapor: 'Anggota TAGANA',
 };
 
 export async function downloadUsersPdf(params: {
@@ -805,7 +785,7 @@ export async function downloadUsersPdf(params: {
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 12;
 
-  const logo = await toRasterDataUrl(OFFICIAL_LOGO_BANDUNG, 200, 2000);
+  const logo = await toRasterDataUrl(OFFICIAL_LOGO_CREST, 200, 2000);
   if (logo) {
     const lh = 13;
     const lw = (logo.width / Math.max(1, logo.height)) * lh;
@@ -814,11 +794,11 @@ export async function downloadUsersPdf(params: {
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.setTextColor(4, 11, 9);
-  doc.text('DAFTAR AKUN PENGGUNA & PERSONEL · TAGANA Kota Bandung', pageW / 2, 15, { align: 'center' });
+  doc.setTextColor(7, 17, 31);
+  doc.text('DAFTAR AKUN PERSONEL & ADMIN · TAGANA KOTA BANDUNG', pageW / 2, 15, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
-  doc.setTextColor(6, 95, 70);
+  doc.setTextColor(234, 88, 12);
   doc.text(
     `Kategori: ${filterLabel} · Total: ${users.length} Akun · Dicetak: ${formatDateIndo(new Date().toISOString(), true)} oleh ${printedBy}`,
     pageW / 2,
@@ -829,22 +809,23 @@ export async function downloadUsersPdf(params: {
   doc.setDrawColor(15, 23, 42);
   doc.setLineWidth(0.7);
   doc.line(margin, 25, pageW - margin, 25);
-  doc.setLineWidth(0.25);
+  doc.setDrawColor(234, 88, 12);
+  doc.setLineWidth(0.3);
   doc.line(margin, 26, pageW - margin, 26);
 
   autoTable(doc, {
     startY: 31,
     margin: { left: margin, right: margin, bottom: 16 },
-    head: [['No', 'Nama Lengkap', 'Username', 'Email', 'Peran', 'Unit / Kelurahan', 'Status', 'Verifikasi Wajah']],
+    head: [['No', 'Nama Lengkap', 'Username', 'Email', 'Peran', 'Unit Tugas', 'Status', 'Verifikasi Wajah']],
     body: users.map((u, idx) => [
       String(idx + 1),
       u.namaLengkap,
       `@${u.username}`,
       u.email,
       ROLE_LABELS[u.role] || u.role,
-      u.unitTugas || (u.kelurahan ? `Kel. ${u.kelurahan}` : 'Kota Bandung'),
+      'TAGANA Kota Bandung',
       u.status || 'Aktif',
-      u.role === 'anggota' ? (u.faceRegistered ? 'Terdaftar' : 'Belum Daftar') : '—',
+      u.role === 'anggota' ? (u.faceRegistered ? 'Terdaftar' : 'Belum Daftar') : '-',
     ]),
     styles: {
       fontSize: 7.8,
@@ -855,7 +836,7 @@ export async function downloadUsersPdf(params: {
       lineWidth: 0.2,
     },
     headStyles: {
-      fillColor: [4, 11, 9],
+      fillColor: [7, 17, 31],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       cellPadding: 2.6,
@@ -871,7 +852,7 @@ export async function downloadUsersPdf(params: {
     },
   });
 
-  addPageFooters(doc, 'Ekspor Data Akun Resmi · TAGANA Kota Bandung Kota Bandung');
+  addPageFooters(doc, 'Ekspor Data Akun Resmi · TAGANA Kota Bandung · Dinas Sosial Kota Bandung');
   const safeSlug = filterLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const dateWib = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta',
@@ -879,7 +860,7 @@ export async function downloadUsersPdf(params: {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
-  const filename = `Data-Akun-SiMandja-${safeSlug}-${dateWib}.pdf`;
+  const filename = `Data-Akun-TAGANA-Kota-Bandung-${safeSlug}-${dateWib}.pdf`;
   triggerBlobDownload(doc.output('blob'), filename);
   return filename;
 }
@@ -1004,58 +985,48 @@ export async function renderKtaSideImages(
   const kodeWilayah = getKodeWilayah(kta.kelurahan, kta.unitTugas);
   const tahunAngkat = kta.tahunPengangkatan || (kta.tanggalTerbit || '').slice(0, 4) || String(new Date().getFullYear());
 
-  const isKecKta = kta.unitTugas === 'Satgas Linmas Kecamatan' && !kta.kelurahan;
-  const ktaKel = kta.kelurahan || (kta.unitTugas !== 'Satgas Linmas Kecamatan' ? kta.unitTugas : '');
-  const ktaTteCode = kta.tte?.signatureCode || `TTE-KTA-${kta.nomorKta}`;
-  const ktaSignerName = kta.tte?.signerName || (isKecKta ? 'ROMLAH' : '');
+  const rawTteTitle = kta.tte?.signerTitle || '';
+  const rawTteName = kta.tte?.signerName || '';
+  const rawTteNip = kta.tte?.signerNip || '';
+  const isLegacyKtaSig = /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+    `${rawTteTitle} ${rawTteName} ${rawTteNip}`
+  );
+  const ktaTteCode = (kta.tte?.signatureCode || `TTE-TGN-${kta.nomorKta}`).replace(
+    /^TTE-SMJ-/i,
+    'TTE-TGN-'
+  );
+  const ktaSignerName = !rawTteName || isLegacyKtaSig ? 'ROMLAH' : rawTteName;
   const ktaSignerTitle =
-    kta.tte?.signerTitle ||
-    (isKecKta
-      ? 'KETUA FK.TAGANA KOTA BANDUNG'
-      : `Kasi. Pemerintahan Kel. ${ktaKel}`);
-  const ktaSignerNip =
-    kta.tte?.signerNip ?? (isKecKta ? 'NIAT : 13.06.0421' : '');
+    !rawTteTitle || isLegacyKtaSig ? 'KETUA FK.TAGANA KOTA BANDUNG' : rawTteTitle;
+  const ktaSignerNip = !rawTteNip || isLegacyKtaSig ? 'NIAT : 13.06.0421' : rawTteNip;
 
-  const verifyUrl = `${window.location.origin}/cek-status#kta=${encodeURIComponent(
-    kta.nomorKta
-  )}&tte=${encodeURIComponent(ktaTteCode)}`;
+  const verifyUrl = `${window.location.origin}/verifikasi/${encodeURIComponent(kta.nomorKta)}`;
   const [qrDataUrl, tteQrDataUrl] = await Promise.all([
     QRCode.toDataURL(verifyUrl, {
       width: 200,
       margin: 1,
-      color: { dark: '#040b09', light: '#FFFFFF' },
+      color: { dark: '#07111f', light: '#FFFFFF' },
     }).catch(() => ''),
     QRCode.toDataURL(
-      `TTE-ELEKTRONIK-KTA|NO:${kta.nomorKta}|KODE:${ktaTteCode}|NAMA:${kta.namaLengkap}|PEJABAT:${ktaSignerName}|NIP:${ktaSignerNip}`,
+      `TTE-ELEKTRONIK-TAGANA|NO:${kta.nomorKta}|KODE:${ktaTteCode}|NAMA:${kta.namaLengkap}|PEJABAT:${ktaSignerName}|NIAT:${ktaSignerNip}`,
       {
         width: 160,
         margin: 1,
-        color: { dark: '#064e3b', light: '#FFFFFF' },
+        color: { dark: '#07111f', light: '#FFFFFF' },
       }
     ).catch(() => ''),
   ]);
 
-  const [linmasLogoImg, bandungLogoImg, photoImg, qrImg, tteQrImg] = await Promise.all([
-    loadImageElement('/assets/logo-linmas.png', 2500).then(
-      (img) => img || loadImageElement(OFFICIAL_LOGO_BANDUNG, 2500)
-    ),
+  const [taganaLogoImg, bandungLogoImg, photoImg, qrImg, tteQrImg] = await Promise.all([
+    loadImageElement(OFFICIAL_LOGO_CREST, 2500),
     loadImageElement(OFFICIAL_LOGO_BANDUNG, 2500),
     loadImageElement(kta.fotoUrl, 2500),
     loadImageElement(qrDataUrl, 2000),
     loadImageElement(tteQrDataUrl, 2000),
   ]);
 
-  const unitDesc = isLinmasRw
-    ? `Linmas RW ${kta.rw || '—'} · Kel. ${kta.kelurahan || kta.unitTugas}`
-    : kta.unitTugas === 'Satgas Linmas Kecamatan'
-      ? 'TAGANA Kota Bandung'
-      : `Satlinmas Kel. ${kta.unitTugas}`;
-
-  const wilayahDesc = isLinmasRw
-    ? `RW ${kta.rw || '—'} Kel. ${kta.kelurahan || kta.unitTugas}`
-    : kta.kelurahan
-      ? `Kel. ${kta.kelurahan}`
-      : 'Kota Bandung';
+  const unitDesc = 'TAGANA Kota Bandung';
+  const wilayahDesc = 'Kota Bandung (30 Kecamatan)';
 
   // Front card (clipped to ISO/IEC 7810 ID-1 CR80 rounded corners: 3.18mm = 32px)
   const CARD_RADIUS = 32;
@@ -1072,51 +1043,50 @@ export async function renderKtaSideImages(
   fctx.fillStyle = '#ffffff';
   fctx.fillRect(0, 0, W, H);
   const bgWash = fctx.createLinearGradient(0, 145, W, H);
-  bgWash.addColorStop(0, '#f8fbf9');
-  bgWash.addColorStop(1, '#eef7f2');
+  bgWash.addColorStop(0, '#f8fafc');
+  bgWash.addColorStop(1, '#fff7ed');
   fctx.fillStyle = bgWash;
   fctx.fillRect(0, 145, W, H - 145);
 
-  // Transparent Linmas emblem watermark on front body background (enlarged)
-  if (linmasLogoImg) {
+  // Transparent TAGANA emblem watermark
+  if (taganaLogoImg) {
     fctx.save();
     fctx.globalAlpha = 0.06;
-    drawImageContain(fctx, linmasLogoImg, W / 2 - 186, 154, 372, 372);
+    drawImageContain(fctx, taganaLogoImg, W / 2 - 186, 154, 372, 372);
     fctx.restore();
   }
 
-  // Header Banner
+  // Header Banner (TAGANA Navy + Orange)
   const hdrGrad = fctx.createLinearGradient(0, 0, W, 146);
-  hdrGrad.addColorStop(0, '#040b09');
-  hdrGrad.addColorStop(0.55, '#07291f');
-  hdrGrad.addColorStop(1, '#0b3e2e');
+  hdrGrad.addColorStop(0, '#07111f');
+  hdrGrad.addColorStop(0.55, '#0b192c');
+  hdrGrad.addColorStop(1, '#132642');
   fctx.fillStyle = hdrGrad;
   fctx.fillRect(0, 0, W, 140);
 
   // Accent Strip
   const stripGrad = fctx.createLinearGradient(0, 140, W, 140);
-  stripGrad.addColorStop(0, '#5eeab4');
-  stripGrad.addColorStop(0.55, '#10b981');
-  stripGrad.addColorStop(1, '#d3f56b');
+  stripGrad.addColorStop(0, '#ea580c');
+  stripGrad.addColorStop(0.55, '#fb923c');
+  stripGrad.addColorStop(1, '#c5a059');
   fctx.fillStyle = stripGrad;
   fctx.fillRect(0, 140, W, 7);
 
-  // Both header logos: no box frame, matched exact height & horizontal midline
-  const logoH = isLinmasRw ? 84 : 90;
-  const logoY = isLinmasRw ? 18 : Math.round((140 - logoH) / 2);
+  const logoH = 90;
+  const logoY = Math.round((140 - logoH) / 2);
   const logoPadX = 24;
 
-  // Left Logo: Linmas (no container box)
-  const linmasRatio = linmasLogoImg
-    ? Math.max(1, linmasLogoImg.naturalWidth || linmasLogoImg.width) /
-      Math.max(1, linmasLogoImg.naturalHeight || linmasLogoImg.height)
-    : 1024 / 934;
-  const linmasW = Math.round(logoH * linmasRatio);
-  if (linmasLogoImg) {
-    fctx.drawImage(linmasLogoImg, logoPadX, logoY, linmasW, logoH);
+  // Left Logo: TAGANA
+  const taganaRatio = taganaLogoImg
+    ? Math.max(1, taganaLogoImg.naturalWidth || taganaLogoImg.width) /
+      Math.max(1, taganaLogoImg.naturalHeight || taganaLogoImg.height)
+    : 1;
+  const taganaW = Math.round(logoH * taganaRatio);
+  if (taganaLogoImg) {
+    fctx.drawImage(taganaLogoImg, logoPadX, logoY, taganaW, logoH);
   }
 
-  // Right Logo: Kota Bandung (no container box, same height & Y as Linmas)
+  // Right Logo: Kota Bandung
   const bandungRatio = bandungLogoImg
     ? Math.max(1, bandungLogoImg.naturalWidth || bandungLogoImg.width) /
       Math.max(1, bandungLogoImg.naturalHeight || bandungLogoImg.height)
@@ -1127,39 +1097,21 @@ export async function renderKtaSideImages(
     fctx.drawImage(bandungLogoImg, bandungX, logoY, bandungW, logoH);
   }
 
-  // Header Typography (aligned next to left logo)
-  const textX = logoPadX + linmasW + 18;
-  fctx.fillStyle = '#9df3cd';
+  // Header Typography
+  const textX = logoPadX + taganaW + 18;
+  fctx.fillStyle = '#fdba74';
   fctx.font = 'bold 16px "Plus Jakarta Sans", Arial, sans-serif';
-  fctx.fillText('PEMERINTAH KOTA BANDUNG · KEC. MANDALAJATI', textX, 46);
+  fctx.fillText('DINAS SOSIAL KOTA BANDUNG · TAGANA KOTA BANDUNG', textX, 46);
 
   fctx.fillStyle = '#ffffff';
   fctx.font = '800 28px "Plus Jakarta Sans", Arial, sans-serif';
-  fctx.fillText('KARTU TANDA ANGGOTA', textX, 82);
+  fctx.fillText('KARTU IDENTITAS ANGGOTA', textX, 82);
 
-  fctx.fillStyle = '#d3f56b';
+  fctx.fillStyle = '#fb923c';
   fctx.font = 'bold 19px "JetBrains Mono", "Courier New", monospace';
   fctx.fillText(kta.nomorKta, textX, 114);
 
-  // Badge Kategori Linmas RW neatly below Kota Bandung logo
-  if (isLinmasRw) {
-    const pillW = Math.max(96, bandungW);
-    const pillX = Math.round(bandungX + bandungW / 2 - pillW / 2);
-    fctx.save();
-    fillRoundRect(fctx, pillX, logoY + logoH + 6, pillW, 22, 11);
-    fctx.fillStyle = 'rgba(211,245,107,0.22)';
-    fctx.fill();
-    fctx.strokeStyle = '#d3f56b';
-    fctx.lineWidth = 1.3;
-    fctx.stroke();
-    fctx.fillStyle = '#ecfccb';
-    fctx.font = '800 11.5px "Plus Jakarta Sans", Arial, sans-serif';
-    fctx.textAlign = 'center';
-    fctx.fillText('LINMAS RW', pillX + pillW / 2, logoY + logoH + 21);
-    fctx.restore();
-  }
-
-  // Photo Box (Left) - Foto Profil
+  // Photo Box (Left)
   const px = 30;
   const py = 170;
   const pw = 180;
@@ -1172,12 +1124,12 @@ export async function renderKtaSideImages(
   if (photoImg) {
     drawImageCover(fctx, photoImg, px, py, pw, ph);
   } else {
-    fctx.fillStyle = '#0a3a2b';
+    fctx.fillStyle = '#0b192c';
     fctx.fillRect(px, py, pw, ph);
-    fctx.fillStyle = '#9df3cd';
+    fctx.fillStyle = '#fdba74';
     fctx.font = '800 54px "Plus Jakarta Sans", Arial, sans-serif';
     fctx.textAlign = 'center';
-    fctx.fillText((kta.namaLengkap || 'A').slice(0, 2).toUpperCase(), px + pw / 2, py + ph / 2 + 18);
+    fctx.fillText((kta.namaLengkap || 'T').slice(0, 2).toUpperCase(), px + pw / 2, py + ph / 2 + 18);
   }
   fctx.restore();
 
@@ -1191,21 +1143,24 @@ export async function renderKtaSideImages(
   fctx.fillStyle = '#475569';
   fctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
   fctx.fillText(`Terbit: ${kta.tanggalTerbit}`, px + 10, py + ph + 28);
-  fctx.fillStyle = '#047857';
+  fctx.fillStyle = '#ea580c';
   fctx.font = '700 13px "JetBrains Mono", monospace';
   fctx.fillText(`Thn. Angkat: ${tahunAngkat}`, px + 10, py + ph + 50);
 
   // Member Identity (Right)
   const ix = 236;
   const maxTextW = W - ix - 28;
-  fctx.fillStyle = '#040b09';
+  fctx.fillStyle = '#07111f';
   fctx.font = '800 28px "Plus Jakarta Sans", Arial, sans-serif';
   const nameLines = wrapCanvasLines(fctx, kta.namaLengkap, maxTextW, 1);
   fctx.fillText(nameLines[0] || kta.namaLengkap, ix, 200);
 
-  fctx.fillStyle = '#047857';
+  fctx.fillStyle = '#ea580c';
   fctx.font = '700 18px "Plus Jakarta Sans", Arial, sans-serif';
-  const jabDisplay = isLinmasRw ? `Linmas RW ${kta.rw || '—'} · Kel. ${kta.kelurahan || kta.unitTugas}` : kta.jabatan;
+  const jabDisplay =
+    !kta.jabatan || /linmas|satgas|satlinmas/i.test(kta.jabatan)
+      ? 'Anggota TAGANA Kota Bandung'
+      : kta.jabatan;
   const jabLines = wrapCanvasLines(fctx, jabDisplay, maxTextW, 1);
   fctx.fillText(jabLines[0] || jabDisplay, ix, 228);
 
@@ -1218,11 +1173,11 @@ export async function renderKtaSideImages(
   fctx.stroke();
 
   const detailRows: [string, string][] = [
-    ['No. KTA', kta.nomorKta],
-    ['Status', isLinmasRw ? 'Linmas RW' : unitDesc],
+    ['No. Anggota', kta.nomorKta],
+    ['Satuan', unitDesc],
     ['Wilayah', wilayahDesc],
     ['Thn. Angkat', tahunAngkat],
-    ['NIK', kta.nik || '—'],
+    ['NIK', kta.nik || '-'],
     ['Berlaku s/d', kta.berlakuHingga],
   ];
 
@@ -1260,11 +1215,11 @@ export async function renderKtaSideImages(
   fctx.restore();
 
   // Bottom border strip front
-  fctx.fillStyle = '#064e3b';
+  fctx.fillStyle = '#ea580c';
   fctx.fillRect(0, H - 8, W, 8);
   fctx.restore();
 
-  // Subtle hairline outer border following rounded card perimeter
+  // Outer border
   fctx.save();
   fillRoundRect(fctx, 1, 1, W - 2, H - 2, CARD_RADIUS - 1);
   fctx.strokeStyle = 'rgba(148,163,184,0.55)';
@@ -1272,7 +1227,7 @@ export async function renderKtaSideImages(
   fctx.stroke();
   fctx.restore();
 
-  // Back card (clipped to ISO/IEC 7810 ID-1 CR80 rounded corners: 3.18mm = 32px)
+  // Back card
   const backCanvas = document.createElement('canvas');
   backCanvas.width = W;
   backCanvas.height = H;
@@ -1286,40 +1241,37 @@ export async function renderKtaSideImages(
   bctx.fillStyle = '#ffffff';
   bctx.fillRect(0, 0, W, H);
 
-  // Transparent Linmas emblem watermark on back card background (enlarged)
-  if (linmasLogoImg) {
+  if (taganaLogoImg) {
     bctx.save();
     bctx.globalAlpha = 0.05;
-    drawImageContain(bctx, linmasLogoImg, W / 2 - 195, 109, 390, 390);
+    drawImageContain(bctx, taganaLogoImg, W / 2 - 195, 109, 390, 390);
     bctx.restore();
   }
 
-  // Top Header Strip
+  // Top Header Strip (TAGANA Navy + Orange)
   const backHdr = bctx.createLinearGradient(0, 0, W, 72);
-  backHdr.addColorStop(0, '#040b09');
-  backHdr.addColorStop(1, '#064e3b');
+  backHdr.addColorStop(0, '#07111f');
+  backHdr.addColorStop(1, '#132642');
   bctx.fillStyle = backHdr;
   bctx.fillRect(0, 0, W, 72);
-  bctx.fillStyle = '#5eeab4';
+  bctx.fillStyle = '#ea580c';
   bctx.fillRect(0, 72, W, 4);
 
   bctx.fillStyle = '#ffffff';
   bctx.font = '800 18.5px "Plus Jakarta Sans", Arial, sans-serif';
   bctx.textAlign = 'center';
-  bctx.fillText('KETENTUAN PEMEGANG KTA · PERMENDAGRI NO. 26 / 2020', W / 2, 44);
+  bctx.fillText('KETENTUAN ANGGOTA TAGANA KOTA BANDUNG', W / 2, 44);
   bctx.textAlign = 'left';
 
-  bctx.fillStyle = '#047857';
+  bctx.fillStyle = '#ea580c';
   bctx.font = '700 13px "JetBrains Mono", monospace';
-  bctx.fillText('DASAR: PERMENDAGRI NO. 26 TAHUN 2020 & PERMENDAGRI NO. 11 TAHUN 2023', 38, 102);
+  bctx.fillText('TARUNA SIAGA BENCANA · DINAS SOSIAL KOTA BANDUNG', 38, 102);
 
   const rules = [
-    isLinmasRw
-      ? `1. Kartu ini adalah identitas resmi anggota Linmas RW ${kta.rw || '—'} Kelurahan ${kta.kelurahan || kta.unitTugas}, Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020.`
-      : '1. Kartu ini adalah identitas resmi personel Satgas Linmas / Satlinmas Kota Bandung sesuai ketentuan Permendagri No. 26 Tahun 2020 dan Permendagri No. 11 Tahun 2023.',
-    '2. Wajib dibawa dan ditunjukkan saat melaksanakan tugas pengamanan lingkungan, ketenteraman & ketertiban umum, penanggulangan bencana, serta tugas piket posko.',
+    '1. Kartu ini adalah identitas resmi personel Taruna Siaga Bencana (TAGANA) Kota Bandung di bawah pembinaan Dinas Sosial Kota Bandung.',
+    '2. Wajib dibawa dan ditunjukkan saat melaksanakan tugas assessment bencana, evakuasi, dapur umum lapangan, distribusi logistik sosial, serta piket siaga Mako.',
     '3. Dilarang menyalahgunakan, menggandakan tanpa izin, atau memindahtangankan kartu ini. Kartu berlaku selama status keanggotaan aktif dan sesuai masa berlaku yang tertera.',
-    '4. Apabila menemukan kartu ini, mohon dikembalikan ke Mako TAGANA Kota Bandung, Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung · Posko Siaga: 0811 131 025.',
+    '4. Apabila menemukan kartu ini, mohon dikembalikan ke Mako TAGANA Kota Bandung, Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung 40292.',
   ];
 
   bctx.fillStyle = '#1e293b';
@@ -1346,29 +1298,29 @@ export async function renderKtaSideImages(
   if (qrImg) {
     bctx.drawImage(qrImg, 38, 398, 86, 86);
   }
-  bctx.fillStyle = '#047857';
+  bctx.fillStyle = '#07111f';
   bctx.font = '800 14.5px "JetBrains Mono", monospace';
-  bctx.fillText(`NO. KTA: ${kta.nomorKta}`, 138, 418);
+  bctx.fillText(`NO: ${kta.nomorKta}`, 138, 418);
   bctx.fillStyle = '#334155';
   bctx.font = '600 13px "Plus Jakarta Sans", Arial, sans-serif';
   bctx.fillText(`Unit: ${unitDesc}`, 138, 442);
   bctx.fillStyle = '#64748b';
   bctx.font = '500 13px "Plus Jakarta Sans", Arial, sans-serif';
   bctx.fillText(`Thn. Angkat: ${tahunAngkat} · Berlaku: ${kta.berlakuHingga}`, 138, 464);
-  bctx.fillStyle = '#065f46';
+  bctx.fillStyle = '#ea580c';
   bctx.font = 'bold 12px "JetBrains Mono", monospace';
   bctx.fillText(`TTE: ${ktaTteCode}`, 138, 486);
 
-  // Bottom Right: Proportional & Compact TTE Elektronik Box (Point #1)
+  // Bottom Right: TTE Elektronik Box
   const tteX = 472;
   const tteY = 392;
-  const tteW = W - tteX - 38; // 346px
+  const tteW = W - tteX - 38;
   const tteH = 116;
   bctx.save();
   fillRoundRect(bctx, tteX, tteY, tteW, tteH, 12);
-  bctx.fillStyle = '#f0fdf4';
+  bctx.fillStyle = '#f8fafc';
   bctx.fill();
-  bctx.strokeStyle = '#86efac';
+  bctx.strokeStyle = '#cbd5e1';
   bctx.lineWidth = 1.5;
   bctx.stroke();
   bctx.restore();
@@ -1379,19 +1331,19 @@ export async function renderKtaSideImages(
 
   bctx.textAlign = 'right';
   const tteRightX = tteX + tteW - 12;
-  bctx.fillStyle = '#065f46';
+  bctx.fillStyle = '#ea580c';
   bctx.font = '800 10.5px "JetBrains Mono", monospace';
   bctx.fillText('DITANDATANGANI SECARA ELEKTRONIK', tteRightX, tteY + 22);
   bctx.fillStyle = '#475569';
   bctx.font = '600 12px "Plus Jakarta Sans", Arial, sans-serif';
   bctx.fillText(ktaSignerTitle, tteRightX, tteY + 42);
-  bctx.fillStyle = '#040b09';
+  bctx.fillStyle = '#07111f';
   bctx.font = '800 16.5px "Plus Jakarta Sans", Arial, sans-serif';
   bctx.fillText(ktaSignerName, tteRightX, tteY + 70);
   bctx.fillStyle = '#334155';
   bctx.font = '600 11.5px "JetBrains Mono", monospace';
   bctx.fillText(ktaSignerNip, tteRightX, tteY + 89);
-  bctx.fillStyle = '#047857';
+  bctx.fillStyle = '#0b192c';
   bctx.font = 'bold 10.5px "JetBrains Mono", monospace';
   bctx.fillText(ktaTteCode, tteRightX, tteY + 106);
   bctx.textAlign = 'left';
@@ -2354,12 +2306,12 @@ export async function downloadUserGuidePdf(): Promise<string> {
   const margin = 14;
   const contentW = pageW - margin * 2;
 
-  const logo = await toRasterDataUrl(OFFICIAL_LOGO_BANDUNG, 180, 2500);
+  const logo = await toRasterDataUrl(OFFICIAL_LOGO_CREST, 180, 2500);
 
-  // Header Banner
-  doc.setFillColor(4, 11, 9);
+  // Header Banner (TAGANA Navy + Orange)
+  doc.setFillColor(7, 17, 31);
   doc.rect(0, 0, pageW, 34, 'F');
-  doc.setFillColor(46, 217, 154);
+  doc.setFillColor(234, 88, 12);
   doc.rect(0, 34, pageW, 1.8, 'F');
 
   if (logo) {
@@ -2381,19 +2333,19 @@ export async function downloadUserGuidePdf(): Promise<string> {
     drawVectorShield(doc, margin, 6, 21);
   }
 
-  doc.setTextColor(157, 243, 205);
+  doc.setTextColor(253, 186, 116);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
-  doc.text('PEMERINTAH KOTA BANDUNG · KECAMATAN MANDALAJATI', margin + 26, 12);
+  doc.text('PEMERINTAH KOTA BANDUNG · DINAS SOSIAL KOTA BANDUNG', margin + 26, 12);
 
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(14.5);
-  doc.text('PANDUAN PENGGUNAAN WEBSITE TAGANA Kota Bandung', margin + 26, 20.5);
+  doc.text('PANDUAN PENGGUNAAN PORTAL TAGANA KOTA BANDUNG', margin + 26, 20.5);
 
-  doc.setTextColor(211, 245, 107);
-  doc.setFontSize(8);
+  doc.setTextColor(251, 146, 60);
+  doc.setFontSize(7.8);
   doc.text(
-    'Alur Pelaporan Warga · Panduan Anggota (Satgas, Satlinmas & Linmas RW) · Admin Kelurahan · Super Admin',
+    'Anggota TAGANA · Admin Laporan Anggota · Admin Bendahara · Admin Logistik · Super Admin',
     margin + 26,
     27.5
   );
@@ -2409,18 +2361,18 @@ export async function downloadUserGuidePdf(): Promise<string> {
 
   const drawSectionHeader = (num: string, title: string, subtitle: string) => {
     ensureSpace(22);
-    doc.setFillColor(236, 253, 245);
-    doc.setDrawColor(167, 243, 208);
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
     doc.roundedRect(margin, y, contentW, 13, 2.2, 2.2, 'FD');
 
-    doc.setFillColor(4, 120, 87);
+    doc.setFillColor(234, 88, 12);
     doc.roundedRect(margin + 2.5, y + 2.5, 8, 8, 1.5, 1.5, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.5);
     doc.text(num, margin + 6.5, y + 7.9, { align: 'center' });
 
-    doc.setTextColor(4, 11, 9);
+    doc.setTextColor(7, 17, 31);
     doc.setFontSize(10.5);
     doc.text(title, margin + 13.5, y + 6.2);
 
@@ -2438,7 +2390,7 @@ export async function downloadUserGuidePdf(): Promise<string> {
       const blockH = 5 + wrapped.length * 4 + 2.5;
       ensureSpace(blockH);
 
-      doc.setFillColor(16, 185, 129);
+      doc.setFillColor(234, 88, 12);
       doc.circle(margin + 2.5, y + 2.2, 1.2, 'F');
 
       doc.setFont('helvetica', 'bold');
@@ -2463,118 +2415,65 @@ export async function downloadUserGuidePdf(): Promise<string> {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text('Tentang Portal TAGANA Kota Bandung (Sistem Informasi Mandalajati Siaga)', margin + 4, y + 5.5);
+  doc.text('Tentang Portal TAGANA Kota Bandung (Taruna Siaga Bencana)', margin + 4, y + 5.5);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
   const introText = doc.splitTextToSize(
-    'Portal resmi pengaduan masyarakat, koordinasi tanggap darurat, dan operasional personel perlindungan masyarakat Kota Bandung (Jatihandap, Karangpamulang, Pasir Impun, dan Sindangjaya).',
+    'Portal internal operasional Taruna Siaga Bencana (TAGANA) Kota Bandung di bawah Dinas Sosial Kota Bandung, mencakup 30 kecamatan se-Kota Bandung untuk absensi biometrik, pelaporan anggota, keuangan pengerahan, logistik kebencanaan, dan peta rawan bencana.',
     contentW - 8
   );
   doc.text(introText, margin + 4, y + 10.5);
   y += 23;
 
-  // Bab 1: Alur pelaporan warga
+  // Bab 1: Panduan Anggota TAGANA
   drawSectionHeader(
     '1',
-    'ALUR PELAPORAN WARGA (MASYARAKAT)',
-    'Panduan lengkap warga dalam menyampaikan laporan hingga pemantauan tindak lanjut'
+    'PANDUAN ANGGOTA TAGANA KOTA BANDUNG',
+    'Absensi biometrik Mako, jadwal piket TAGANA, serta pelaporan Assessment, Kegiatan & Piket'
   );
   drawSteps([
     {
-      heading: 'Langkah 1: Daftar Akun atau Masuk (Login)',
-      body: 'Klik tombol "Masuk / Daftar" pada bilah navigasi. Buat akun warga menggunakan nama lengkap, username, email aktif, dan kata sandi, lalu masuk ke portal.',
+      heading: 'Masuk Akun & Absensi Biometrik Mako TAGANA',
+      body: 'Login menggunakan akun resmi yang diberikan Super Admin. Buka menu Absensi & Jadwal Piket untuk absen masuk dan pulang dengan verifikasi wajah serta geofence Mako TAGANA (Rusunawa Rancacili, Kec. Rancasari). Absensi tidak terikat jadwal dan mendukung Shift Pagi (07:00-19:00) serta Shift Malam (19:00-07:00).',
     },
     {
-      heading: 'Langkah 2: Buka Menu "Buat Laporan"',
-      body: 'Pilih kategori kejadian (Banjir, Longsor, Keributan, Pohon Tumbang, Kebakaran, Gangguan Trantibum, dll.), tentukan tingkat urgensi (Darurat, Tinggi, Sedang, Rendah), dan pilih kelurahan kejadian.',
-    },
-    {
-      heading: 'Langkah 3: Tentukan Lokasi & Lampirkan Bukti Foto',
-      body: 'Gunakan tombol GPS otomatis atau isi alamat lengkap lokasi kejadian. Lampirkan foto dari galeri atau gunakan Kamera Langsung (izin kamera hanya diminta saat tombol kamera langsung ditekan). Aktifkan opsi "Anonim" bila ingin merahasiakan identitas di halaman publik.',
-    },
-    {
-      heading: 'Langkah 4: Simpan Nomor Tiket & Lacak Progres',
-      body: 'Setelah terkirim, sistem menerbitkan Nomor Tiket (contoh: SMJ-2026-001) dan Bukti PDF/QR Code. Gunakan halaman "Cek Status" atau Dashboard Pelapor untuk memantau 5 tahap: Tulis Laporan -> Proses Verifikasi -> Tindak Lanjut -> Beri Tanggapan -> Selesai.',
-    },
-    {
-      heading: 'Langkah 5: Live Chat & Ulasan Penanganan',
-      body: 'Gunakan tombol "Live Chat" untuk komunikasi cepat dengan piket Mako. Setelah laporan selesai ditangani, berikan rating & ulasan untuk evaluasi pelayanan.',
+      heading: 'Membuat Laporan Assessment, Kegiatan & Piket',
+      body: 'Pada Dashboard Anggota, pilih jenis laporan (Assessment Bencana, Kegiatan Lapangan, atau Piket Siaga), lengkapi lokasi kecamatan, uraian giat, dan bukti foto lapangan. Laporan akan diverifikasi oleh Admin Laporan Anggota.',
     },
   ]);
 
-  // Bab 2: Panduan anggota
+  // Bab 2: Panduan Admin Laporan Anggota & Bendahara
   drawSectionHeader(
     '2',
-    'PANDUAN ANGGOTA (SATGAS LINMAS, SATLINMAS KELURAHAN & LINMAS RW)',
-    'Operasional lapangan, absensi lokasi, laporan kegiatan multi-foto, dan KTA digital'
+    'PANDUAN ADMIN LAPORAN ANGGOTA & ADMIN BENDAHARA',
+    'Verifikasi laporan lapangan serta pencatatan otomatis uang pengerahan Rp 150.000/kegiatan'
   );
   drawSteps([
     {
-      heading: 'Perbedaan Ruang Lingkup Satgas, Satlinmas Kelurahan, dan Linmas RW',
-      body: 'Satgas Linmas Kecamatan bertugas pada lingkup Kota Bandung; Satlinmas Kelurahan bertugas pada wilayah kelurahannya; sedangkan Linmas RW (disebut "Linmas") bertugas khusus pada wilayah RW sesuai profilnya dan TIDAK menerima laporan warga secara langsung kecuali ada disposisi resmi dari Admin Kelurahan.',
+      heading: 'Admin Laporan Anggota',
+      body: 'Memeriksa, menyetujui, atau menolak laporan Assessment, Kegiatan, dan Piket dari anggota TAGANA. Setiap laporan yang disetujui otomatis tercatat pada sistem keuangan Bendahara.',
     },
     {
-      heading: 'Absensi Piket GPS & Foto Bukti di Lokasi',
-      body: 'Buka tab "Absensi & Jadwal Piket". Absensi hanya aktif pada hari jadwal piket atau dengan mengaktifkan "Mode Dinas Luar". Shift Pagi (masuk 07.00 WIB) dapat dibuka mulai pukul 06.00 WIB dan absen pulang tersedia sesuai jam selesai shift. Pastikan GPS berada di wilayah Kota Bandung / 4 Kelurahan lalu lampirkan Foto Bukti di Lokasi.',
-    },
-    {
-      heading: 'Laporan Kegiatan Lapangan (Multi-Foto & Pengiriman Sekaligus)',
-      body: 'Pada tab "Laporan Kegiatan", anggota dapat mengunggah hingga 8 foto sekaligus dalam satu laporan. Gunakan tombol "Tambah ke Antrean" untuk menyusun beberapa laporan kegiatan berbeda lalu kirim semuanya sekaligus dalam satu klik.',
-    },
-    {
-      heading: 'Profil, Kode Wilayah Kemendagri & Kartu Tanda Anggota (KTA)',
-      body: 'Atur Foto Profil dan wilayah Kelurahan (serta nomor RW khusus Linmas RW) di halaman Pengaturan Profil. Foto KTA otomatis mengikuti Foto Profil, Kode Wilayah otomatis menyesuaikan Kelurahan, dan masa berlaku KTA 1 tahun diperbarui otomatis setiap tahun. Anggota dapat mengedit Nomor KTA dan Tahun Pengangkatan serta mengunduh KTA dalam format Gambar PNG (Depan/Belakang) atau PDF.',
+      heading: 'Admin Bendahara TAGANA',
+      body: 'Mengelola kas masuk, memantau pengeluaran otomatis Rp 150.000 untuk setiap laporan Assessment/Kegiatan/Piket yang disetujui, serta melihat statistik keuangan operasional TAGANA Kota Bandung.',
     },
   ]);
 
-  // Bab 3: Panduan admin kelurahan
+  // Bab 3: Panduan Admin Logistik & Super Admin
   drawSectionHeader(
     '3',
-    'PANDUAN ADMIN KELURAHAN',
-    'Pengelolaan pengaduan wilayah, disposisi Satlinmas & Linmas RW, jadwal piket, dan informasi kelurahan'
+    'PANDUAN ADMIN LOGISTIK & SUPER ADMIN (COMMAND CENTER)',
+    'Inventaris logistik barcode/QR ala kasir, peringatan kadaluwarsa, dan kendali penuh 5 role'
   );
   drawSteps([
     {
-      heading: 'Pusat Pengaduan & Arsip Wilayah Kelurahan',
-      body: 'Dashboard Admin Kelurahan menampilkan hanya pengaduan wilayah kelurahannya yang belum selesai dengan prioritas Darurat/Tinggi dan terbaru di paling atas. Laporan berstatus "Selesai" otomatis dipisahkan ke tab Arsip Laporan.',
+      heading: 'Admin Logistik (Scan Barcode/QR Produk & Pilih Cepat)',
+      body: 'Scan barcode/QR langsung pada produk atau input kode manual untuk mencatat barang masuk dan dorong logistik keluar (multi-item), cetak struk/PNG/PDF, pilih cepat barang tanpa QR (seragam, tongkat, matras), serta pantau peringatan stok kadaluwarsa.',
     },
     {
-      heading: 'Disposisi Laporan ke Satlinmas & Linmas RW',
-      body: 'Pilih satu atau beberapa personel Satlinmas Kelurahan maupun Linmas RW pada panel disposisi untuk menugaskan penanganan lapangan. Hanya setelah didisposisikan, laporan tersebut muncul pada dashboard Linmas RW yang dituju.',
-    },
-    {
-      heading: 'Kelola Akun Satlinmas Kelurahan & Linmas RW',
-      body: 'Pada tab "Manajemen Akun", Admin Kelurahan dapat menambah, mengedit, atau menonaktifkan akun anggota Satlinmas Kelurahan dan akun Linmas RW (dengan mengisi nomor wilayah RW masing-masing).',
-    },
-    {
-      heading: 'Jadwal Piket Manual + TTE Elektronik & Informasi Khusus',
-      body: 'Susun jadwal piket manual per bulan (menentukan anggota Shift, Non Shift, serta pola siklus harian), lengkapi penandatangan TTE Elektronik otomatis, lalu unduh dalam format Gambar PNG atau PDF. Gunakan menu "Informasi Khusus" untuk mengirim pengumuman kegiatan/rapat khusus anggota kelurahan.',
-    },
-  ]);
-
-  // Bab 4: Panduan super admin kecamatan
-  drawSectionHeader(
-    '4',
-    'PANDUAN SUPER ADMIN KECAMATAN',
-    'Kendali penuh 4 kelurahan, manajemen akun & KTA, jadwal piket, pengumuman resmi, dan database'
-  );
-  drawSteps([
-    {
-      heading: 'Monitoring Pengaduan 4 Kelurahan & Prioritas Darurat',
-      body: 'Memantau seluruh laporan aktif dari 4 kelurahan (Jatihandap, Karangpamulang, Pasir Impun, Sindangjaya), memisahkan laporan selesai ke Arsip, melakukan verifikasi, eskalasi, penunjukan personel, dan penutupan kasus.',
-    },
-    {
-      heading: 'Manajemen Akun Lengkap & Pengelolaan KTA Digital',
-      body: 'Mengelola seluruh akun (Warga, Satgas Linmas, Satlinmas Kelurahan, Linmas RW, Admin Kelurahan, dan Super Admin). Pada panel KTA, Super Admin dapat membuat, mengedit Nomor KTA & Tahun Pengangkatan, menghapus KTA secara permanen, serta mengunduh langsung Gambar KTA Depan/Belakang dan PDF.',
-    },
-    {
-      heading: 'Jadwal Piket Kecamatan, Informasi Khusus & Pengumuman Resmi',
-      body: 'Menyusun jadwal piket manual Shift/Non Shift dengan TTE Elektronik, mengirim Informasi Khusus dengan target Satgas Linmas, Satlinmas Kelurahan, atau Semua Anggota, mempublikasikan Pengumuman Resmi, serta mengirim Siaran Darurat.',
-    },
-    {
-      heading: 'Pemantauan Operasional & Cadangan Database',
-      body: 'Memantau rekap absensi, laporan kegiatan multi-foto, laporan patroli, pengajuan izin, Live Chat warga, Mode Maintenance, dan ekspor cadangan database SQL.',
+      heading: 'Super Admin Command Center',
+      body: 'Mengelola seluruh akun 5 role (Super Admin, Admin Bendahara, Admin Laporan Anggota, Admin Logistik, Anggota), menyusun Jadwal Piket TAGANA + TTE FK.TAGANA Kota Bandung, mengelola informasi publik, dan memantau peta rawan bencana 30 kecamatan.',
     },
   ]);
 
@@ -2582,30 +2481,29 @@ export async function downloadUserGuidePdf(): Promise<string> {
   ensureSpace(44);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
-  doc.setTextColor(4, 11, 9);
-  doc.text('RINGKASAN HAK AKSES PERAN PENGGUNA', margin, y + 3);
+  doc.setTextColor(7, 17, 31);
+  doc.text('RINGKASAN HAK AKSES 5 PERAN TAGANA KOTA BANDUNG', margin, y + 3);
   y += 6;
 
   autoTable(doc, {
     startY: y,
     margin: { left: margin, right: margin },
-    head: [['Peran / Status', 'Wilayah Akses', 'Fitur Utama']],
+    head: [['Peran', 'Cakupan Wilayah', 'Fitur Utama']],
     body: [
-      ['Warga (Pelapor)', 'Publik & Laporan Sendiri', 'Buat Laporan, Lacak Tiket, Live Chat, Ulasan'],
-      ['Linmas RW', 'Khusus RW & Kelurahan Sendiri', 'Tindak Lanjut Laporan Disposisi Kelurahan, Absensi, Kegiatan Multi-Foto, KTA Linmas RW'],
-      ['Satlinmas Kelurahan', 'Kelurahan Sendiri', 'Tindak Lanjut Disposisi, Absensi Piket, Kegiatan Multi-Foto, Patroli, Izin, KTA'],
-      ['Satgas Linmas Kec.', 'Kota Bandung', 'Tindak Lanjut Disposisi, Absensi Piket, Kegiatan Multi-Foto, Patroli, Izin, KTA'],
-      ['Admin Kelurahan', 'Kelurahan Sendiri', 'Pengaduan & Disposisi, Kelola Akun Satlinmas & Linmas RW, Jadwal Piket + TTE, Info Khusus'],
-      ['Super Admin Kec.', 'Seluruh 4 Kelurahan', 'Kendali Penuh Pengaduan, Semua Akun & KTA, Jadwal Piket + TTE, Info Khusus, Pengumuman & DB'],
+      ['Super Admin', '30 Kecamatan Kota Bandung', 'Command Center CRUD semua akun, jadwal piket, informasi publik, keuangan & logistik'],
+      ['Admin Bendahara', 'Kota Bandung', 'Kelola kas masuk, uang pengerahan otomatis Rp 150.000, statistik keuangan'],
+      ['Admin Laporan Anggota', 'Kota Bandung', 'Verifikasi & persetujuan laporan Assessment, Kegiatan, dan Piket anggota'],
+      ['Admin Logistik', 'Mako TAGANA Bandung', 'Stok gudang, scan barcode/QR kasir, dorong logistik keluar, cetak resi PNG/PDF, alert expired'],
+      ['Anggota TAGANA', '30 Kecamatan Kota Bandung', 'Absensi biometrik & geofence Mako, buat laporan Assessment, Kegiatan & Piket'],
     ],
     theme: 'grid',
     styles: { fontSize: 7.5, cellPadding: 2, textColor: [15, 23, 42] },
-    headStyles: { fillColor: [4, 11, 9], textColor: [255, 255, 255], fontStyle: 'bold' },
+    headStyles: { fillColor: [7, 17, 31], textColor: [255, 255, 255], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [248, 250, 252] },
   });
 
-  addPageFooters(doc, 'Panduan Resmi Website TAGANA Kota Bandung · Kota Bandung');
-  const filename = 'Panduan-Penggunaan-LAPOR-SiMandja.pdf';
+  addPageFooters(doc, 'Panduan Resmi Portal TAGANA Kota Bandung · Dinas Sosial Kota Bandung');
+  const filename = 'Panduan-Penggunaan-TAGANA-Kota-Bandung.pdf';
   triggerBlobDownload(doc.output('blob'), filename);
   return filename;
 }
@@ -2663,13 +2561,13 @@ export async function downloadExecutiveMonthlyPdf(
   const contentWidth = pageWidth - margin * 2;
   let y = 10;
 
-  // Kop / Header Resmi (compact 1-page layout)
-  doc.setFillColor(4, 11, 9);
+  // Kop / Header Resmi (TAGANA Navy + Orange)
+  doc.setFillColor(7, 17, 31);
   doc.roundedRect(margin, y, contentWidth, 21, 2.5, 2.5, 'F');
-  doc.setFillColor(94, 234, 180);
+  doc.setFillColor(234, 88, 12);
   doc.rect(margin, y + 19.7, contentWidth, 1.3, 'F');
 
-  const logo = await toRasterDataUrl(OFFICIAL_LOGO_BANDUNG, 200, 2500);
+  const logo = await toRasterDataUrl(OFFICIAL_LOGO_CREST, 200, 2500);
   const textX = logo ? margin + 19 : margin + 5;
   if (logo) {
     const lRatio = logo.width / Math.max(1, logo.height);
@@ -2679,18 +2577,18 @@ export async function downloadExecutiveMonthlyPdf(
     doc.addImage(logo.dataUrl, 'PNG', margin + 4 + (maxS - lw) / 2, y + 3.5 + (maxS - lh) / 2, lw, lh);
   }
 
-  doc.setTextColor(94, 234, 180);
+  doc.setTextColor(253, 186, 116);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(6.8);
-  doc.text('PEMERINTAH KOTA BANDUNG · KECAMATAN MANDALAJATI', textX, y + 6.5);
+  doc.text('PEMERINTAH KOTA BANDUNG · DINAS SOSIAL KOTA BANDUNG', textX, y + 6.5);
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(11.5);
-  doc.text('LAPORAN BULANAN PIMPINAN - TAGANA Kota Bandung', textX, y + 12);
+  doc.text('LAPORAN BULANAN PIMPINAN · TAGANA KOTA BANDUNG', textX, y + 12);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.4);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    `Periode: ${summary.monthLabel} ${summary.year} · Cakupan: ${summary.scopeLabel}`,
+    `Periode: ${summary.monthLabel} ${summary.year} · Cakupan: 30 Kecamatan Kota Bandung`,
     textX,
     y + 16.8
   );
@@ -2706,14 +2604,14 @@ export async function downloadExecutiveMonthlyPdf(
     { label: 'GIAT & PRESENSI', value: String(summary.kpi.totalAttendance), sub: `${summary.kpi.totalActivities} giat tercatat` },
   ];
   const execKpiAccents: [number, number, number][] = [
-    [15, 23, 42],
-    [5, 150, 105],
+    [7, 17, 31],
+    [234, 88, 12],
     [217, 119, 6],
     [3, 105, 161],
   ];
   kpiBoxes.forEach((box, idx) => {
     const bx = margin + idx * (boxW + boxGap);
-    const [ar, ag, ab] = execKpiAccents[idx] || [15, 23, 42];
+    const [ar, ag, ab] = execKpiAccents[idx] || [7, 17, 31];
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
     doc.roundedRect(bx, y, boxW, 14.5, 1.8, 1.8, 'FD');
@@ -2724,11 +2622,11 @@ export async function downloadExecutiveMonthlyPdf(
     doc.setTextColor(100, 116, 139);
     doc.text(box.label, bx + 3.4, y + 4);
     doc.setFontSize(10.5);
-    doc.setTextColor(4, 11, 9);
+    doc.setTextColor(7, 17, 31);
     doc.text(box.value, bx + 3.4, y + 9.2);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(6.1);
-    doc.setTextColor(16, 185, 129);
+    doc.setTextColor(234, 88, 12);
     doc.text(box.sub, bx + 3.4, y + 12.6);
   });
   y += 18.5;
@@ -2736,7 +2634,7 @@ export async function downloadExecutiveMonthlyPdf(
   // Grafik Batang Tren Harian (Vector jsPDF)
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.2);
-  doc.setTextColor(4, 11, 9);
+  doc.setTextColor(7, 17, 31);
   doc.text('TREN HARIAN LAPORAN MASUK', margin, y);
   y += 2.2;
 
@@ -2760,7 +2658,7 @@ export async function downloadExecutiveMonthlyPdf(
     const bx = margin + chartPadX + idx * barStep + (barStep - barW) / 2;
     const h = d.count > 0 ? Math.max(1, (d.count / maxVal) * (chartH - 9)) : 0.4;
     if (d.count > 0) {
-      doc.setFillColor(16, 185, 129);
+      doc.setFillColor(234, 88, 12);
     } else {
       doc.setFillColor(226, 232, 240);
     }
@@ -2774,17 +2672,17 @@ export async function downloadExecutiveMonthlyPdf(
   });
   y += chartH + 5;
 
-  // Tabel Rekap per Kelurahan
+  // Tabel Rekap per Wilayah
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.2);
-  doc.setTextColor(4, 11, 9);
-  doc.text('REKAPITULASI PER KELURAHAN', margin, y);
+  doc.setTextColor(7, 17, 31);
+  doc.text('REKAPITULASI PER WILAYAH', margin, y);
   y += 1.8;
 
   autoTable(doc, {
     startY: y,
     margin: { left: margin, right: margin },
-    head: [['Kelurahan', 'Total Masuk', 'Selesai', 'Diproses', '% Tuntas']],
+    head: [['Wilayah', 'Total Masuk', 'Selesai', 'Diproses', '% Tuntas']],
     body: summary.byKelurahan.map((k) => [
       k.kelurahan,
       String(k.total),
@@ -2794,7 +2692,7 @@ export async function downloadExecutiveMonthlyPdf(
     ]),
     theme: 'grid',
     styles: { fontSize: 7.1, cellPadding: 1.9, valign: 'middle', textColor: [15, 23, 42], lineColor: [226, 232, 240], lineWidth: 0.2 },
-    headStyles: { fillColor: [4, 11, 9], textColor: [255, 255, 255], fontStyle: 'bold', cellPadding: 2.1, valign: 'middle' },
+    headStyles: { fillColor: [7, 17, 31], textColor: [255, 255, 255], fontStyle: 'bold', cellPadding: 2.1, valign: 'middle' },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     columnStyles: {
       1: { halign: 'center' },
@@ -2807,7 +2705,7 @@ export async function downloadExecutiveMonthlyPdf(
   const afterKelY = (doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? y + 25;
   y = afterKelY + 5;
 
-  // Dua tabel berdampingan (Kategori Terbanyak & Anggota Paling Aktif) agar pas 1 halaman A4
+  // Dua tabel berdampingan (Kategori Terbanyak & Anggota Paling Aktif)
   const colGap = 4;
   const leftW = (contentWidth - colGap) * 0.43;
   const rightW = contentWidth - colGap - leftW;
@@ -2815,9 +2713,9 @@ export async function downloadExecutiveMonthlyPdf(
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
-  doc.setTextColor(4, 11, 9);
-  doc.text('KATEGORI PENGADUAN TERBANYAK', margin, y);
-  doc.text('DAFTAR ANGGOTA PALING AKTIF', rightX, y);
+  doc.setTextColor(7, 17, 31);
+  doc.text('KATEGORI KEGIATAN TERBANYAK', margin, y);
+  doc.text('DAFTAR ANGGOTA TAGANA PALING AKTIF', rightX, y);
   const sideStartY = y + 1.8;
 
   const topCategories = summary.byJenis.filter((j) => j.count > 0).slice(0, 6);
@@ -2832,7 +2730,7 @@ export async function downloadExecutiveMonthlyPdf(
         : [['-', 'Belum ada laporan periode ini', '0']],
     theme: 'grid',
     styles: { fontSize: 6.7, cellPadding: 1.7, valign: 'middle', textColor: [15, 23, 42], lineColor: [226, 232, 240], lineWidth: 0.2 },
-    headStyles: { fillColor: [16, 100, 74], textColor: [255, 255, 255], fontStyle: 'bold', cellPadding: 1.9, valign: 'middle' },
+    headStyles: { fillColor: [234, 88, 12], textColor: [255, 255, 255], fontStyle: 'bold', cellPadding: 1.9, valign: 'middle' },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     columnStyles: {
       0: { cellWidth: 7, halign: 'center' },
@@ -2846,13 +2744,13 @@ export async function downloadExecutiveMonthlyPdf(
     startY: sideStartY,
     margin: { left: rightX, right: margin },
     tableWidth: rightW,
-    head: [['No', 'Nama Anggota', 'Wilayah', 'Lap', 'Abs', 'Giat']],
+    head: [['No', 'Nama Anggota', 'Satuan', 'Lap', 'Abs', 'Giat']],
     body:
       topMembersLimited.length > 0
         ? topMembersLimited.map((m, idx) => [
             String(idx + 1),
             m.namaLengkap,
-            m.unitTugas,
+            'TAGANA Kota Bandung',
             String(m.laporanDitangani),
             String(m.absensiHadir),
             String(m.giatDilaporkan),
@@ -2860,7 +2758,7 @@ export async function downloadExecutiveMonthlyPdf(
         : [['-', 'Belum ada data keaktifan', '-', '0', '0', '0']],
     theme: 'grid',
     styles: { fontSize: 6.3, cellPadding: 1.25, textColor: [15, 23, 42] },
-    headStyles: { fillColor: [4, 11, 9], textColor: [255, 255, 255], fontStyle: 'bold' },
+    headStyles: { fillColor: [7, 17, 31], textColor: [255, 255, 255], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [248, 250, 252] },
     columnStyles: {
       0: { cellWidth: 7, halign: 'center' },
@@ -2883,7 +2781,7 @@ export async function downloadExecutiveMonthlyPdf(
 
   addPageFooters(doc, `Laporan Bulanan Pimpinan (${summary.monthLabel} ${summary.year}) · TAGANA Kota Bandung`);
   const safeMonth = String(summary.month).padStart(2, '0');
-  const filename = `Laporan-Bulanan-Pimpinan-${summary.year}-${safeMonth}.pdf`;
+  const filename = `Laporan-Bulanan-TAGANA-Kota-Bandung-${summary.year}-${safeMonth}.pdf`;
   triggerBlobDownload(doc.output('blob'), filename);
   return filename;
 }

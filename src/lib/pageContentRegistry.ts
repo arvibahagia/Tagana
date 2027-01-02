@@ -162,7 +162,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
       {
         key: 'about.title',
         label: 'Judul Hero',
-        placeholder: 'TAGANA Kota Bandung: kanal resmi warga',
+        placeholder: 'TAGANA Kota Bandung: Taruna Siaga Bencana',
       },
       {
         key: 'about.accent',
@@ -173,7 +173,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'about.desc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Sistem Informasi Pengaduan Masyarakat TAGANA Kota Bandung. Menghubungkan warga langsung dengan personel piket dan admin kelurahan.',
+          'Portal Operasional Taruna Siaga Bencana (TAGANA) Kota Bandung, Dinas Sosial Kota Bandung untuk 30 Kecamatan.',
         multiline: true,
       },
     ],
@@ -181,18 +181,18 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
   },
   {
     id: 'contact',
-    pageLabel: 'Pusat Bantuan',
+    pageLabel: 'Kontak Darurat',
     routeHint: '/pusat-bantuan',
     texts: [
       {
         key: 'contact.eyebrow',
         label: 'Label Kecil Hero',
-        placeholder: 'Pusat Bantuan',
+        placeholder: 'Kontak Darurat',
       },
       {
         key: 'contact.title',
         label: 'Judul Hero',
-        placeholder: 'Hubungi piket Mako',
+        placeholder: 'Hubungi Mako TAGANA',
       },
       {
         key: 'contact.accent',
@@ -203,7 +203,7 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
         key: 'contact.desc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Hubungi piket Mako TAGANA Kota Bandung melalui kanal resmi di bawah ini, atau mulai percakapan langsung dengan admin.',
+          'Hubungi Mako TAGANA Kota Bandung dan nomor layanan darurat 24 jam Kota Bandung melalui kanal resmi di bawah ini.',
         multiline: true,
       },
     ],
@@ -220,36 +220,36 @@ export const PAGE_CONTENT_GROUPS: PageContentGroup[] = [
   },
   {
     id: 'track',
-    pageLabel: 'Cek Status',
-    routeHint: '/cek-status',
+    pageLabel: 'Verifikasi Dokumen',
+    routeHint: '/verifikasi',
     texts: [
       {
         key: 'track.eyebrow',
         label: 'Label Kecil Hero',
-        placeholder: 'Pelacakan Progres Laporan',
+        placeholder: 'Verifikasi Dokumen TAGANA',
       },
       {
         key: 'track.title',
         label: 'Judul Hero',
-        placeholder: 'Cek status laporan',
+        placeholder: 'Cek keaslian dokumen',
       },
       {
         key: 'track.accent',
         label: 'Kata Sorotan Judul',
-        placeholder: 'Anda.',
+        placeholder: 'TAGANA.',
       },
       {
         key: 'track.desc',
         label: 'Deskripsi Hero',
         placeholder:
-          'Masukkan nomor resi/tiket pelaporan atau pindai QR Code yang tertera pada resi resmi Anda.',
+          'Masukkan kode dokumen atau pindai QR Code TTE Elektronik resmi TAGANA Kota Bandung.',
         multiline: true,
       },
     ],
     toggles: [
       {
         key: 'track.guideCards',
-        label: 'Tampilkan 3 kartu panduan pelacakan saat belum mencari',
+        label: 'Tampilkan kartu panduan verifikasi dokumen',
       },
     ],
   },

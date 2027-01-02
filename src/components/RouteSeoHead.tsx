@@ -16,30 +16,6 @@ const DEFAULT_META: SeoMeta = {
 const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
   { match: (p) => p === '/', meta: DEFAULT_META },
   {
-    match: (p) => p === '/buat-laporan' || p === '/lapor',
-    meta: {
-      title: 'Buat Laporan Pengaduan - TAGANA Kota Bandung',
-      description:
-        'Kirim pengaduan masyarakat disertai foto bukti dan titik lokasi GPS ke TAGANA Kota Bandung.',
-    },
-  },
-  {
-    match: (p) => p.startsWith('/cek-status') || p.startsWith('/lacak'),
-    meta: {
-      title: 'Lacak Status Laporan - TAGANA Kota Bandung',
-      description:
-        'Pantau progres penanganan pengaduan masyarakat secara transparan berdasarkan nomor tiket resmi TAGANA Kota Bandung.',
-    },
-  },
-  {
-    match: (p) => p === '/statistik',
-    meta: {
-      title: 'Statistik Publik Pengaduan - TAGANA Kota Bandung',
-      description:
-        'Rekapitulasi dan data kinerja penanganan laporan masyarakat per kelurahan di Kota Bandung.',
-    },
-  },
-  {
     match: (p) => p === '/peta-rawan-bencana',
     meta: {
       title: 'Peta Rawan Bencana - TAGANA Kota Bandung',
@@ -58,25 +34,17 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
   {
     match: (p) => p === '/panduan',
     meta: {
-      title: 'Panduan Layanan - TAGANA Kota Bandung',
+      title: 'Panduan Operasional - TAGANA Kota Bandung',
       description:
-        'Panduan lengkap cara membuat laporan, melacak status tiket, dan menggunakan layanan darurat TAGANA Kota Bandung.',
+        'Panduan operasional portal internal, absensi biometrik, laporan anggota, bendahara, dan logistik TAGANA Kota Bandung.',
     },
   },
   {
-    match: (p) => p === '/darurat' || p === '/pusat-bantuan',
+    match: (p) => p === '/darurat' || p === '/pusat-bantuan' || p === '/hubungi-kami' || p === '/kontak',
     meta: {
-      title: 'Kontak Darurat & Pusat Bantuan - TAGANA Kota Bandung',
+      title: 'Kontak Darurat & Mako - TAGANA Kota Bandung',
       description:
-        'Daftar nomor penting dan kontak layanan darurat 24 jam (112, 110, 113, 115, 119, Tagana, PLN) untuk warga Kota Bandung.',
-    },
-  },
-  {
-    match: (p) => p === '/layanan-pengaduan-langsung' || p === '/live-agent',
-    meta: {
-      title: 'Live Chat Posko Siaga - TAGANA Kota Bandung',
-      description:
-        'Hubungi petugas piket TAGANA Kota Bandung secara langsung untuk bantuan informasi dan pengaduan cepat.',
+        'Daftar nomor penting, kontak Mako TAGANA Kota Bandung, dan layanan darurat 24 jam (112, 110, 113, 115, 119, Tagana, PLN).',
     },
   },
   {
@@ -84,15 +52,7 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     meta: {
       title: 'Tentang TAGANA - TAGANA Kota Bandung',
       description:
-        'Profil, tugas pokok, dan struktur layanan TAGANA Kota Bandung.',
-    },
-  },
-  {
-    match: (p) => p === '/kontak',
-    meta: {
-      title: 'Kontak Layanan - TAGANA Kota Bandung',
-      description:
-        'Alamat kantor, jam operasional, dan kanal komunikasi resmi TAGANA Kota Bandung.',
+        'Profil, tugas pokok, dan struktur operasional TAGANA Kota Bandung (Dinas Sosial Kota Bandung).',
     },
   },
   {
@@ -104,33 +64,19 @@ const ROUTE_META: Array<{ match: (p: string) => boolean; meta: SeoMeta }> = [
     },
   },
   {
-    match: (p) => p === '/privasi',
-    meta: {
-      title: 'Kebijakan Privasi - TAGANA Kota Bandung',
-      description:
-        'Kebijakan perlindungan data pribadi dan privasi pelapor pada layanan TAGANA Kota Bandung.',
-    },
-  },
-  {
-    match: (p) => p === '/syarat-ketentuan',
-    meta: {
-      title: 'Syarat & Ketentuan - TAGANA Kota Bandung',
-      description:
-        'Ketentuan penggunaan layanan pengaduan masyarakat TAGANA Kota Bandung.',
-    },
-  },
-  {
     match: (p) =>
       p.startsWith('/admin') ||
       p.startsWith('/anggota') ||
+      p.startsWith('/bendahara') ||
+      p.startsWith('/logistik') ||
+      p.startsWith('/laporan-anggota') ||
+      p.startsWith('/absensi') ||
       p.startsWith('/dashboard') ||
       p.startsWith('/pengaturan') ||
-      p.startsWith('/cs') ||
       p === '/masuk' ||
-      p === '/daftar' ||
       p === '/reset-sandi',
     meta: {
-      title: 'Portal Akun - TAGANA Kota Bandung',
+      title: 'Portal Internal - TAGANA Kota Bandung',
       description: 'Portal akun dan operasional internal TAGANA Kota Bandung.',
       noindex: true,
     },

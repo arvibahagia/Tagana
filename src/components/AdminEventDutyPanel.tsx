@@ -368,7 +368,7 @@ export function AdminEventDutyPanel({
     const attendances = ev.attendances || [];
     const headers = [
       'Nama Anggota',
-      'Unit / Kelurahan',
+      'Unit Tugas',
       'Tanggal',
       'Jam Acara',
       'Jam Hadir (WIB)',
@@ -454,8 +454,8 @@ export function AdminEventDutyPanel({
             </h2>
             <p className="text-xs leading-relaxed text-slate-500">
               {isSuperAdmin
-                ? 'Tetapkan status Acara Besar atau Acara untuk Semua Anggota, Hanya Kecamatan, Kelurahan tertentu, atau Perorangan. Status di dashboard anggota otomatis berubah sehingga anggota dapat absen sesuai jam acara disertai foto bukti kehadiran.'
-                : 'Pantau penugasan Acara Besar / Acara dari Admin Kecamatan dan rekap kehadiran anggota di wilayah kelurahan Anda.'}
+                ? 'Tetapkan status Acara Besar atau Penugasan Khusus untuk Semua Anggota TAGANA atau Perorangan. Status di dashboard anggota otomatis berubah sehingga anggota dapat absen sesuai jam acara disertai foto bukti kehadiran.'
+                : 'Pantau penugasan Acara Besar / Penugasan Khusus TAGANA Kota Bandung dan rekap kehadiran personel.'}
             </p>
           </div>
 
@@ -889,12 +889,10 @@ export function AdminEventDutyPanel({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        { id: 'semua', label: 'Semua Anggota', icon: Users },
-                        { id: 'kecamatan', label: 'Hanya Kecamatan', icon: Building2 },
-                        { id: 'kelurahan', label: 'Kelurahan', icon: MapPin },
+                        { id: 'semua', label: 'Semua Anggota TAGANA', icon: Users },
                         { id: 'perorangan', label: 'Perorangan', icon: UserCheck },
                       ] as const
                     ).map((opt) => {
@@ -917,27 +915,6 @@ export function AdminEventDutyPanel({
                       );
                     })}
                   </div>
-
-                  {/* Kelurahan Dropdown */}
-                  {targetScope === 'kelurahan' && (
-                    <div className="pt-1">
-                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
-                        Pilih Kelurahan Tujuan
-                      </label>
-                      <select
-                        value={targetKelurahan}
-                        onChange={(e) => setTargetKelurahan(e.target.value)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-600"
-                      >
-                        <option value="Semua Kelurahan">Semua 4 Kelurahan (di luar Kecamatan)</option>
-                        {KELURAHAN_LIST.map((kel) => (
-                          <option key={kel} value={kel}>
-                            Kelurahan {kel}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
 
                   {/* Perorangan Multi-Select */}
                   {targetScope === 'perorangan' && (
@@ -1244,7 +1221,7 @@ width={640} height={400} />
                                 >
                                   <span>{u.namaLengkap}</span>
                                   <span className="text-[10px] text-slate-500">
-                                    · {u.unitTugas || u.kelurahan || 'Kecamatan'}
+                                    · TAGANA Kota Bandung
                                   </span>
                                 </span>
                               ))}

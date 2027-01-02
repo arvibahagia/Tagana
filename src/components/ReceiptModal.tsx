@@ -11,7 +11,7 @@ import {
 import { formatDateIndo } from '../lib/api';
 import { downloadReceiptPdf } from '../lib/pdfGenerator';
 import { Report } from '../types';
-import { OFFICIAL_LOGO_BANDUNG } from './LinmasLogo';
+import { OFFICIAL_LOGO_CREST } from './LinmasLogo';
 import { ModalPortal } from './ModalPortal';
 
 interface ReceiptModalProps {
@@ -268,7 +268,7 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
         dynamicHeight += 40;
       }
 
-      const logoImg = await loadImageWithTimeout(OFFICIAL_LOGO_BANDUNG);
+      const logoImg = await loadImageWithTimeout(OFFICIAL_LOGO_CREST);
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -276,8 +276,7 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Gagal membuat konteks gambar.');
 
-      // Modern soft sage canvas outer background (#f3f6f3)
-      ctx.fillStyle = '#f3f6f3';
+      ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const cardX = 24;
@@ -288,24 +287,23 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
       roundRectPath(ctx, cardX, cardY, cardW, cardH, 24);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = '#d5dfd9';
+      ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Dark obsidian ink header banner (#040b09 -> #0e231d)
+      // TAGANA Navy & Orange header banner
       const bannerH = 228;
       ctx.save();
       roundRectPath(ctx, cardX, cardY, cardW, cardH, 24);
       ctx.clip();
 
       const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + bannerH);
-      grad.addColorStop(0, '#040b09');
-      grad.addColorStop(0.65, '#071310');
-      grad.addColorStop(1, '#0e231d');
+      grad.addColorStop(0, '#07111f');
+      grad.addColorStop(0.65, '#0b192c');
+      grad.addColorStop(1, '#132642');
       ctx.fillStyle = grad;
       ctx.fillRect(cardX, cardY, cardW, bannerH);
 
-      // Subtle emerald glow orb
       const rad = ctx.createRadialGradient(
         cardX + cardW - 140,
         cardY + 35,
@@ -314,16 +312,15 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
         cardY + 35,
         240
       );
-      rad.addColorStop(0, 'rgba(94, 234, 180, 0.22)');
-      rad.addColorStop(1, 'rgba(94, 234, 180, 0)');
+      rad.addColorStop(0, 'rgba(234, 88, 12, 0.22)');
+      rad.addColorStop(1, 'rgba(234, 88, 12, 0)');
       ctx.fillStyle = rad;
       ctx.fillRect(cardX, cardY, cardW, bannerH);
 
-      // Bottom mint-lime ribbon inside dark header
       const ribbonGrad = ctx.createLinearGradient(cardX, cardY + bannerH - 4, cardX + cardW, cardY + bannerH);
-      ribbonGrad.addColorStop(0, '#12b57d');
-      ribbonGrad.addColorStop(0.6, '#5eeab4');
-      ribbonGrad.addColorStop(1, '#d3f56b');
+      ribbonGrad.addColorStop(0, '#ea580c');
+      ribbonGrad.addColorStop(0.6, '#fb923c');
+      ribbonGrad.addColorStop(1, '#c5a059');
       ctx.fillStyle = ribbonGrad;
       ctx.fillRect(cardX, cardY + bannerH - 4, cardW, 4);
       ctx.restore();
@@ -340,26 +337,26 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText('SATGAS LINMAS KECAMATAN MANDALAJATI', textX, cardY + 46);
-        ctx.fillStyle = '#9df3cd';
+        ctx.fillText('TAGANA KOTA BANDUNG', textX, cardY + 46);
+        ctx.fillStyle = '#fdba74';
         ctx.font = '12px sans-serif';
-        ctx.fillText('Kota Bandung · Portal Resmi TAGANA Kota Bandung', textX, cardY + 66);
+        ctx.fillText('Dinas Sosial Kota Bandung · Taruna Siaga Bencana', textX, cardY + 66);
       } else {
         drawEmblemOnCanvas(ctx, innerX, cardY + 26, 48);
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText('SATGAS LINMAS KECAMATAN MANDALAJATI', innerX + 62, cardY + 46);
-        ctx.fillStyle = '#9df3cd';
+        ctx.fillText('TAGANA KOTA BANDUNG', innerX + 62, cardY + 46);
+        ctx.fillStyle = '#fdba74';
         ctx.font = '12px sans-serif';
-        ctx.fillText('Kota Bandung · Portal Resmi TAGANA Kota Bandung', innerX + 62, cardY + 66);
+        ctx.fillText('Dinas Sosial Kota Bandung · Taruna Siaga Bencana', innerX + 62, cardY + 66);
       }
 
       // Eyebrow + Big Ticket Number inside dark header
-      ctx.fillStyle = '#5eeab4';
+      ctx.fillStyle = '#fdba74';
       ctx.font = 'bold 11px monospace';
       ctx.fillText(
-        mode === 'full' ? 'ARSIP DIGITAL RESMI LAPORAN' : 'RESI BUKTI PELAPORAN DIGITAL',
+        mode === 'full' ? 'ARSIP DIGITAL RESMI LAPORAN TAGANA' : 'ARSIP DIGITAL TAGANA KOTA BANDUNG',
         innerX,
         cardY + 114
       );
@@ -373,12 +370,12 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
       ctx.font = 'bold 12px sans-serif';
       const pillW = Math.min(440, ctx.measureText(statusText).width + 28);
       roundRectPath(ctx, innerX, cardY + 172, pillW, 30, 15);
-      ctx.fillStyle = 'rgba(94, 234, 180, 0.16)';
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.22)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(94, 234, 180, 0.45)';
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
       ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = '#d3f56b';
+      ctx.fillStyle = '#fdba74';
       ctx.fillText(statusText, innerX + 14, cardY + 191);
 
       // QR Box floating on top-right of dark header
@@ -393,20 +390,20 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
       await QRCode.toCanvas(qrCanvas, statusUrl, {
         width: 128,
         margin: 1,
-        color: { dark: '#040b09', light: '#FFFFFF' },
+        color: { dark: '#07111f', light: '#FFFFFF' },
       });
       ctx.drawImage(qrCanvas, qrBoxX + 13, qrBoxY + 12, 128, 128);
       ctx.font = 'bold 10px monospace';
-      ctx.fillStyle = '#071310';
+      ctx.fillStyle = '#07111f';
       ctx.textAlign = 'center';
-      ctx.fillText('PINDAI VERIFIKASI QR', qrBoxX + qrBoxSize / 2, qrBoxY + 159);
+      ctx.fillText('VERIFIKASI ARSIP', qrBoxX + qrBoxSize / 2, qrBoxY + 159);
       ctx.textAlign = 'left';
 
       // Body Metadata Grid
       const gridItems: [string, string][] = [
-        ['NAMA PELAPOR', displayName],
+        ['PERSONEL / PELAPOR', displayName],
         ['WAKTU MASUK', formatDateIndo(report.createdAt, true)],
-        ['WILAYAH KELURAHAN', report.kelurahan],
+        ['WILAYAH TUGAS', report.kelurahan || 'Kota Bandung'],
         ['UNIT PENANGANAN', 'TAGANA Kota Bandung'],
       ];
 
@@ -610,7 +607,7 @@ export function ReceiptModal({ report, mode, onClose }: ReceiptModalProps) {
       .map((u) => sanitizeMediaSrc(u))
       .filter((u): u is string => Boolean(u));
     const safeQrSrc = sanitizeMediaSrc(qrSrc);
-    const safeLogoSrc = sanitizeMediaSrc(OFFICIAL_LOGO_BANDUNG);
+    const safeLogoSrc = sanitizeMediaSrc(OFFICIAL_LOGO_CREST);
     const fullSection =
       mode === 'full'
         ? `
@@ -722,13 +719,13 @@ width={640} height={400} />`
     <div class="hero-dark">
       <div style="min-width:0;">
         <div class="kop">
-          <img src="${escapeHtml(window.location.origin + safeLogoSrc)}" alt="Logo Pemerintah Kota Bandung" style="height:44px;width:auto;object-fit:contain;flex-shrink:0;" />
+          <img src="${escapeHtml(window.location.origin + safeLogoSrc)}" alt="Logo TAGANA Kota Bandung" style="height:44px;width:auto;object-fit:contain;flex-shrink:0;" />
           <div>
             <div style="font-size:14px;font-weight:800;color:#fff;">TAGANA Kota Bandung</div>
-            <div style="font-size:11px;color:#9df3cd;">Kota Bandung · Portal Resmi TAGANA Kota Bandung</div>
+            <div style="font-size:11px;color:#fdba74;">Dinas Sosial Kota Bandung · Taruna Siaga Bencana</div>
           </div>
         </div>
-        <div class="eyebrow">${mode === 'full' ? 'Arsip Resmi Laporan Lengkap' : 'Resi Tanda Terima Digital'}</div>
+        <div class="eyebrow">${mode === 'full' ? 'Arsip Resmi Laporan TAGANA' : 'Arsip Digital TAGANA Kota Bandung'}</div>
         <div class="ticket">${escapeHtml(report.ticketNumber)}</div>
         <span class="pill">Status: ${escapeHtml(report.tahap)}</span>
       </div>
@@ -736,21 +733,21 @@ width={640} height={400} />`
         safeQrSrc
           ? `<div class="qr-box">
                <img src="${escapeHtml(safeQrSrc)}" width="112" height="112" alt="QR Code" />
-               <div style="font-size:10px;font-weight:700;font-family:monospace;margin-top:4px;">PINDAI STATUS QR</div>
+               <div style="font-size:10px;font-weight:700;font-family:monospace;margin-top:4px;">VERIFIKASI ARSIP</div>
              </div>`
           : ''
       }
     </div>
     <div class="inner">
       <div class="meta-grid">
-        <div class="meta-tile"><span class="lbl">Pelapor</span><span class="val">${escapeHtml(displayName)}</span></div>
+        <div class="meta-tile"><span class="lbl">Personel / Pelapor</span><span class="val">${escapeHtml(displayName)}</span></div>
         <div class="meta-tile"><span class="lbl">Tanggal Masuk</span><span class="val">${escapeHtml(formatDateIndo(report.createdAt, true))}</span></div>
-        <div class="meta-tile"><span class="lbl">Wilayah Kelurahan</span><span class="val">${escapeHtml(report.kelurahan)}</span></div>
+        <div class="meta-tile"><span class="lbl">Wilayah Tugas</span><span class="val">${escapeHtml(report.kelurahan || 'Kota Bandung')}</span></div>
         <div class="meta-tile"><span class="lbl">Unit Penanganan</span><span class="val">TAGANA Kota Bandung</span></div>
       </div>
       ${fullSection}
       <div class="footer">
-        <span style="font-weight:700;color:#071310;">Dokumen digital terverifikasi · TAGANA Kota Bandung</span>
+        <span style="font-weight:700;color:#07111f;">Dokumen digital terverifikasi · TAGANA Kota Bandung</span>
         <span style="font-family:monospace;word-break:break-all;">${escapeHtml(statusUrl)}</span>
       </div>
     </div>
@@ -759,7 +756,7 @@ width={640} height={400} />`
 </html>`;
 
     const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-    const filename = `${mode === 'full' ? 'Laporan-Lengkap' : 'Resi'}-${report.ticketNumber}.html`;
+    const filename = `${mode === 'full' ? 'Arsip-TAGANA' : 'Dokumen-TAGANA'}-${report.ticketNumber}.html`;
     triggerBlobDownload(blob, filename);
     setDownloadStatus(`Berhasil mengunduh dokumen ${filename}`);
   };
@@ -772,14 +769,14 @@ width={640} height={400} />`
         <div className="no-print shrink-0 px-3.5 py-2.5 sm:px-6 sm:py-4 bg-ink-950 text-white border-b border-white/10 space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
           <div className="flex items-center justify-between gap-2.5 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-mint-400/15 border border-mint-400/30 text-mint-300">
+              <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 border border-orange-400/30 text-orange-300">
                 <FileText className="h-4 w-4" />
               </span>
               <div className="min-w-0">
                 <h3 className="font-display text-[13px] sm:text-base font-bold text-white truncate">
-                  {mode === 'full' ? 'Arsip & Resi Laporan Lengkap' : 'Resi Digital SiMandja'}
+                  {mode === 'full' ? 'Arsip Laporan Lengkap TAGANA' : 'Arsip Digital TAGANA Kota Bandung'}
                 </h3>
-                <p className="text-[11px] sm:text-xs text-mint-300 font-mono tabular-nums mt-0.5 truncate">
+                <p className="text-[11px] sm:text-xs text-orange-300 font-mono tabular-nums mt-0.5 truncate">
                   {report.ticketNumber}
                 </p>
               </div>
@@ -787,7 +784,7 @@ width={640} height={400} />`
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup modal resi"
+              aria-label="Tutup modal arsip"
               className="sm:hidden shrink-0 w-11 h-11 inline-flex items-center justify-center text-slate-300 hover:text-white rounded-xl bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -799,7 +796,7 @@ width={640} height={400} />`
               type="button"
               disabled={downloadingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[34px] sm:min-h-[38px] px-2 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-ink-950 bg-mint-400 hover:bg-mint-300 rounded-xl cursor-pointer disabled:opacity-60 whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[34px] sm:min-h-[38px] px-2 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 rounded-xl cursor-pointer disabled:opacity-60 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>{downloadingPdf ? 'Proses...' : 'Unduh PDF'}</span>
@@ -824,7 +821,7 @@ width={640} height={400} />`
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup modal resi"
+              aria-label="Tutup modal arsip"
               className="hidden sm:inline-flex items-center justify-center w-11 h-11 md:w-9 md:h-9 text-slate-300 hover:text-white rounded-full bg-white/10 hover:bg-white/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -833,48 +830,46 @@ width={640} height={400} />`
         </div>
 
         {downloadStatus && (
-          <div className="no-print shrink-0 px-3.5 sm:px-6 py-2 sm:py-2.5 bg-emerald-50 border-b border-emerald-200 text-[11px] sm:text-xs font-semibold text-emerald-900 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
+          <div className="no-print shrink-0 px-3.5 sm:px-6 py-2 sm:py-2.5 bg-orange-50 border-b border-orange-200 text-[11px] sm:text-xs font-semibold text-orange-950 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-orange-700" />
             <span className="break-words">{downloadStatus}</span>
           </div>
         )}
 
-        {/* Scrollable Modern Obsidian-Mint Receipt Sheet */}
+        {/* Scrollable TAGANA Navy & Orange Sheet */}
         <div className="theme-page-bg flex-1 overflow-y-auto overscroll-contain p-2.5 sm:p-6">
-          <div className="print-container bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 overflow-hidden shadow-[0_24px_60px_-35px_rgba(4,11,9,0.35)]">
-            {/* Dark Obsidian & Mint Signature Banner */}
-            <div className="relative overflow-hidden border-b-4 border-mint-400 bg-ink-950 px-4 py-4 text-white sm:px-7 sm:py-7">
-
+          <div className="print-container bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 overflow-hidden shadow-[0_24px_60px_-35px_rgba(7,17,31,0.35)]">
+            <div className="relative overflow-hidden border-b-4 border-orange-500 bg-ink-950 px-4 py-4 text-white sm:px-7 sm:py-7">
               <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
                 <div className="min-w-0 space-y-2.5 sm:space-y-4">
                   <div className="flex items-center gap-2.5 sm:gap-3">
                     <img
-                      src={OFFICIAL_LOGO_BANDUNG}
-                      alt="Logo Pemerintah Kota Bandung"
+                      src={OFFICIAL_LOGO_CREST}
+                      alt="Logo TAGANA Kota Bandung"
                       width={44}
-                      height={38}
+                      height={44}
                       className="h-9 w-auto shrink-0 object-contain drop-shadow sm:h-11"
                     />
                     <div className="min-w-0">
                       <h2 className="font-display text-[13px] sm:text-base font-extrabold text-white leading-tight">
                         TAGANA Kota Bandung
                       </h2>
-                      <p className="text-[10.5px] sm:text-xs text-mint-300 mt-0.5 truncate">
-                        Kota Bandung · Portal Resmi TAGANA Kota Bandung
+                      <p className="text-[10.5px] sm:text-xs text-orange-300 mt-0.5 truncate">
+                        Dinas Sosial Kota Bandung · Taruna Siaga Bencana
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-mint-400">
-                      {mode === 'full' ? 'Arsip Resmi Laporan Lengkap' : 'Bukti Tanda Terima Digital'}
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-orange-300">
+                      {mode === 'full' ? 'Arsip Resmi Laporan TAGANA' : 'Arsip Digital TAGANA Kota Bandung'}
                     </p>
                     <h4 className="font-display text-lg sm:text-[28px] font-extrabold text-white font-mono tabular-nums tracking-tight break-all mt-0.5 sm:mt-1">
                       {report.ticketNumber}
                     </h4>
                     <div className="mt-2 sm:mt-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-mint-400/35 bg-mint-400/15 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-bold text-lime-glow">
-                        <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-mint-300" />
+                      <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-orange-400/35 bg-orange-500/15 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-bold text-orange-200">
+                        <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-300" />
                         Status: {report.tahap}
                       </span>
                       <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-slate-200">
@@ -889,18 +884,20 @@ width={640} height={400} />`
                   {qrDataUrl ? (
                     <img
                       src={qrDataUrl}
-                      alt={`QR Code Status ${report.ticketNumber}`}
+                      alt={`QR Code Arsip ${report.ticketNumber}`}
                       className="w-16 h-16 sm:w-24 sm:h-24 object-contain rounded-lg shrink-0"
-width={64} height={64} />
+                      width={64}
+                      height={64}
+                    />
                   ) : (
                     <div className="w-16 h-16 sm:w-24 sm:h-24 bg-slate-200 animate-pulse rounded-lg shrink-0" />
                   )}
                   <div className="flex-1 sm:flex-none text-left sm:text-center">
                     <p className="text-[11px] font-bold text-ink-950 sm:hidden">
-                      Verifikasi QR Tiket
+                      Verifikasi Arsip QR
                     </p>
                     <span className="font-mono text-[10px] font-bold tracking-wide text-ink-700 block uppercase leading-tight">
-                      Pindai Cek Status
+                      Verifikasi Arsip
                     </span>
                   </div>
                 </div>
@@ -912,7 +909,7 @@ width={64} height={64} />
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs sm:text-sm">
                 <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    Pelapor
+                    Personel / Pelapor
                   </dt>
                   <dd className="font-bold text-ink-950 mt-0.5 break-words">{displayName}</dd>
                 </div>
@@ -926,9 +923,9 @@ width={64} height={64} />
                 </div>
                 <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    Wilayah Kelurahan
+                    Wilayah Tugas
                   </dt>
-                  <dd className="font-bold text-ink-950 mt-0.5">{report.kelurahan}</dd>
+                  <dd className="font-bold text-ink-950 mt-0.5">{report.kelurahan || 'Kota Bandung'}</dd>
                 </div>
                 <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50/75 px-3.5 py-2.5 sm:px-4 sm:py-3">
                   <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">

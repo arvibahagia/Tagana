@@ -352,7 +352,7 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      kicker="Masuk Akun Warga"
+      kicker="Portal Internal TAGANA"
       title={
         <>
           Masuk ke{' '}
@@ -361,20 +361,20 @@ export function LoginPage() {
       }
       subtitle={
         turnstileCfg.enabled
-          ? 'Masuk ke akun Anda dengan verifikasi keamanan.'
-          : 'Masuk langsung ke akun Anda dengan aman.'
+          ? 'Masuk ke akun personel atau admin TAGANA dengan verifikasi keamanan.'
+          : 'Masuk langsung ke portal internal TAGANA Kota Bandung.'
       }
       sideTitle={
         <>
-          Masuk untuk memantau{' '}
-          <span className="text-mint-300">laporan Anda.</span>
+          Masuk untuk akses{' '}
+          <span className="text-mint-300">operasional TAGANA.</span>
         </>
       }
-      sideDescription="Laporkan kejadian di sekitar Anda, sertakan foto dan lokasi, lalu pantau proses penanganannya."
+      sideDescription="Portal khusus anggota dan admin TAGANA Kota Bandung untuk absensi piket, laporan lapangan, logistik, dan keuangan."
       features={[
-        'Buat laporan kejadian lengkap beserta titik patokan lokasi',
-        'Pelacakan status laporan & resi digital QR Code',
-        'Identitas pelapor dilindungi sesuai UU PDP',
+        'Absensi piket siaga biometrik & geofence Mako TAGANA',
+        'Laporan assessment, kegiatan, dan piket seluruh 30 Kecamatan',
+        'Akses khusus 5 peran resmi TAGANA Kota Bandung',
       ]}
     >
       <div className="space-y-4">

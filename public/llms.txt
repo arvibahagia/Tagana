@@ -1,17 +1,14 @@
 # TAGANA Kota Bandung
 
-> Portal Layanan Pengaduan Kebencanaan, Koordinasi Relawan, dan Sistem Absensi Taruna Siaga Bencana (TAGANA) Kota Bandung, Dinas Sosial, Jawa Barat.
+> Portal Operasional Kebencanaan, Koordinasi Relawan, Logistik, Bendahara, dan Sistem Absensi Taruna Siaga Bencana (TAGANA) Kota Bandung, Dinas Sosial, Jawa Barat.
 
-TAGANA Kota Bandung adalah platform layanan resmi Dinas Sosial Kota Bandung untuk menerima laporan kejadian bencana dan kedaruratan sosial, memantau status penanganan secara transparan, menyajikan informasi kesiapsiagaan publik, memetakan titik rawan bencana, serta mengelola absensi biometrik anggota TAGANA.
+TAGANA Kota Bandung adalah platform resmi Dinas Sosial Kota Bandung untuk memetakan titik rawan bencana di seluruh 30 Kecamatan Kota Bandung, menyajikan informasi kesiapsiagaan kebencanaan, serta mengelola operasional internal anggota TAGANA (absensi biometrik & geofence Mako, laporan assessment/kegiatan/piket, gudang logistik, dan keuangan bendahara).
 
 ## Halaman Utama
-- [Beranda](/): Ringkasan layanan pengaduan kebencanaan, alur akuntabilitas publik, statistik penanganan, dan peta sebaran laporan Kota Bandung.
-- [Buat Laporan](/buat-laporan): Formulir laporan kejadian bencana, evakuasi, dapur umum lapangan, dan bantuan sosial.
-- [Lacak Status](/lacak): Pelacakan progres penanganan laporan berdasarkan kode tiket resmi.
-- [Statistik Publik](/statistik): Data kinerja penanganan dan rekapitulasi laporan per wilayah dan kategori.
-- [Peta Rawan Bencana](/peta-rawan-bencana): Peta sebaran dan pemantauan titik rawan bencana wilayah Kota Bandung.
-- [Informasi Publik](/informasi): Pengumuman resmi, berita kegiatan, dan edukasi kesiapsiagaan warga.
-- [Panduan](/panduan): Panduan penggunaan layanan pengaduan, pelacakan tiket, dan absensi anggota.
-- [Darurat](/darurat): Daftar kontak layanan darurat dan posko siaga Kota Bandung.
-- [Tentang Kami](/tentang): Profil TAGANA Kota Bandung (Dinas Sosial).
-- [Kontak](/kontak): Informasi kontak dan lokasi Mako TAGANA Kota Bandung.
+- [Beranda](/): Ringkasan informasi kebencanaan, wilayah cakupan 30 Kecamatan Kota Bandung, dan jadwal piket siaga 24 jam Mako TAGANA.
+- [Peta Rawan Bencana](/peta-rawan-bencana): Peta sebaran dan pemantauan titik rawan bencana wilayah Kota Bandung (30 Kecamatan).
+- [Informasi Publik](/informasi-publik): Pengumuman resmi, berita kegiatan, dan edukasi kesiapsiagaan kebencanaan TAGANA Kota Bandung.
+- [Panduan](/panduan): Panduan operasional portal internal, absensi anggota, laporan lapangan, logistik, dan bendahara.
+- [Darurat](/darurat): Daftar kontak layanan darurat dan Mako TAGANA Kota Bandung.
+- [Tentang TAGANA](/tentang): Profil, tugas pokok, dan struktur TAGANA Kota Bandung (Dinas Sosial Kota Bandung).
+- [Kontak Darurat](/pusat-bantuan): Informasi kontak darurat dan lokasi Mako TAGANA Kota Bandung.

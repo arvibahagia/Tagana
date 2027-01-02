@@ -12,7 +12,7 @@ import {
   Kelurahan,
   PublicUser,
 } from '../types';
-import { OFFICIAL_LOGO_BANDUNG } from './LinmasLogo';
+import { OFFICIAL_LOGO_CREST } from './LinmasLogo';
 import { ModalPortal } from './ModalPortal';
 
 interface RecapPrintModalProps {
@@ -58,9 +58,8 @@ function getWibDateKey(iso: string): string {
   }).format(d);
 }
 
-function formatUnitLabel(unit?: string): string {
-  if (!unit || unit === 'Satgas Linmas Kecamatan') return 'Satgas Linmas Kecamatan';
-  return `Satlinmas Kel. ${unit}`;
+function formatUnitLabel(_unit?: string): string {
+  return 'TAGANA Kota Bandung';
 }
 
 function triggerBlobDownload(blob: Blob, filename: string) {
@@ -98,20 +97,17 @@ export function RecapPrintModal({
       : JENIS_KEGIATAN_LIST;
   const isSuperAdmin = user.role === 'super_admin';
   const lockedKelurahan = !isSuperAdmin ? user.kelurahan || '' : '';
-  const kelKey = KELURAHAN_LIST.find((k) => k === lockedKelurahan) as Kelurahan | undefined;
-  const activeSigner = isSuperAdmin
-    ? {
-        title: tteSettings.kecamatan.title || 'KETUA FK.TAGANA KOTA BANDUNG',
-        name: tteSettings.kecamatan.name || 'ROMLAH',
-        nip: tteSettings.kecamatan.nip ?? 'NIAT : 13.06.0421',
-      }
-    : {
-        title:
-          (kelKey && tteSettings.kelurahan[kelKey]?.title) ||
-          `Kasi. Pemerintahan Kel. ${lockedKelurahan}`,
-        name: (kelKey && tteSettings.kelurahan[kelKey]?.name) || user.namaLengkap,
-        nip: (kelKey && tteSettings.kelurahan[kelKey]?.nip) || `@${user.username}`,
-      };
+  const rawSigTitle = tteSettings.kecamatan.title || '';
+  const rawSigName = tteSettings.kecamatan.name || '';
+  const rawSigNip = tteSettings.kecamatan.nip || '';
+  const isLegacySig = /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+    `${rawSigTitle} ${rawSigName} ${rawSigNip}`
+  );
+  const activeSigner = {
+    title: !rawSigTitle || isLegacySig ? 'KETUA FK.TAGANA KOTA BANDUNG' : rawSigTitle,
+    name: !rawSigName || isLegacySig ? 'ROMLAH' : rawSigName,
+    nip: !rawSigNip || isLegacySig ? 'NIAT : 13.06.0421' : rawSigNip,
+  };
 
   const normalizeInitialUnit = () => {
     if (!isSuperAdmin) return lockedKelurahan || '';
@@ -210,20 +206,8 @@ export function RecapPrintModal({
 
   const scopeLabel = useMemo(() => {
     const memberSuffix = anggotaFilter !== 'Semua' ? ` · Personel: ${anggotaFilter}` : '';
-    if (!isSuperAdmin) {
-      return `Anggota Satlinmas Kelurahan ${lockedKelurahan || '-'}${memberSuffix}`;
-    }
-    if (effectiveUnitScope === 'Semua') {
-      return `Seluruh Anggota Satgas Linmas Kecamatan & Satlinmas 4 Kelurahan${memberSuffix}`;
-    }
-    if (effectiveUnitScope === 'Satgas Linmas Kecamatan') {
-      return `Anggota TAGANA Kota Bandung${memberSuffix}`;
-    }
-    if (effectiveUnitScope === 'Kelurahan') {
-      return `Seluruh Anggota Satlinmas Kelurahan (4 Wilayah)${memberSuffix}`;
-    }
-    return `Anggota Satlinmas Kelurahan ${effectiveUnitScope}${memberSuffix}`;
-  }, [isSuperAdmin, lockedKelurahan, effectiveUnitScope, anggotaFilter]);
+    return `Seluruh Anggota TAGANA Kota Bandung (30 Kecamatan)${memberSuffix}`;
+  }, [anggotaFilter]);
 
   const periodLabel = useMemo(() => {
     if (dateFrom && dateTo) return `${dateFrom} s/d ${dateTo}`;
@@ -244,13 +228,12 @@ export function RecapPrintModal({
       .format(new Date())
       .replace(/-/g, '');
     const prefix = type === 'kegiatan' ? 'REKAP-KEG' : 'REKAP-ABS';
-    const wil = isSuperAdmin ? 'KEC-MDL' : `KEL-${(lockedKelurahan || 'WIL').toUpperCase().replace(/\s+/g, '')}`;
-    return `${prefix}/${wil}/${stamp}`;
-  }, [type, isSuperAdmin, lockedKelurahan]);
+    return `${prefix}/TAGANA-BDG/${stamp}`;
+  }, [type]);
 
   const activityStats = useMemo(() => {
-    const kec = scopedActivities.filter((a) => a.unitTugas === 'Satgas Linmas Kecamatan').length;
-    const kel = scopedActivities.length - kec;
+    const kec = scopedActivities.length;
+    const kel = 0;
     const terpantau = scopedActivities.filter((a) => a.statusPantauan === 'Terpantau').length;
     const menunggu = scopedActivities.length - terpantau;
     return { total: scopedActivities.length, kec, kel, terpantau, menunggu };
@@ -293,10 +276,7 @@ export function RecapPrintModal({
     setDownloadStatus('');
     try {
       const safePrefix = type === 'kegiatan' ? 'Rekap-Kegiatan' : 'Rekap-Absensi';
-      const safeUnit = isSuperAdmin
-        ? effectiveUnitScope.replace(/\s+/g, '-')
-        : `Kel-${(lockedKelurahan || 'Wilayah').replace(/\s+/g, '-')}`;
-      const filename = `${safePrefix}-Linmas-${safeUnit}.pdf`;
+      const filename = `${safePrefix}-TAGANA-Kota-Bandung.pdf`;
       await downloadRecapPdf({
         type,
         user,
@@ -327,23 +307,23 @@ export function RecapPrintModal({
   const handleDownloadHtml = () => {
     const titleText =
       type === 'kegiatan'
-        ? 'REKAPITULASI LAPORAN KEGIATAN ANGGOTA'
-        : 'REKAPITULASI ABSENSI PIKET & NON SHIFT ANGGOTA';
+        ? 'REKAPITULASI LAPORAN KEGIATAN ANGGOTA TAGANA'
+        : 'REKAPITULASI ABSENSI PIKET ANGGOTA TAGANA';
 
-    const logoSrc = sanitizeMediaSrc(OFFICIAL_LOGO_BANDUNG);
+    const logoSrc = sanitizeMediaSrc(OFFICIAL_LOGO_CREST);
     const resolvedLogoSrc =
       logoSrc && logoSrc.startsWith('/') ? `${window.location.origin}${logoSrc}` : logoSrc;
     const logoImgHtml = resolvedLogoSrc
-      ? `<img src="${escapeHtml(resolvedLogoSrc)}" alt="Logo Pemerintah Kota Bandung" style="height:56px;width:auto;object-fit:contain;flex-shrink:0;" />`
+      ? `<img src="${escapeHtml(resolvedLogoSrc)}" alt="Logo TAGANA Kota Bandung" style="height:56px;width:auto;object-fit:contain;flex-shrink:0;" />`
       : '';
 
     const summaryCardsHtml =
       type === 'kegiatan'
         ? `
           <div class="stat"><div class="stat-label">Total Laporan</div><div class="stat-val">${activityStats.total}</div></div>
-          <div class="stat"><div class="stat-label">Satgas Kec.</div><div class="stat-val">${activityStats.kec}</div></div>
-          <div class="stat"><div class="stat-label">Satlinmas Kel.</div><div class="stat-val">${activityStats.kel}</div></div>
-          <div class="stat"><div class="stat-label">Terpantau / Menunggu</div><div class="stat-val">${activityStats.terpantau} / ${activityStats.menunggu}</div></div>
+          <div class="stat"><div class="stat-label">Terpantau / Diverifikasi</div><div class="stat-val" style="color:#065f46">${activityStats.terpantau}</div></div>
+          <div class="stat"><div class="stat-label">Menunggu Verifikasi</div><div class="stat-val" style="color:#b45309">${activityStats.menunggu}</div></div>
+          <div class="stat"><div class="stat-label">Cakupan Wilayah</div><div class="stat-val">30 Kecamatan</div></div>
         `
         : `
           <div class="stat"><div class="stat-label">Total Kehadiran</div><div class="stat-val">${attendanceStats.total}</div></div>
@@ -465,23 +445,23 @@ width={640} height={400} />`
     @page { size: A4 landscape; margin: 6mm; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #0f172a; background: #fff; font-size: 9.5px; }
-    .header { display: flex; align-items: center; gap: 10px; border-bottom: 2px double #0f172a; padding-bottom: 6px; margin-bottom: 7px; }
+    .header { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid #ea580c; padding-bottom: 6px; margin-bottom: 7px; }
     .kop { flex: 1; text-align: center; }
     .kop-top { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: #334155; }
-    .kop-main { font-size: 13px; font-weight: 800; color: #0f172a; margin: 1px 0; }
+    .kop-main { font-size: 13px; font-weight: 800; color: #07111f; margin: 1px 0; }
     .kop-addr { font-size: 8.5px; color: #475569; }
     .doc-title { text-align: center; margin: 6px 0 7px; }
-    .doc-title h1 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; }
-    .doc-title p { margin: 2px 0 0; font-size: 9.5px; color: #065f46; font-weight: 700; }
+    .doc-title h1 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: #07111f; }
+    .doc-title p { margin: 2px 0 0; font-size: 9.5px; color: #ea580c; font-weight: 700; }
     .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 8px; margin-bottom: 6px; font-size: 8.5px; }
-    .meta strong { color: #0f172a; }
+    .meta strong { color: #07111f; }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
     .stat { border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 7px; background: #fff; }
     .stat-label { font-size: 7.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
     .stat-val { font-size: 12px; font-weight: 800; margin-top: 1px; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 8.5px; }
     th, td { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top; text-align: left; }
-    th { background: #0f172a; color: #fff; font-size: 8.5px; font-weight: 700; }
+    th { background: #07111f; color: #fff; font-size: 8.5px; font-weight: 700; }
     tr { page-break-inside: avoid; }
     .center { text-align: center; }
     .mono { font-family: "Courier New", monospace; font-size: 8px; }
@@ -502,8 +482,8 @@ width={640} height={400} />`
   <div class="header">
     ${logoImgHtml}
     <div class="kop">
-      <div class="kop-top">PEMERINTAH KOTA BANDUNG · KECAMATAN MANDALAJATI</div>
-      <div class="kop-main">SATGAS LINMAS &amp; SATLINMAS KELURAHAN SE-KECAMATAN MANDALAJATI</div>
+      <div class="kop-top">PEMERINTAH KOTA BANDUNG · DINAS SOSIAL KOTA BANDUNG</div>
+      <div class="kop-main">TAGANA KOTA BANDUNG (TARUNA SIAGA BENCANA)</div>
       <div class="kop-addr">Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292 · Portal Resmi: TAGANA Kota Bandung</div>
     </div>
   </div>
@@ -514,7 +494,7 @@ width={640} height={400} />`
   <div class="meta">
     <div><strong>Nomor Dokumen:</strong> ${escapeHtml(docNumber)}</div>
     <div><strong>Periode Data:</strong> ${escapeHtml(periodLabel)}</div>
-    <div><strong>Dicetak Oleh:</strong> ${escapeHtml(user.namaLengkap)} (${isSuperAdmin ? 'Super Admin Kecamatan' : `Admin Kel. ${escapeHtml(lockedKelurahan)}`})</div>
+    <div><strong>Dicetak Oleh:</strong> ${escapeHtml(user.namaLengkap)} (${isSuperAdmin ? 'Super Admin TAGANA' : 'Admin TAGANA Kota Bandung'})</div>
     <div><strong>Waktu Cetak:</strong> ${escapeHtml(printedAtLabel)}</div>
   </div>
   <div class="stats">${summaryCardsHtml}</div>
@@ -524,10 +504,10 @@ width={640} height={400} />`
   </table>
   <div class="sigs">
     <div class="sig-box">
-      <div class="sig-title">Arsip Pelaporan Elektronik<br/>Sistem TAGANA Kota Bandung</div>
+      <div class="sig-title">Arsip Pelaporan Elektronik<br/>TAGANA Kota Bandung</div>
       <div class="sig-space"></div>
       <div class="sig-name">${escapeHtml(user.namaLengkap)}</div>
-      <div class="sig-nip">${isSuperAdmin ? 'Super Admin Kota Bandung' : `Admin Kelurahan ${escapeHtml(lockedKelurahan)}`}</div>
+      <div class="sig-nip">${isSuperAdmin ? 'Super Admin TAGANA Kota Bandung' : 'Admin TAGANA Kota Bandung'}</div>
     </div>
     <div class="sig-box right">${signatureRightHtml}</div>
   </div>
@@ -535,12 +515,9 @@ width={640} height={400} />`
 </html>`;
 
     const safePrefix = type === 'kegiatan' ? 'Rekap-Kegiatan' : 'Rekap-Absensi';
-    const safeUnit = isSuperAdmin
-      ? effectiveUnitScope.replace(/\s+/g, '-')
-      : `Kel-${(lockedKelurahan || 'Wilayah').replace(/\s+/g, '-')}`;
     triggerBlobDownload(
       new Blob([html], { type: 'text/html;charset=utf-8' }),
-      `${safePrefix}-Linmas-${safeUnit}.html`
+      `${safePrefix}-TAGANA-Kota-Bandung.html`
     );
     setDownloadStatus(
       `Dokumen HTML siap cetak berhasil diunduh (${
@@ -563,15 +540,13 @@ width={640} height={400} />`
         {/* Top Action Bar (Hidden when printing) */}
         <div className="no-print px-4 sm:px-6 py-4 bg-slate-950 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-400">
-              {isSuperAdmin
-                ? 'Cetak Rekap Kecamatan & 4 Kelurahan'
-                : `Cetak Rekap Khusus Kel. ${lockedKelurahan}`}
+            <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-orange-400">
+              Cetak Rekap TAGANA Kota Bandung (30 Kecamatan)
             </p>
             <h2 className="font-display font-bold text-sm sm:text-base truncate">
               {type === 'kegiatan'
-                ? 'Pratinjau Cetak Rekap Laporan Kegiatan Anggota'
-                : 'Pratinjau Cetak Rekap Absensi Piket & Non Shift'}
+                ? 'Pratinjau Cetak Rekap Laporan Kegiatan Anggota TAGANA'
+                : 'Pratinjau Cetak Rekap Absensi Piket Anggota TAGANA'}
             </h2>
           </div>
 
@@ -580,7 +555,7 @@ width={640} height={400} />`
               type="button"
               disabled={downloadingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-ink-950 bg-mint-400 hover:bg-mint-300 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               {downloadingPdf ? 'Membuat PDF...' : 'Unduh PDF (.PDF)'}
@@ -588,7 +563,7 @@ width={640} height={400} />`
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Cetak
@@ -616,32 +591,14 @@ width={640} height={400} />`
         <div className="no-print px-4 sm:px-6 py-3 bg-slate-100 border-b border-slate-200 space-y-2.5 shrink-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 mr-1">
-              <Filter className="w-3.5 h-3.5 text-emerald-800" />
+              <Filter className="w-3.5 h-3.5 text-orange-700" />
               Filter Rekap:
             </span>
 
-            {isSuperAdmin ? (
-              <select
-                value={unitScope}
-                onChange={(e) => setUnitScope(e.target.value)}
-                aria-label="Pilih Lingkup Satuan Rekap"
-                className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white text-slate-900"
-              >
-                <option value="Semua">Seluruh Anggota (Kecamatan &amp; 4 Kelurahan)</option>
-                <option value="Satgas Linmas Kecamatan">Satgas Linmas Kecamatan Saja</option>
-                <option value="Kelurahan">Semua Satlinmas Kelurahan (4 Wilayah)</option>
-                {KELURAHAN_LIST.map((k) => (
-                  <option key={k} value={k}>
-                    Satlinmas Kel. {k}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
-                <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                Terkunci: Satlinmas Kel. {lockedKelurahan || 'Belum Ditetapkan'}
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-xs font-bold text-orange-950">
+              <Lock className="w-3.5 h-3.5 text-orange-700" />
+              Satuan: TAGANA Kota Bandung
+            </span>
 
             <select
               value={anggotaFilter}
@@ -703,7 +660,7 @@ width={640} height={400} />`
                     type="checkbox"
                     checked={includePhotos}
                     onChange={(e) => setIncludePhotos(e.target.checked)}
-                    className="w-3.5 h-3.5 accent-emerald-700"
+                    className="w-3.5 h-3.5 accent-orange-600"
                   />
                   Sertakan Foto Kegiatan
                 </label>
@@ -718,7 +675,6 @@ width={640} height={400} />`
                   <option value="Semua">Semua Shift</option>
                   <option value="Pagi">Shift Pagi</option>
                   <option value="Malam">Shift Malam</option>
-                  <option value="Non Shift">Non Shift</option>
                 </select>
                 <select
                   value={ketepatanFilter}
@@ -753,7 +709,7 @@ width={640} height={400} />`
           </div>
 
           {downloadStatus && (
-            <div className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
+            <div className="px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-xs font-semibold text-orange-950">
               {downloadStatus}
             </div>
           )}
@@ -762,22 +718,20 @@ width={640} height={400} />`
         {/* Printable Document Body */}
         <div className="print-container p-5 sm:p-8 overflow-y-auto flex-1 space-y-5 bg-white">
           {/* Kop Surat Resmi */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b-2 border-slate-900 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b-2 border-orange-600 text-center sm:text-left">
             <img
-              src={OFFICIAL_LOGO_BANDUNG}
-              alt="Logo Pemerintah Kota Bandung"
+              src={OFFICIAL_LOGO_CREST}
+              alt="Logo TAGANA Kota Bandung"
               width={64}
-              height={55}
+              height={64}
               className="h-14 w-auto shrink-0 object-contain sm:h-16"
             />
             <div className="flex-1 text-center">
               <p className="text-[11px] font-bold tracking-widest uppercase text-slate-600">
-                PEMERINTAH KOTA BANDUNG · KECAMATAN MANDALAJATI
+                PEMERINTAH KOTA BANDUNG · DINAS SOSIAL KOTA BANDUNG
               </p>
               <h3 className="font-display text-base sm:text-lg font-extrabold text-slate-950 tracking-tight">
-                {isSuperAdmin
-                  ? 'SATGAS LINMAS KECAMATAN & SATLINMAS KELURAHAN'
-                  : `SATLINMAS KELURAHAN ${(lockedKelurahan || '').toUpperCase()}`}
+                TAGANA KOTA BANDUNG (TARUNA SIAGA BENCANA)
               </h3>
               <p className="text-[11px] text-slate-600 mt-0.5">
                 Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung, Jawa Barat 40292
@@ -789,10 +743,10 @@ width={640} height={400} />`
           <div className="text-center space-y-1">
             <h4 className="font-display text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-950">
               {type === 'kegiatan'
-                ? 'REKAPITULASI LAPORAN KEGIATAN ANGGOTA'
-                : 'REKAPITULASI ABSENSI PIKET & NON SHIFT ANGGOTA'}
+                ? 'REKAPITULASI LAPORAN KEGIATAN ANGGOTA TAGANA'
+                : 'REKAPITULASI ABSENSI PIKET ANGGOTA TAGANA'}
             </h4>
-            <p className="text-xs font-bold text-emerald-800">{scopeLabel}</p>
+            <p className="text-xs font-bold text-orange-700">{scopeLabel}</p>
           </div>
 
           {/* Metadata Box */}
@@ -808,7 +762,7 @@ width={640} height={400} />`
             <p>
               <span className="text-slate-500">Dicetak Oleh:</span>{' '}
               <strong className="text-slate-900">{user.namaLengkap}</strong> (
-              {isSuperAdmin ? 'Super Admin Kecamatan' : `Admin Kel. ${lockedKelurahan || 'Belum Ditetapkan'}`})
+              {isSuperAdmin ? 'Super Admin TAGANA' : 'Admin TAGANA Kota Bandung'})
             </p>
             <p>
               <span className="text-slate-500">Waktu Cetak:</span>{' '}
@@ -826,24 +780,21 @@ width={640} height={400} />`
                 </p>
               </div>
               <div className="p-3 rounded-xl border border-slate-200 bg-white">
-                <p className="text-[10px] font-bold uppercase text-slate-500">Satgas Kec.</p>
-                <p className="font-display text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
-                  {activityStats.kec}
-                </p>
-              </div>
-              <div className="p-3 rounded-xl border border-slate-200 bg-white">
-                <p className="text-[10px] font-bold uppercase text-slate-500">Satlinmas Kel.</p>
-                <p className="font-display text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
-                  {activityStats.kel}
-                </p>
-              </div>
-              <div className="p-3 rounded-xl border border-slate-200 bg-white">
-                <p className="text-[10px] font-bold uppercase text-slate-500">
-                  Terpantau / Menunggu
-                </p>
+                <p className="text-[10px] font-bold uppercase text-slate-500">Terpantau</p>
                 <p className="font-display text-xl font-extrabold text-emerald-800 tabular-nums mt-0.5">
-                  {activityStats.terpantau}{' '}
-                  <span className="text-sm font-bold text-amber-700">/ {activityStats.menunggu}</span>
+                  {activityStats.terpantau}
+                </p>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <p className="text-[10px] font-bold uppercase text-slate-500">Menunggu</p>
+                <p className="font-display text-xl font-extrabold text-amber-700 tabular-nums mt-0.5">
+                  {activityStats.menunggu}
+                </p>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-200 bg-white">
+                <p className="text-[10px] font-bold uppercase text-slate-500">Cakupan Wilayah</p>
+                <p className="font-display text-base font-extrabold text-slate-900 mt-1">
+                  30 Kecamatan
                 </p>
               </div>
             </div>
@@ -1056,7 +1007,7 @@ width={640} height={400} />
                             {rec.status}
                           </td>
                           <td className="px-3 py-2.5 text-slate-600 text-[11px]">
-                            {rec.catatan || '—'}
+                            {rec.catatan || '-'}
                           </td>
                         </tr>
                       );
@@ -1077,9 +1028,7 @@ width={640} height={400} />
                 {user.namaLengkap}
               </p>
               <p className="font-mono text-[11px] text-slate-600">
-                {isSuperAdmin
-                  ? 'Super Admin Kota Bandung'
-                  : `Admin Kelurahan ${lockedKelurahan}`}
+                {isSuperAdmin ? 'Super Admin TAGANA Kota Bandung' : 'Admin TAGANA Kota Bandung'}
               </p>
             </div>
 

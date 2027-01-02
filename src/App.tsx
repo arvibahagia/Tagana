@@ -275,7 +275,7 @@ function AppRoutes() {
         <Route path="/lacak" element={<Navigate to="/" replace />} />
         <Route path="/lacak/:ticketId" element={<Navigate to="/" replace />} />
         <Route path="/statistik" element={<Navigate to="/peta-rawan-bencana" replace />} />
-        <Route path="/dashboard" element={<UserDashboardPage />} />
+        <Route path="/dashboard" element={<Navigate to={user ? (user.role === 'super_admin' ? '/admin' : user.role === 'admin_bendahara' ? '/bendahara' : user.role === 'admin_laporan' || user.role === 'admin_kelurahan' ? '/laporan-anggota' : user.role === 'admin_logistik' ? '/logistik' : '/anggota') : '/masuk'} replace />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
         <Route path="/anggota" element={<TaganaAnggotaPage />} />
         <Route path="/laporan-anggota" element={<LaporanAnggotaDashboardPage />} />

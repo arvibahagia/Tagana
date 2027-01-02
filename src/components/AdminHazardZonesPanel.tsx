@@ -17,7 +17,7 @@ import { useConfirm } from './ConfirmProvider';
 export interface HazardZoneItem {
   id: string;
   name: string;
-  kelurahan: 'Jatihandap' | 'Pasir Impun' | 'Sindangjaya' | 'Karangpamulang';
+  kelurahan: string;
   hazardType: 'Tanah Longsor' | 'Banjir / Genangan' | 'Angin Kencang' | 'Kebakaran';
   riskLevel: 'Tinggi' | 'Sedang' | 'Rendah';
   lat: number;
@@ -27,11 +27,13 @@ export interface HazardZoneItem {
   mitigation: string;
 }
 
-const KELURAHAN_OPTIONS: HazardZoneItem['kelurahan'][] = [
-  'Jatihandap',
-  'Pasir Impun',
-  'Sindangjaya',
-  'Karangpamulang',
+const KECAMATAN_OPTIONS: string[] = [
+  'Andir', 'Antapani', 'Arcamanik', 'Astana Anyar', 'Babakan Ciparay',
+  'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
+  'Bojongloa Kidul', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
+  'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
+  'Kiaracondong', 'Lengkong', 'Mandalajati', 'Panyileukan', 'Rancasari',
+  'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung', 'Ujungberung',
 ];
 
 const HAZARD_TYPE_OPTIONS: HazardZoneItem['hazardType'][] = [
@@ -45,7 +47,7 @@ const RISK_LEVEL_OPTIONS: HazardZoneItem['riskLevel'][] = ['Tinggi', 'Sedang', '
 
 const EMPTY_FORM: Omit<HazardZoneItem, 'id'> = {
   name: '',
-  kelurahan: 'Jatihandap',
+  kelurahan: 'Rancasari',
   hazardType: 'Tanah Longsor',
   riskLevel: 'Sedang',
   lat: -6.961661,
@@ -317,15 +319,15 @@ export const AdminHazardZonesPanel: React.FC<{ isSuperAdmin?: boolean }> = ({
             </label>
 
             <label className="block text-[11px] font-bold text-slate-700">
-              Kelurahan
+              Kecamatan (Kota Bandung)
               <select
                 value={form.kelurahan}
                 onChange={(e) =>
-                  setForm((p) => ({ ...p, kelurahan: e.target.value as HazardZoneItem['kelurahan'] }))
+                  setForm((p) => ({ ...p, kelurahan: e.target.value }))
                 }
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
               >
-                {KELURAHAN_OPTIONS.map((k) => (
+                {KECAMATAN_OPTIONS.map((k) => (
                   <option key={k} value={k}>
                     {k}
                   </option>
@@ -455,9 +457,9 @@ export const AdminHazardZonesPanel: React.FC<{ isSuperAdmin?: boolean }> = ({
         </form>
       )}
 
-      {/* Filter kelurahan */}
+      {/* Filter kecamatan */}
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        {['Semua', ...KELURAHAN_OPTIONS].map((kel) => (
+        {['Semua', ...Array.from(new Set(zones.map((z) => z.kelurahan).filter(Boolean))).sort()].map((kel) => (
           <button
             key={kel}
             type="button"

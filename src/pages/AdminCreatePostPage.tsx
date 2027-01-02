@@ -234,7 +234,7 @@ export function AdminCreatePostPage() {
                 type="text"
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
-                placeholder="Kebencanaan, Trantibum, Mandalajati"
+                placeholder="Kebencanaan, TAGANA, Kota Bandung"
                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-700"
               />
             </div>

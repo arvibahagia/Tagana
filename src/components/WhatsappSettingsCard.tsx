@@ -191,7 +191,7 @@ export function WhatsappSettingsCard() {
         configured: res.configured,
         activeForPublic: res.activeForPublic,
       });
-      setMsg('API Key dihapus. Kolom No. WhatsApp otomatis disembunyikan dari form laporan masyarakat.');
+      setMsg('API Key dihapus. Pengiriman notifikasi WhatsApp otomatis dinonaktifkan.');
     } catch (e) {
       setErr((e as Error).message || 'Gagal menghapus API Key.');
     } finally {
@@ -246,10 +246,10 @@ export function WhatsappSettingsCard() {
           </span>
           <div>
             <h3 className="text-sm font-extrabold text-ink-900">
-              Pengaturan WhatsApp API (Update Resi Otomatis)
+              Pengaturan WhatsApp API (Notifikasi Internal TAGANA)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Jika diaktifkan dan API Key terisi, kolom <strong>No. WhatsApp</strong> otomatis muncul di form laporan masyarakat dan pelapor menerima update resi/status langsung via WhatsApp.
+              Jika diaktifkan dan API Key terisi, sistem otomatis mengirim notifikasi operasional dan penerusan laporan anggota TAGANA Kota Bandung melalui WhatsApp.
             </p>
           </div>
         </div>
@@ -260,7 +260,7 @@ export function WhatsappSettingsCard() {
               : 'bg-slate-100 text-slate-600 border-slate-200'
           }`}
         >
-          {meta.activeForPublic ? 'Aktif di Form Publik' : 'Nonaktif / Tersembunyi'}
+          {meta.activeForPublic ? 'Aktif Terhubung' : 'Nonaktif / Tersembunyi'}
         </span>
       </div>
 
@@ -278,9 +278,9 @@ export function WhatsappSettingsCard() {
 
       <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer">
         <div>
-          <p className="text-xs font-bold text-ink-900">Aktifkan Fitur Update Resi via WhatsApp</p>
+          <p className="text-xs font-bold text-ink-900">Aktifkan Notifikasi Operasional via WhatsApp</p>
           <p className="text-[11px] text-slate-500">
-            Matikan untuk menyembunyikan kolom No. WhatsApp di form laporan masyarakat.
+            Matikan jika pengiriman pesan otomatis melalui WhatsApp Gateway sedang tidak digunakan.
           </p>
         </div>
         <input
@@ -368,12 +368,11 @@ export function WhatsappSettingsCard() {
         <label className="flex items-start justify-between gap-3 cursor-pointer">
           <div>
             <p className="text-xs font-bold text-ink-900">
-              Penerusan Otomatis ke Grup WhatsApp
+              Penerusan Otomatis ke Grup WhatsApp TAGANA
             </p>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Laporan kegiatan &amp; temuan kejadian anggota otomatis diteruskan ke Grup WA yang sesuai:
-              Satgas Linmas ke <strong>Semuanya &amp; Kecamatan</strong>, anggota kelurahan ke{' '}
-              <strong>Grup Kelurahan &amp; Semuanya</strong>.
+              Laporan assessment, kegiatan, dan piket anggota TAGANA Kota Bandung otomatis diteruskan ke{' '}
+              <strong>Grup WA Gabungan</strong> dan <strong>Grup WA Mako TAGANA</strong>.
             </p>
           </div>
           <input
@@ -400,7 +399,7 @@ export function WhatsappSettingsCard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label className="block space-y-1">
             <span className="text-[11px] font-bold text-slate-600">
-              ID Grup WA Semuanya (Gabungan)
+              ID Grup WA Gabungan TAGANA Kota Bandung
             </span>
             <input
               value={groupSemuanya}
@@ -411,7 +410,7 @@ export function WhatsappSettingsCard() {
           </label>
           <label className="block space-y-1">
             <span className="text-[11px] font-bold text-slate-600">
-              ID Grup WA Satgas Linmas (Kecamatan)
+              ID Grup WA Mako TAGANA (Posko Utama)
             </span>
             <input
               value={groupKecamatan}
@@ -420,21 +419,6 @@ export function WhatsappSettingsCard() {
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"
             />
           </label>
-          {KELURAHAN_NAMES.map((kel) => (
-            <label key={kel} className="block space-y-1">
-              <span className="text-[11px] font-bold text-slate-600">
-                ID Grup WA Kel. {kel}
-              </span>
-              <input
-                value={groupKelurahan[kel] || ''}
-                onChange={(e) =>
-                  setGroupKelurahan((prev) => ({ ...prev, [kel]: e.target.value }))
-                }
-                placeholder="120363xxxxxxxxx@g.us"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"
-              />
-            </label>
-          ))}
         </div>
       </div>
 
