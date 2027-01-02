@@ -2578,11 +2578,12 @@ html[data-a11y-focus='strong'] :focus-visible {
 @media screen {
   html[data-color-mode='dark'] {
     color-scheme: dark;
+    background-color: #060d18 !important;
   }
 
   html[data-color-mode='dark'] body,
   html[data-color-mode='dark'] .theme-page-bg {
-    background-color: #07110e !important;
+    background-color: #060d18 !important;
     background-image: none !important;
     color: #e2e8f0;
   }
@@ -2622,9 +2623,9 @@ html[data-a11y-focus='strong'] :focus-visible {
     background-color: #14171c !important;
   }
 
-  /* Ensure .page-canvas (used by all dashboards) matches dark theme surface instead of staying light */
+  /* Ensure .page-canvas (used by all dashboards) matches dark TAGANA Navy surface */
   html[data-color-mode='dark'] .page-canvas {
-    background-color: #07110e !important;
+    background-color: #060d18 !important;
     background-image: none !important;
     color: #e2e8f0;
   }
@@ -2650,11 +2651,11 @@ html[data-a11y-focus='strong'] :focus-visible {
     background-color: #14171c !important;
   }
   html[data-color-mode='dark'] .page-canvas::before {
-    opacity: 0.16;
+    opacity: 0.14;
     background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
   }
 
-  /* Keep print preview containers in official civic palette regardless of active holiday theme */
+  /* Keep print preview containers in official civic palette regardless of active theme */
   .print-container,
   #kta-print-sheet {
     --color-ink-950: #07111f;
@@ -2669,11 +2670,11 @@ html[data-a11y-focus='strong'] :focus-visible {
   }
 
   html[data-color-mode='dark'] {
-    --dark-surface: #0d1d18;
-    --dark-surface-subtle: #0a1713;
-    --dark-surface-elevated: #132822;
-    --dark-surface-strong: #1a352d;
-    --dark-accent-tint: rgba(16, 185, 129, 0.14);
+    --dark-surface: #0f1d31;
+    --dark-surface-subtle: #0b1626;
+    --dark-surface-elevated: #15263f;
+    --dark-surface-strong: #1d3250;
+    --dark-accent-tint: rgba(234, 88, 12, 0.16);
   }
   html[data-color-mode='dark'][data-theme='kemerdekaan'] {
     --dark-surface: #261013;
@@ -3114,6 +3115,12 @@ html[data-a11y-focus='strong'] :focus-visible {
     color: #f8fafc !important;
   }
 
+  html[data-color-mode='dark'] select option,
+  html[data-color-mode='dark'] select optgroup {
+    background-color: #0f1d31 !important;
+    color: #f8fafc !important;
+  }
+
   html[data-color-mode='dark'][data-theme='linmas-mendagri'] .field,
   html[data-color-mode='dark'][data-theme='linmas-mendagri'] input:not([type='checkbox']):not([type='radio']):not([type='range']),
   html[data-color-mode='dark'][data-theme='linmas-mendagri'] select,
@@ -3124,7 +3131,7 @@ html[data-a11y-focus='strong'] :focus-visible {
   html[data-color-mode='dark'] .field::placeholder,
   html[data-color-mode='dark'] input::placeholder,
   html[data-color-mode='dark'] textarea::placeholder {
-    color: #b6c4d4 !important;
+    color: #94a3b8 !important;
   }
 
   html[data-color-mode='dark'] .field-label {
@@ -3135,9 +3142,9 @@ html[data-a11y-focus='strong'] :focus-visible {
     background-color: rgba(255, 255, 255, 0.05);
   }
 
-  /* Ensure chat panels keep dark surface & high-contrast text in dark mode (R-25, R-34) */
+  /* Ensure chat panels keep dark TAGANA Navy surface & high-contrast text in dark mode */
   html[data-color-mode='dark'] .bg-chat-dots {
-    background-color: #0d1512 !important;
+    background-color: #0b1626 !important;
     background-image: none !important;
     color: #f1f5f9 !important;
   }
@@ -3150,6 +3157,19 @@ html[data-a11y-focus='strong'] :focus-visible {
   html[data-color-mode='dark'] .bg-chat-dots .text-slate-500,
   html[data-color-mode='dark'] .bg-chat-dots .text-slate-600 {
     color: #cbd5e1 !important;
+  }
+
+  /* Ensure gray utility surfaces also flip cleanly on desktop & mobile dark mode */
+  html[data-color-mode='dark'] .bg-gray-50:not(.print-container *):not(#kta-print-sheet *),
+  html[data-color-mode='dark'] .bg-gray-100:not(.print-container *):not(#kta-print-sheet *) {
+    background-color: var(--dark-surface-subtle) !important;
+  }
+  html[data-color-mode='dark'] .bg-gray-200:not(.print-container *):not(#kta-print-sheet *) {
+    background-color: var(--dark-surface-elevated) !important;
+  }
+  html[data-color-mode='dark'] .bg-white\/98:not(.print-container *):not(#kta-print-sheet *),
+  html[data-color-mode='dark'] .bg-white\/40:not(.print-container *):not(#kta-print-sheet *) {
+    background-color: var(--dark-surface) !important;
   }
 
   /* High Contrast Mode */
@@ -3190,7 +3210,7 @@ html[data-color-mode='dark'] textarea:focus-visible,
 html[data-color-mode='dark'] [role='button']:focus-visible,
 html[data-color-mode='dark'] [role='tab']:focus-visible,
 html[data-color-mode='dark'] [tabindex]:not([tabindex='-1']):focus-visible {
-  outline: 2px solid #6ee7b7 !important;
+  outline: 2px solid #fb923c !important;
   outline-offset: 2px !important;
 }
 

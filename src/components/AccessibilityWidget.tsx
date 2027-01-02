@@ -153,7 +153,7 @@ export function AccessibilityWidget() {
                     onClick={() => setColorMode('light')}
                     className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
                       settings.colorMode === 'light'
-                        ? 'border-emerald-700 bg-emerald-700 text-white'
+                        ? 'border-orange-500 bg-orange-600 text-white'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -166,7 +166,7 @@ export function AccessibilityWidget() {
                     onClick={() => setColorMode('dark')}
                     className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
                       settings.colorMode === 'dark'
-                        ? 'border-emerald-700 bg-emerald-700 text-white'
+                        ? 'border-orange-500 bg-orange-600 text-white'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >

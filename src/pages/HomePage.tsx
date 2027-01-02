@@ -139,7 +139,6 @@ export function HomePage() {
   const { user, subscribeWsEvent } = useAuth();
   const { siteConfig } = usePublicSiteConfig();
   const navigate = useNavigate();
-  const [quickTicket, setQuickTicket] = useState('');
   const [stats, setStats] = useState<ReportStats | null>(null);
   const [mapReports, setMapReports] = useState<Report[]>([]);
   const [shouldLoadMap, setShouldLoadMap] = useState(false);
@@ -430,66 +429,32 @@ export function HomePage() {
                   </div>
                 </div>
 
-                {/* Direct ticket lookup form */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const cleaned = quickTicket.trim().toUpperCase();
-                    navigate(cleaned ? `/cek-status/${encodeURIComponent(cleaned)}` : '/cek-status');
-                  }}
-                  className="space-y-2 border-b border-white/10 px-5 py-3"
-                >
-                  <label
-                    htmlFor="hero-quick-ticket"
-                    className="block font-mono text-[10px] font-semibold tracking-[0.14em] text-slate-300 uppercase"
-                  >
-                    Cek Nomor Tiket Cepat
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="hero-quick-ticket"
-                      type="text"
-                      value={quickTicket}
-                      onChange={(e) => setQuickTicket(e.target.value)}
-                      placeholder="Contoh: SMJ-2026-0001"
-                      className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-white/15 bg-white/[0.08] px-3 py-1.5 font-mono text-xs text-white uppercase placeholder:font-sans placeholder:text-slate-400 placeholder:normal-case focus:border-mint-400 focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-mint-400 px-3.5 py-1.5 text-xs font-bold text-ink-950 transition-colors hover:bg-mint-300"
-                    >
-                      <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                      Lacak
-                    </button>
-                  </div>
-                </form>
-
                 {/* Desktop quick destinations */}
-                <div className="grid grid-cols-2 gap-1.5 p-3">
+                <div className="grid grid-cols-2 gap-2 p-3.5">
                   <Link
                     to="/peta-rawan-bencana"
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-mint-400/40 hover:bg-white/[0.09] hover:text-white"
+                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-semibold text-slate-200 transition-colors hover:border-orange-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
-                    <MapIcon className="h-3.5 w-3.5 shrink-0 text-mint-300" aria-hidden="true" />
+                    <MapIcon className="h-3.5 w-3.5 shrink-0 text-orange-300" aria-hidden="true" />
                     <span className="truncate">Peta Bencana</span>
                   </Link>
                   <Link
                     to="/darurat"
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-rose-400/40 hover:bg-white/[0.09] hover:text-white"
+                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-semibold text-slate-200 transition-colors hover:border-rose-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
                     <PhoneCall className="h-3.5 w-3.5 shrink-0 text-rose-300" aria-hidden="true" />
                     <span className="truncate">Nomor Darurat</span>
                   </Link>
                   <Link
                     to="/absensi"
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-amber-400/40 hover:bg-white/[0.09] hover:text-white"
+                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-semibold text-slate-200 transition-colors hover:border-amber-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
                     <UserCheck className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
                     <span className="truncate">Absensi Piket</span>
                   </Link>
                   <Link
                     to="/panduan"
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[11px] font-semibold text-slate-200 transition-colors hover:border-mint-400/40 hover:bg-white/[0.09] hover:text-white"
+                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-semibold text-slate-200 transition-colors hover:border-sky-400/40 hover:bg-white/[0.09] hover:text-white"
                   >
                     <BookOpen className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
                     <span className="truncate">Panduan Petugas</span>
@@ -499,32 +464,45 @@ export function HomePage() {
             </aside>
           </div>
 
-          {/* Operational facts */}
+          {/* Operational facts: Piket Siaga (kiri) & Wilayah Cakupan (kanan) */}
           {isSectionVisible(siteConfig, 'home.factsStrip') && (
-          <div
-            className="relative mt-12 grid grid-cols-2 gap-y-6 border-t border-white/25 pt-7 lg:mt-16 lg:pt-8"
-          >
-            {[
-              { icon: Clock, title: 'Piket Siaga', value: '24 Jam' },
-              { icon: MapPin, title: 'Wilayah Cakupan', value: '30 Kecamatan' },
-            ].map(({ icon: Icon, title, value }, index) => (
-              <div
-                key={title}
-                className={`flex items-center gap-3 px-1 lg:gap-4 ${
-                  index !== 0 ? 'border-l border-white/25 pl-4 sm:pl-6 lg:pl-8' : ''
-                }`}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] text-mint-300 lg:h-11 lg:w-11">
-                  <Icon className="h-4 w-4 lg:h-5 lg:w-5" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-medium tracking-wide text-emerald-100/80 uppercase lg:text-[11px]">
-                    {title}
-                  </p>
-                  <p className="text-sm font-bold text-white lg:text-base">{value}</p>
+          <div className="relative mt-10 border-t border-white/15 pt-7 lg:mt-14 lg:pt-8">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:gap-5">
+              {[
+                {
+                  icon: Clock,
+                  title: 'Piket Siaga',
+                  value: '24 Jam',
+                  desc: 'Siaga Mako Rancasari · 2 Shift (Pagi & Malam)',
+                },
+                {
+                  icon: MapPin,
+                  title: 'Wilayah Cakupan',
+                  value: '30 Kecamatan',
+                  desc: 'Jangkauan operasional penuh se-Kota Bandung',
+                },
+              ].map(({ icon: Icon, title, value, desc }) => (
+                <div
+                  key={title}
+                  className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-4 backdrop-blur-sm transition-colors hover:border-orange-400/40 hover:bg-white/[0.09] sm:px-5 lg:gap-5 lg:px-6 lg:py-5"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-400/35 bg-orange-500/15 text-orange-300 lg:h-12 lg:w-12">
+                    <Icon className="h-5 w-5 lg:h-6 lg:w-6" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-orange-300/90 uppercase lg:text-[11px]">
+                      {title}
+                    </p>
+                    <p className="font-display mt-0.5 text-lg font-extrabold tracking-tight text-white lg:text-2xl">
+                      {value}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-slate-300 lg:text-[13px]">
+                      {desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
           )}
         </div>
