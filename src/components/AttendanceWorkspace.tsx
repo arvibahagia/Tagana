@@ -2751,7 +2751,7 @@ width={64} height={64} />
               <h2 className="font-display text-lg font-bold text-slate-900">
                 {isAnggota
                   ? 'Log Kehadiran Piket Saya'
-                  : 'Log Kehadiran Piket Kecamatan & Kelurahan'}
+                  : 'Log Kehadiran Piket TAGANA Kota Bandung'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isAnggota
@@ -3299,22 +3299,10 @@ width={48} height={48} />
                     <tbody>
                       {activeSchedule.members.map((member) => (
                         <tr key={member.no} className="border-b last:border-b-0 border-slate-300">
-                          <td
-                            className={`px-2.5 py-2 border-r border-slate-300 text-center font-mono font-semibold ${
-                              member.pppkPw
-                                ? 'bg-slate-300 text-slate-950'
-                                : 'bg-white text-slate-700'
-                            }`}
-                          >
+                          <td className="px-2.5 py-2 border-r border-slate-300 text-center font-mono font-semibold bg-white text-slate-700">
                             {member.no}
                           </td>
-                          <td
-                            className={`px-3 py-2 border-r border-slate-300 font-bold whitespace-nowrap sticky left-0 z-10 ${
-                              member.pppkPw
-                                ? 'bg-slate-300 text-slate-950'
-                                : 'bg-white text-slate-900'
-                            }`}
-                          >
+                          <td className="px-3 py-2 border-r border-slate-300 font-bold whitespace-nowrap sticky left-0 z-10 bg-white text-slate-900">
                             {member.nama}
                           </td>
                           {Array.from({ length: totalDaysActive }, (_, idx) => {
@@ -3377,10 +3365,6 @@ width={48} height={48} />
                           </div>
                         );
                       })}
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-10 h-5 rounded border border-slate-400 bg-slate-300 shrink-0" />
-                        <span className="font-semibold text-slate-800">PPPK PW</span>
-                      </div>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 space-y-1">
                       {activeSchedule.note ? (
