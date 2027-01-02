@@ -1,25 +1,31 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import QRCode from 'qrcode';
 import {
   AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
+  Download,
+  Loader2,
   Minus,
   PackageCheck,
   Plus,
+  Printer,
   QrCode,
   RefreshCw,
+  ScanBarcode,
   Search,
   ShieldAlert,
   ShoppingCart,
   Trash2,
   Truck,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, getDashboardRouteForRole } from '../lib/api';
 import { KECAMATAN_BANDUNG_LIST } from '../types';
-import QrScannerModal from '../components/QrScannerModal';
+import QrScannerModal, { type ScanFeedback } from '../components/QrScannerModal';
 
 interface LogisticsItem {
   id: string;
@@ -59,6 +65,60 @@ interface LogisticsResponse {
 interface CartLine {
   item: LogisticsItem;
   qty: number;
+}
+
+interface LookupResponse {
+  found: boolean;
+  source: 'inventory' | 'openfoodfacts' | 'none';
+  barcode: string;
+  name?: string;
+  brand?: string;
+  category?: string;
+  unit?: string;
+  stock?: number;
+  expiryDate?: string;
+  location?: string;
+  imageUrl?: string;
+  item?: LogisticsItem;
+}
+
+function parseScannedPayload(raw: string): { barcode: string; name?: string; category?: string } {
+  const clean = String(raw || '').trim();
+  if (!clean) return { barcode: '' };
+  if (clean.startsWith('{') && clean.endsWith('}')) {
+    try {
+      const obj = JSON.parse(clean) as {
+        barcode?: string;
+        code?: string;
+        kode?: string;
+        name?: string;
+        nama?: string;
+        category?: string;
+        kategori?: string;
+      };
+      const code = String(obj.barcode || obj.code || obj.kode || '').trim().toUpperCase();
+      if (code) {
+        return {
+          barcode: code,
+          name: String(obj.name || obj.nama || '').trim() || undefined,
+          category: String(obj.category || obj.kategori || '').trim() || undefined,
+        };
+      }
+    } catch {
+      // fall through
+    }
+  }
+  if (clean.includes('|')) {
+    const parts = clean.split('|').map((p) => p.trim());
+    if (parts[0]) {
+      return {
+        barcode: parts[0].toUpperCase(),
+        name: parts[1] || undefined,
+        category: parts[2] || undefined,
+      };
+    }
+  }
+  return { barcode: clean.toUpperCase() };
 }
 
 const CATEGORIES = ['Pangan', 'Sandang & Hygiene', 'Shelter', 'Medis', 'Peralatan SAR', 'Lainnya'];
@@ -104,8 +164,13 @@ export function LogistikDashboardPage() {
   const [notice, setNotice] = useState('');
   const [activeTab, setActiveTab] = useState<'dorong' | 'input' | 'stok' | 'riwayat'>('dorong');
 
-  // Scanner modal target
+  // Scanner modal target & POS feedback
   const [scannerMode, setScannerMode] = useState<'dorong' | 'input' | null>(null);
+  const [lastScanFeedback, setLastScanFeedback] = useState<ScanFeedback | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [qrLabelItem, setQrLabelItem] = useState<LogisticsItem | null>(null);
+  const [qrLabelDataUrl, setQrLabelDataUrl] = useState('');
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   // Dorong Logistik (POS keluar)
   const [scanInput, setScanInput] = useState('');
@@ -150,59 +215,251 @@ export function LogistikDashboardPage() {
     }
   }, [user, canAccess, loadData]);
 
-  const addCodeToCart = useCallback(
-    (rawCode: string) => {
-      const code = String(rawCode || '').trim().toUpperCase();
-      if (!code || !data) return;
-      setError('');
-      const found = data.items.find((it) => it.barcode.toUpperCase() === code);
-      if (!found) {
-        setError(`Kode "${code}" tidak ditemukan di inventaris. Tambahkan dulu di tab Input Barang.`);
-        return;
+  // Generate printable QR code image when user opens QR Label modal
+  useEffect(() => {
+    if (!qrLabelItem) {
+      setQrLabelDataUrl('');
+      return;
+    }
+    const payload = JSON.stringify({
+      barcode: qrLabelItem.barcode,
+      name: qrLabelItem.name,
+      category: qrLabelItem.category,
+    });
+    void QRCode.toDataURL(payload, {
+      width: 360,
+      margin: 2,
+      color: { dark: '#07111f', light: '#ffffff' },
+    })
+      .then((url) => setQrLabelDataUrl(url))
+      .catch(() => setQrLabelDataUrl(''));
+  }, [qrLabelItem]);
+
+  const jumpToRegisterItem = useCallback(
+    (barcode: string, name?: string, category?: string) => {
+      setScannerMode(null);
+      setActiveTab('input');
+      setNewBarcode(barcode.toUpperCase());
+      if (name) setNewName(name);
+      if (category && CATEGORIES.includes(category)) setNewCategory(category);
+      setNotice(
+        name
+          ? `Kode "${barcode}" & nama "${name}" siap didaftarkan ke gudang.`
+          : `Kode "${barcode}" siap didaftarkan. Silakan lengkapi nama barang.`
+      );
+      setTimeout(() => nameInputRef.current?.focus(), 120);
+    },
+    []
+  );
+
+  const lookupBarcodeProduct = useCallback(
+    async (
+      rawCode: string,
+      target: 'dorong' | 'input'
+    ): Promise<LookupResponse | null> => {
+      const parsed = parseScannedPayload(rawCode);
+      if (!parsed.barcode) return null;
+
+      // 1. Cek payload QR terstruktur (JSON / KODE|NAMA) lebih dulu jika belum ada di gudang
+      const localExisting = data?.items.find(
+        (it) => it.barcode.toUpperCase() === parsed.barcode.toUpperCase()
+      );
+      if (localExisting) {
+        return {
+          found: true,
+          source: 'inventory',
+          barcode: localExisting.barcode,
+          name: localExisting.name,
+          category: localExisting.category,
+          unit: localExisting.unit,
+          stock: localExisting.stock,
+          expiryDate: localExisting.expiryDate || '',
+          location: localExisting.location || '',
+          item: localExisting,
+        };
       }
-      if (found.stock <= 0) {
-        setError(`Stok "${found.name}" sudah habis (0 ${found.unit}).`);
-        return;
+
+      if (target === 'input') {
+        setLookupLoading(true);
       }
-      setCart((prev) => {
-        const idx = prev.findIndex((c) => c.item.id === found.id);
-        if (idx >= 0) {
-          const next = [...prev];
-          const nextQty = Math.min(found.stock, next[idx].qty + 1);
-          next[idx] = { ...next[idx], qty: nextQty };
-          return next;
-        }
-        return [...prev, { item: found, qty: 1 }];
+      setLastScanFeedback({
+        code: parsed.barcode,
+        name: parsed.name,
+        status: 'lookup',
+        detail: 'Mencari nama produk dari katalog...',
       });
-      setNotice(`Ditambahkan: ${found.name} (${found.barcode})`);
-      setScanInput('');
+
+      try {
+        const res = await apiFetch<LookupResponse>(
+          `/api/logistik/lookup/${encodeURIComponent(parsed.barcode)}`
+        );
+        if (res.found && res.name) {
+          return res;
+        }
+        if (parsed.name) {
+          return {
+            found: true,
+            source: 'openfoodfacts',
+            barcode: parsed.barcode,
+            name: parsed.name,
+            category: parsed.category || 'Pangan',
+          };
+        }
+        return res;
+      } catch {
+        if (parsed.name) {
+          return {
+            found: true,
+            source: 'openfoodfacts',
+            barcode: parsed.barcode,
+            name: parsed.name,
+            category: parsed.category || 'Pangan',
+          };
+        }
+        return { found: false, source: 'none', barcode: parsed.barcode };
+      } finally {
+        if (target === 'input') {
+          setLookupLoading(false);
+        }
+      }
     },
     [data]
   );
 
+  const addCodeToCart = useCallback(
+    async (rawCode: string) => {
+      const parsed = parseScannedPayload(rawCode);
+      const code = parsed.barcode;
+      if (!code || !data) return;
+      setError('');
+
+      const found = data.items.find((it) => it.barcode.toUpperCase() === code);
+      if (!found) {
+        // Lookup nama produk dari katalog publik agar petugas tahu barang apa yang di-scan
+        const lookup = await lookupBarcodeProduct(rawCode, 'dorong');
+        if (lookup?.found && lookup.name) {
+          setLastScanFeedback({
+            code,
+            name: lookup.name,
+            status: 'not_found',
+            detail: 'Produk ditemukan di katalog, belum terdaftar di gudang.',
+            actionLabel: 'Daftarkan Barang Ini',
+            onAction: () => jumpToRegisterItem(code, lookup.name, lookup.category),
+          });
+          setError(
+            `Produk "${lookup.name}" (${code}) belum ada di stok gudang. Klik tab Input Data Barang untuk mendaftarkan.`
+          );
+        } else {
+          setLastScanFeedback({
+            code,
+            status: 'not_found',
+            detail: 'Belum terdaftar di inventaris gudang.',
+            actionLabel: 'Daftarkan Baru',
+            onAction: () => jumpToRegisterItem(code),
+          });
+          setError(`Kode "${code}" tidak ditemukan di inventaris. Tambahkan dulu di tab Input Barang.`);
+        }
+        return;
+      }
+
+      if (found.stock <= 0) {
+        setLastScanFeedback({
+          code: found.barcode,
+          name: found.name,
+          status: 'not_found',
+          detail: `Stok habis (0 ${found.unit}).`,
+        });
+        setError(`Stok "${found.name}" sudah habis (0 ${found.unit}).`);
+        return;
+      }
+
+      let nextQtyInCart = 1;
+      setCart((prev) => {
+        const idx = prev.findIndex((c) => c.item.id === found.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          nextQtyInCart = Math.min(found.stock, next[idx].qty + 1);
+          next[idx] = { ...next[idx], qty: nextQtyInCart };
+          return next;
+        }
+        return [...prev, { item: found, qty: 1 }];
+      });
+
+      const exp = getExpiryStatus(found.expiryDate);
+      const expNote =
+        exp.kind === 'expired'
+          ? ' · PERINGATAN: KADALUWARSA'
+          : exp.kind === 'soon'
+            ? ` · ${exp.label}`
+            : '';
+
+      setLastScanFeedback({
+        code: found.barcode,
+        name: found.name,
+        status: 'added',
+        detail: `Masuk keranjang (x${nextQtyInCart}) · Sisa stok ${found.stock} ${found.unit}${expNote}`,
+      });
+      setNotice(`Ditambahkan: ${found.name} (${found.barcode})`);
+      setScanInput('');
+    },
+    [data, lookupBarcodeProduct, jumpToRegisterItem]
+  );
+
   const handleScanResult = useCallback(
-    (code: string) => {
+    async (rawCode: string) => {
       const mode = scannerMode;
-      setScannerMode(null);
       if (mode === 'dorong') {
-        addCodeToCart(code);
-      } else if (mode === 'input') {
-        setNewBarcode(code.toUpperCase());
-        const existing = data?.items.find((it) => it.barcode.toUpperCase() === code.toUpperCase());
-        if (existing) {
+        await addCodeToCart(rawCode);
+        return;
+      }
+
+      if (mode === 'input') {
+        setScannerMode(null);
+        const parsed = parseScannedPayload(rawCode);
+        setNewBarcode(parsed.barcode);
+        setError('');
+
+        const lookup = await lookupBarcodeProduct(rawCode, 'input');
+        if (lookup?.found && lookup.source === 'inventory' && lookup.item) {
+          const existing = lookup.item;
           setNewName(existing.name);
           setNewCategory(existing.category);
           setNewUnit(existing.unit);
           setNewMinStock(String(existing.minStock));
           setNewExpiry(existing.expiryDate || '');
           setNewLocation(existing.location || '');
-          setNotice(`Barang ditemukan (${existing.name}). Simpan untuk menambah stok otomatis.`);
+          setLastScanFeedback({
+            code: existing.barcode,
+            name: existing.name,
+            status: 'found',
+            detail: `Stok saat ini: ${existing.stock} ${existing.unit}`,
+          });
+          setNotice(
+            `Barang ditemukan di gudang: "${existing.name}". Simpan untuk menambah stok otomatis.`
+          );
+        } else if (lookup?.found && lookup.name) {
+          setNewName(lookup.name);
+          if (lookup.category && CATEGORIES.includes(lookup.category)) {
+            setNewCategory(lookup.category);
+          }
+          setLastScanFeedback({
+            code: parsed.barcode,
+            name: lookup.name,
+            status: 'found',
+            detail: 'Ditemukan dari katalog produk (Open Food Facts)',
+          });
+          setNotice(
+            `Nama produk terdeteksi otomatis: "${lookup.name}". Lengkapi jumlah & tanggal kadaluwarsa lalu simpan.`
+          );
         } else {
-          setNotice(`Kode "${code.toUpperCase()}" siap didaftarkan sebagai barang baru.`);
+          setNotice(
+            `Kode "${parsed.barcode}" terbaca, nama produk belum ditemukan di katalog. Silakan ketik nama barang.`
+          );
+          setTimeout(() => nameInputRef.current?.focus(), 120);
         }
       }
     },
-    [scannerMode, addCodeToCart, data]
+    [scannerMode, addCodeToCart, lookupBarcodeProduct]
   );
 
   if (authLoading) {
@@ -477,11 +734,14 @@ export function LogistikDashboardPage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setScannerMode('dorong')}
+                  onClick={() => {
+                    setLastScanFeedback(null);
+                    setScannerMode('dorong');
+                  }}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-mint-500 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-mint-600"
                 >
-                  <QrCode className="h-4 w-4" />
-                  Buka Kamera Scan
+                  <ScanBarcode className="h-4 w-4" />
+                  Buka Kamera Scan (Mode Kasir)
                 </button>
               </div>
 
@@ -493,20 +753,54 @@ export function LogistikDashboardPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
-                      addCodeToCart(scanInput);
+                      void addCodeToCart(scanInput);
                     }
                   }}
-                  placeholder="Ketik / tempel kode produk (mis. TGN-8990001) lalu Enter..."
+                  placeholder="Scan gun USB / ketik kode produk (mis. TGN-8990001) lalu Enter..."
                   className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 uppercase focus:border-emerald-700 focus:outline-none"
                 />
                 <button
                   type="button"
-                  onClick={() => addCodeToCart(scanInput)}
+                  onClick={() => void addCodeToCart(scanInput)}
                   className="cursor-pointer rounded-xl bg-ink-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-ink-800"
                 >
                   Tambah
                 </button>
               </div>
+
+              {lastScanFeedback && (
+                <div
+                  className={`mt-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                    lastScanFeedback.status === 'added' || lastScanFeedback.status === 'found'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      : lastScanFeedback.status === 'lookup'
+                        ? 'border-sky-200 bg-sky-50 text-sky-900'
+                        : 'border-amber-200 bg-amber-50 text-amber-950'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-extrabold">
+                      {lastScanFeedback.status === 'lookup' && (
+                        <Loader2 className="mr-1.5 inline h-3.5 w-3.5 animate-spin" />
+                      )}
+                      {lastScanFeedback.name || lastScanFeedback.code}
+                    </p>
+                    <p className="font-mono text-[10px] opacity-80">
+                      {lastScanFeedback.code}
+                      {lastScanFeedback.detail ? ` · ${lastScanFeedback.detail}` : ''}
+                    </p>
+                  </div>
+                  {lastScanFeedback.actionLabel && lastScanFeedback.onAction && (
+                    <button
+                      type="button"
+                      onClick={lastScanFeedback.onAction}
+                      className="shrink-0 cursor-pointer rounded-lg bg-mint-500 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-mint-600"
+                    >
+                      {lastScanFeedback.actionLabel}
+                    </button>
+                  )}
+                </div>
+              )}
 
               <p className="mt-3 text-[11px] font-semibold text-slate-500 uppercase">
                 Atau pilih cepat dari daftar barang:
@@ -691,20 +985,78 @@ export function LogistikDashboardPage() {
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Kode Produk / Barcode / QR *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={newBarcode}
-                  onChange={(e) => setNewBarcode(e.target.value.toUpperCase())}
-                  placeholder="Contoh: TGN-8990007"
-                  className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-emerald-700 focus:outline-none"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={newBarcode}
+                    onChange={(e) => setNewBarcode(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && newBarcode.trim()) {
+                        e.preventDefault();
+                        void lookupBarcodeProduct(newBarcode, 'input').then((res) => {
+                          if (res?.found && res.name) {
+                            setNewName(res.name);
+                            if (res.category && CATEGORIES.includes(res.category)) {
+                              setNewCategory(res.category);
+                            }
+                            if (res.source === 'inventory' && res.item) {
+                              setNewUnit(res.item.unit);
+                              setNewMinStock(String(res.item.minStock));
+                              setNewExpiry(res.item.expiryDate || '');
+                              setNewLocation(res.item.location || '');
+                              setNotice(`Barang ditemukan di gudang: "${res.item.name}".`);
+                            } else {
+                              setNotice(`Nama produk ditemukan otomatis: "${res.name}".`);
+                            }
+                          } else {
+                            setNotice(`Kode "${newBarcode}" belum ditemukan di katalog. Silakan ketik nama barang.`);
+                            nameInputRef.current?.focus();
+                          }
+                        });
+                      }
+                    }}
+                    placeholder="Contoh: 8996001301014 / TGN-8990007"
+                    className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-emerald-700 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={lookupLoading || !newBarcode.trim()}
+                    onClick={() => {
+                      void lookupBarcodeProduct(newBarcode, 'input').then((res) => {
+                        if (res?.found && res.name) {
+                          setNewName(res.name);
+                          if (res.category && CATEGORIES.includes(res.category)) {
+                            setNewCategory(res.category);
+                          }
+                          if (res.source === 'inventory' && res.item) {
+                            setNewUnit(res.item.unit);
+                            setNewMinStock(String(res.item.minStock));
+                            setNewExpiry(res.item.expiryDate || '');
+                            setNewLocation(res.item.location || '');
+                            setNotice(`Barang ditemukan di gudang: "${res.item.name}".`);
+                          } else {
+                            setNotice(`Nama produk ditemukan otomatis: "${res.name}".`);
+                          }
+                        } else {
+                          setNotice(`Kode "${newBarcode}" belum ditemukan di katalog. Silakan ketik nama barang.`);
+                          nameInputRef.current?.focus();
+                        }
+                      });
+                    }}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2 text-xs font-bold text-white hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {lookupLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+                    Cek Nama
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Nama Barang *
                 </label>
                 <input
+                  ref={nameInputRef}
                   type="text"
                   required
                   value={newName}
@@ -859,14 +1211,25 @@ export function LogistikDashboardPage() {
                         </td>
                         <td className="px-4 py-3 text-slate-600">{it.location || '—'}</td>
                         <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteItem(it)}
-                            aria-label="Hapus barang"
-                            className="inline-flex cursor-pointer rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setQrLabelItem(it)}
+                              aria-label="Lihat dan cetak QR barang"
+                              title="Lihat / Cetak Label QR"
+                              className="inline-flex cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-ink-900 hover:bg-slate-100"
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteItem(it)}
+                              aria-label="Hapus barang"
+                              className="inline-flex cursor-pointer rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -943,13 +1306,85 @@ export function LogistikDashboardPage() {
       <QrScannerModal
         open={scannerMode !== null}
         onClose={() => setScannerMode(null)}
-        onScan={handleScanResult}
+        onScan={(code) => {
+          void handleScanResult(code);
+        }}
+        mode="product"
+        continuous={scannerMode === 'dorong'}
+        lastScanFeedback={lastScanFeedback}
         title={
           scannerMode === 'dorong'
-            ? 'Scan Barcode / QR Barang Keluar'
+            ? 'Scan Kasir — Dorong Logistik'
             : 'Scan Barcode / QR Produk Baru'
         }
       />
+
+      {qrLabelItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/75 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-xs space-y-4 rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                Label QR Gudang TAGANA
+              </span>
+              <button
+                type="button"
+                onClick={() => setQrLabelItem(null)}
+                className="cursor-pointer rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+                aria-label="Tutup label QR"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              {qrLabelDataUrl ? (
+                <img
+                  src={qrLabelDataUrl}
+                  alt={`QR Code ${qrLabelItem.name}`}
+                  className="mx-auto h-52 w-52"
+                />
+              ) : (
+                <div className="flex h-52 items-center justify-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+                </div>
+              )}
+              <p className="mt-2 font-display text-sm font-extrabold text-ink-950">
+                {qrLabelItem.name}
+              </p>
+              <p className="font-mono text-xs font-bold text-mint-600">{qrLabelItem.barcode}</p>
+              <p className="text-[11px] text-slate-500">
+                {qrLabelItem.category} · {qrLabelItem.location || 'Gudang Mako'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href={qrLabelDataUrl || '#'}
+                download={`QR-${qrLabelItem.barcode}.png`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-ink-800"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Simpan PNG
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const win = window.open('', '_blank', 'width=360,height=440');
+                  if (!win) return;
+                  win.document.write(
+                    `<html><head><title>QR ${qrLabelItem.barcode}</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:24px"><img src="${qrLabelDataUrl}" style="width:240px;height:240px"/><h2 style="margin:12px 0 4px;font-size:18px">${qrLabelItem.name}</h2><p style="font-family:monospace;font-weight:700;margin:0">${qrLabelItem.barcode}</p><p style="font-size:12px;color:#555;margin-top:4px">${qrLabelItem.category} · TAGANA Kota Bandung</p><script>window.onload=function(){window.print();}</script></body></html>`
+                  );
+                  win.document.close();
+                }}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-mint-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-mint-600"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Cetak
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

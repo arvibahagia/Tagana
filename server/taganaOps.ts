@@ -635,6 +635,123 @@ export function registerTaganaOpsRoutes(
     });
   });
 
+  // Lookup barcode produk (cek inventaris lokal dulu, lalu Open Food Facts API untuk produk kemasan baru)
+  const mapExternalCategory = (tags: string[], productName: string): string => {
+    const joined = `${tags.join(' ')} ${productName}`.toLowerCase();
+    if (/obat|medical|health|vitamin|antisept|p3k|apotek|farmasi|paracetamol/.test(joined)) {
+      return 'Medis';
+    }
+    if (/soap|sabun|shampo|toothpaste|pasta gigi|hygiene|tissue|tisu|detergent|popok|diaper|pembalut/.test(joined)) {
+      return 'Sandang & Hygiene';
+    }
+    if (/tenda|terpal|selimut|matras|shelter/.test(joined)) {
+      return 'Shelter';
+    }
+    if (/senter|lamp|baterai|tali|sar|helm|pelampung|sepatu/.test(joined)) {
+      return 'Peralatan SAR';
+    }
+    if (
+      /food|drink|beverage|water|mineral|noodle|mie|rice|beras|milk|susu|bread|roti|biscuit|biskuit|sarden|fish|oil|minyak|sugar|gula|coffee|kopi|tea|teh|snack|makan|minum|canned|kaleng/.test(
+        joined
+      )
+    ) {
+      return 'Pangan';
+    }
+    return 'Pangan';
+  };
+
+  app.get('/api/logistik/lookup/:barcode', opts.requireAuth, async (req, res) => {
+    if (!canAccessLogistik(getRole(req))) {
+      res.status(403).json({ error: 'Akses khusus Admin Logistik & Super Admin TAGANA.' });
+      return;
+    }
+    const rawBarcode = String(req.params.barcode || '').trim();
+    const barcode = rawBarcode.toUpperCase();
+    if (!barcode) {
+      res.status(400).json({ error: 'Kode barcode wajib diisi.' });
+      return;
+    }
+
+    // 1. Cek inventaris gudang lokal terlebih dahulu (instan)
+    const store = loadLogistik();
+    const localItem = store.items.find((it) => it.barcode.toUpperCase() === barcode);
+    if (localItem) {
+      res.json({
+        found: true,
+        source: 'inventory',
+        barcode: localItem.barcode,
+        name: localItem.name,
+        category: localItem.category,
+        unit: localItem.unit,
+        stock: localItem.stock,
+        expiryDate: localItem.expiryDate || '',
+        location: localItem.location || '',
+        item: localItem,
+      });
+      return;
+    }
+
+    // 2. Fallback ke Open Food Facts API untuk barcode retail numerik (EAN-8 / UPC / EAN-13 / GTIN-14)
+    if (!/^\d{8,14}$/.test(rawBarcode)) {
+      res.json({ found: false, source: 'none', barcode });
+      return;
+    }
+
+    try {
+      const apiUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(rawBarcode)}.json?fields=product_name,product_name_id,brands,quantity,categories_tags,image_small_url`;
+      const upstream = await fetch(apiUrl, {
+        headers: {
+          'User-Agent': 'TAGANA-Kota-Bandung-Logistik/1.0',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(3500),
+      });
+      if (!upstream.ok) {
+        res.json({ found: false, source: 'none', barcode });
+        return;
+      }
+      const payload = (await upstream.json()) as {
+        status?: number;
+        product?: {
+          product_name?: string;
+          product_name_id?: string;
+          brands?: string;
+          quantity?: string;
+          categories_tags?: string[];
+          image_small_url?: string;
+        };
+      };
+      const prod = payload?.product;
+      const rawName = String(prod?.product_name_id || prod?.product_name || '').trim();
+      if (payload?.status !== 1 || !rawName) {
+        res.json({ found: false, source: 'none', barcode });
+        return;
+      }
+      const brand = String(prod?.brands || '').split(',')[0].trim();
+      const qtyLabel = String(prod?.quantity || '').trim();
+      const nameParts = [
+        brand && !rawName.toLowerCase().includes(brand.toLowerCase()) ? brand : '',
+        rawName,
+        qtyLabel && !rawName.toLowerCase().includes(qtyLabel.toLowerCase()) ? qtyLabel : '',
+      ].filter(Boolean);
+      const displayName = nameParts.join(' ');
+      const tags = Array.isArray(prod?.categories_tags) ? prod.categories_tags : [];
+
+      res.json({
+        found: true,
+        source: 'openfoodfacts',
+        barcode: rawBarcode,
+        name: displayName,
+        brand,
+        category: mapExternalCategory(tags, displayName),
+        unit: 'Pcs',
+        imageUrl: String(prod?.image_small_url || ''),
+      });
+    } catch {
+      res.json({ found: false, source: 'none', barcode });
+    }
+  });
+
   app.post('/api/logistik/items', opts.requireAuth, (req, res) => {
     if (!canAccessLogistik(getRole(req))) {
       res.status(403).json({ error: 'Akses ditolak.' });
