@@ -1,12 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import QRCode from 'qrcode';
 import {
   AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
-  Download,
   FileText,
   ImageDown,
   Loader2,
@@ -21,7 +19,6 @@ import {
   Search,
   ShieldAlert,
   ShoppingCart,
-  Sparkles,
   Trash2,
   Truck,
   X,
@@ -196,8 +193,6 @@ export function LogistikDashboardPage() {
   const [scannerMode, setScannerMode] = useState<'dorong' | 'input' | null>(null);
   const [lastScanFeedback, setLastScanFeedback] = useState<ScanFeedback | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
-  const [qrLabelItem, setQrLabelItem] = useState<LogisticsItem | null>(null);
-  const [qrLabelDataUrl, setQrLabelDataUrl] = useState('');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   // Dorong Logistik (POS keluar)
@@ -254,26 +249,6 @@ export function LogistikDashboardPage() {
       loadData();
     }
   }, [user, canAccess, loadData]);
-
-  // Generate printable QR code image when user opens QR Label modal
-  useEffect(() => {
-    if (!qrLabelItem) {
-      setQrLabelDataUrl('');
-      return;
-    }
-    const payload = JSON.stringify({
-      barcode: qrLabelItem.barcode,
-      name: qrLabelItem.name,
-      category: qrLabelItem.category,
-    });
-    void QRCode.toDataURL(payload, {
-      width: 360,
-      margin: 2,
-      color: { dark: '#07111f', light: '#ffffff' },
-    })
-      .then((url) => setQrLabelDataUrl(url))
-      .catch(() => setQrLabelDataUrl(''));
-  }, [qrLabelItem]);
 
   const jumpToRegisterItem = useCallback(
     (barcode: string, name?: string, category?: string) => {
@@ -1168,20 +1143,6 @@ export function LogistikDashboardPage() {
                     {lookupLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
                     Cek Nama
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const code = `TGN-${Date.now().toString().slice(-6)}`;
-                      setNewBarcode(code);
-                      setNotice(`Kode internal "${code}" dibuat otomatis. Setelah disimpan, cetak QR-nya di tab Stok Gudang.`);
-                      nameInputRef.current?.focus();
-                    }}
-                    title="Buat kode internal otomatis untuk barang tanpa barcode pabrik"
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-bold text-ink-900 hover:bg-slate-100"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-mint-600" />
-                    Auto
-                  </button>
                 </div>
               </div>
               <div>
@@ -1374,15 +1335,6 @@ export function LogistikDashboardPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => setQrLabelItem(it)}
-                              aria-label="Lihat dan cetak QR barang"
-                              title="Lihat / Cetak Label QR"
-                              className="inline-flex cursor-pointer rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-ink-900 hover:bg-slate-100"
-                            >
-                              <QrCode className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
                               onClick={() => handleDeleteItem(it)}
                               aria-label="Hapus barang"
                               className="inline-flex cursor-pointer rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100"
@@ -1503,73 +1455,6 @@ export function LogistikDashboardPage() {
             : 'Scan Barcode / QR Produk Baru'
         }
       />
-
-      {qrLabelItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xs space-y-4 rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-2xl">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Label QR Gudang TAGANA
-              </span>
-              <button
-                type="button"
-                onClick={() => setQrLabelItem(null)}
-                className="cursor-pointer rounded-lg p-1 text-slate-500 hover:bg-slate-100"
-                aria-label="Tutup label QR"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              {qrLabelDataUrl ? (
-                <img
-                  src={qrLabelDataUrl}
-                  alt={`QR Code ${qrLabelItem.name}`}
-                  className="mx-auto h-52 w-52"
-                />
-              ) : (
-                <div className="flex h-52 items-center justify-center">
-                  <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
-                </div>
-              )}
-              <p className="mt-2 font-display text-sm font-extrabold text-ink-950">
-                {qrLabelItem.name}
-              </p>
-              <p className="font-mono text-xs font-bold text-mint-600">{qrLabelItem.barcode}</p>
-              <p className="text-[11px] text-slate-500">
-                {qrLabelItem.category} · {qrLabelItem.location || 'Gudang Mako'}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <a
-                href={qrLabelDataUrl || '#'}
-                download={`QR-${qrLabelItem.barcode}.png`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-ink-800"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Simpan PNG
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  const win = window.open('', '_blank', 'width=360,height=440');
-                  if (!win) return;
-                  win.document.write(
-                    `<html><head><title>QR ${qrLabelItem.barcode}</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:24px"><img src="${qrLabelDataUrl}" style="width:240px;height:240px"/><h2 style="margin:12px 0 4px;font-size:18px">${qrLabelItem.name}</h2><p style="font-family:monospace;font-weight:700;margin:0">${qrLabelItem.barcode}</p><p style="font-size:12px;color:#555;margin-top:4px">${qrLabelItem.category} · TAGANA Kota Bandung</p><script>window.onload=function(){window.print();}</script></body></html>`
-                  );
-                  win.document.close();
-                }}
-                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-mint-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-mint-600"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                Cetak
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Modal: Edit Data Barang */}
       {editingItem && (
