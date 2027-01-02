@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   ArrowDownLeft,
+  ArrowLeft,
   ArrowUpRight,
   BarChart3,
   CheckCircle2,
@@ -182,6 +183,15 @@ export function BendaharaDashboardPage() {
     <div className="theme-page-bg min-h-screen pb-14">
       <div className="bg-ink-900 border-b-2 border-lime-glow/70 text-white">
         <div className="container-shell py-7">
+          {user.role === 'super_admin' && (
+            <Link
+              to="/admin"
+              className="mb-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Kembali ke Command Center
+            </Link>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-mint-300 uppercase">
@@ -466,7 +476,17 @@ export function BendaharaDashboardPage() {
         {/* Tables */}
         <div className="rounded-xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTab !== 'otomatis' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('otomatis')}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-ink-950 transition-colors hover:bg-slate-100"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Kembali
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setActiveTab('otomatis')}

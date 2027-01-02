@@ -31,9 +31,9 @@ export function AttendancePage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             {user.role === 'anggota'
               ? 'Kembali ke Dashboard Anggota'
-              : user.role === 'admin_kelurahan'
-                ? 'Kembali ke Dashboard Kelurahan'
-                : 'Kembali ke Dashboard Super Admin'}
+              : user.role === 'admin_kelurahan' || user.role === 'admin_laporan'
+                ? 'Kembali ke Dashboard Laporan Anggota'
+                : 'Kembali ke Command Center'}
           </Link>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Absensi &amp; Jadwal Piket TAGANA Kota Bandung
