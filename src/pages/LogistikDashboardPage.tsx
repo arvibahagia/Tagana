@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, getDashboardRouteForRole } from '../lib/api';
-import { KECAMATAN_BANDUNG_LIST } from '../types';
+import { BANDUNG_KECAMATAN_KELURAHAN, BANDUNG_KECAMATAN_NAMES } from '../data/bandungKelurahan';
 import QrScannerModal, { type ScanFeedback } from '../components/QrScannerModal';
 import {
   downloadLogisticsReceiptImage,
@@ -606,20 +606,54 @@ export function LogistikDashboardPage() {
       showAuthToast({ type: 'warning', title: 'Daftar Barang Kosong', message: msg });
       return;
     }
-    if (!destination.trim()) {
-      const msg = 'Tujuan dorong logistik (kecamatan / posko) wajib diisi.';
+    if (!destKecamatan) {
+      const msg = 'Pilih Kecamatan tujuan dorong logistik terlebih dahulu.';
       setError(msg);
-      showAuthToast({ type: 'warning', title: 'Tujuan Belum Diisi', message: msg });
+      showAuthToast({ type: 'warning', title: 'Kecamatan Belum Dipilih', message: msg });
       return;
     }
+    if (!destKelurahan) {
+      const msg = 'Pilih Kelurahan tujuan dorong logistik terlebih dahulu.';
+      setError(msg);
+      showAuthToast({ type: 'warning', title: 'Kelurahan Belum Dipilih', message: msg });
+      return;
+    }
+    if (!destAddress.trim()) {
+      const msg = 'Alamat lengkap lokasi tujuan wajib diisi.';
+      setError(msg);
+      showAuthToast({ type: 'warning', title: 'Alamat Belum Diisi', message: msg });
+      return;
+    }
+    const cleanOfficer = officerName.trim();
+    if (!cleanOfficer) {
+      const msg = 'Nama Petugas Logistik / Piket yang membawa barang wajib diisi.';
+      setError(msg);
+      showAuthToast({ type: 'warning', title: 'Petugas Logistik Belum Diisi', message: msg });
+      return;
+    }
+    const rtRwPart =
+      destRt.trim() || destRw.trim()
+        ? `RT ${destRt.trim() || '-'} / RW ${destRw.trim() || '-'}`
+        : '';
+    const fullDestination = [
+      `Kel. ${destKelurahan}`,
+      `Kec. ${destKecamatan}`,
+      rtRwPart,
+      destAddress.trim(),
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const finalRecipient = recipientName.trim() || `Kasi Kesos Kel. ${destKelurahan}`;
+
     setDispatching(true);
     try {
       const res = await apiFetch<{ transaction: LogisticsTransaction }>('/api/logistik/dispatch', {
         method: 'POST',
         body: JSON.stringify({
-          destination: destination.trim(),
-          recipientName: recipientName.trim(),
+          destination: fullDestination,
+          recipientName: finalRecipient,
           recipientPhone: recipientPhone.trim(),
+          actorName: cleanOfficer,
           notes: dispatchNotes.trim(),
           items: cart.map((c) => ({ barcode: c.item.barcode, qty: c.qty })),
         }),
@@ -629,9 +663,14 @@ export function LogistikDashboardPage() {
       showAuthToast({ type: 'success', title: 'Dorong Logistik Berhasil', message: msg });
       setReceiptTrx(res.transaction);
       setCart([]);
-      setDestination('');
+      setDestKecamatan('');
+      setDestKelurahan('');
+      setDestRt('');
+      setDestRw('');
+      setDestAddress('');
       setRecipientName('');
       setRecipientPhone('');
+      setOfficerName('');
       setDispatchNotes('');
       setLastScanFeedback(null);
       await loadData();
@@ -860,7 +899,7 @@ export function LogistikDashboardPage() {
                   className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-mint-500 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-mint-600"
                 >
                   <ScanBarcode className="h-4 w-4" />
-                  Buka Kamera Scan (Mode Kasir)
+                  Scan Logistik
                 </button>
               </div>
 
@@ -1789,19 +1828,21 @@ export function LogistikDashboardPage() {
                   </div>
                   <div>
                     <span className="text-slate-500">
-                      {receiptTrx.type === 'keluar' ? 'Tujuan / Posko: ' : 'Asal / Sumber: '}
+                      {receiptTrx.type === 'keluar' ? 'Tujuan: ' : 'Asal / Sumber: '}
                     </span>
                     <strong>{receiptTrx.destination}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500">Petugas: </span>
+                    <span className="text-slate-500">
+                      {receiptTrx.type === 'keluar' ? 'Petugas Logistik: ' : 'Petugas Gudang: '}
+                    </span>
                     <strong>{receiptTrx.actorName}</strong>
                   </div>
                   {receiptTrx.type === 'keluar' &&
                     (receiptTrx.recipientName || receiptTrx.recipientPhone) && (
                       <>
                         <div>
-                          <span className="text-slate-500">Penerima / PJ: </span>
+                          <span className="text-slate-500">Penerima (Kasi Kesos): </span>
                           <strong>{receiptTrx.recipientName || '-'}</strong>
                         </div>
                         <div>
@@ -1862,13 +1903,13 @@ export function LogistikDashboardPage() {
 
                 <div className="grid grid-cols-3 gap-2 pt-3 text-center text-[10px]">
                   <div>
-                    <p>{receiptTrx.type === 'keluar' ? 'Petugas / Pengirim,' : 'Petugas Gudang,'}</p>
-                    <p className="mt-10 font-bold">( {receiptTrx.actorName || 'Admin Logistik'} )</p>
+                    <p>{receiptTrx.type === 'keluar' ? 'Petugas Logistik / Pengantar,' : 'Petugas Gudang,'}</p>
+                    <p className="mt-10 font-bold">( {receiptTrx.actorName || 'Petugas Logistik'} )</p>
                   </div>
                   <div>
-                    <p>{receiptTrx.type === 'keluar' ? 'Penerima,' : 'Pengirim / Penyerah,'}</p>
+                    <p>{receiptTrx.type === 'keluar' ? 'Penerima (Kasi Kesos),' : 'Pengirim / Penyerah,'}</p>
                     <p className="mt-10 font-bold">
-                      ( {receiptTrx.recipientName || '................'} )
+                      ( {receiptTrx.recipientName || 'Kasi Kesos Kel.'} )
                     </p>
                   </div>
                   <div>

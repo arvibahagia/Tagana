@@ -969,11 +969,12 @@ export function registerTaganaOpsRoutes(
     const destination = String(req.body?.destination || '').trim();
     const recipientName = String(req.body?.recipientName || '').trim();
     const recipientPhone = String(req.body?.recipientPhone || '').trim();
+    const actorNameOverride = String(req.body?.actorName || req.body?.officerName || '').trim();
     const notes = String(req.body?.notes || '').trim();
     const rawLines = Array.isArray(req.body?.items) ? req.body.items : [];
 
     if (!destination) {
-      res.status(400).json({ error: 'Tujuan dorong logistik (kecamatan / posko / lokasi) wajib diisi.' });
+      res.status(400).json({ error: 'Tujuan dorong logistik (kecamatan / kelurahan / alamat) wajib diisi.' });
       return;
     }
     if (rawLines.length === 0) {
@@ -1028,7 +1029,7 @@ export function registerTaganaOpsRoutes(
       recipientPhone,
       notes,
       items: lines,
-      actorName: getActorName(req),
+      actorName: actorNameOverride || getActorName(req),
       createdAt: nowIso,
     };
     store.transactions.unshift(trx);

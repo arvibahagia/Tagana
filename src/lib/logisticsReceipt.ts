@@ -70,17 +70,17 @@ export function downloadLogisticsReceiptPdf(trx: PrintableLogisticsTransaction):
   doc.text(`Tanggal`, 120, metaY);
   doc.text(`: ${formatReceiptDate(trx.createdAt)}`, 142, metaY);
 
-  doc.text(isOut ? 'Tujuan / Posko' : 'Asal / Sumber', 14, metaY + 6);
+  doc.text(isOut ? 'Tujuan' : 'Asal / Sumber', 14, metaY + 6);
   doc.text(`: ${trx.destination || '-'}`, 46, metaY + 6);
-  doc.text(`Petugas Gudang`, 120, metaY + 6);
-  doc.text(`: ${trx.actorName || '-'}`, 142, metaY + 6);
+  doc.text(isOut ? `Petugas Logistik` : `Petugas Gudang`, 120, metaY + 6);
+  doc.text(`: ${trx.actorName || '-'}`, 148, metaY + 6);
 
   let nextY = metaY + 12;
   if (isOut && (trx.recipientName || trx.recipientPhone)) {
-    doc.text('Penerima / PJ', 14, nextY);
-    doc.text(`: ${trx.recipientName || '-'}`, 46, nextY);
+    doc.text('Penerima (Kasi Kesos)', 14, nextY);
+    doc.text(`: ${trx.recipientName || '-'}`, 52, nextY);
     doc.text('No. HP', 120, nextY);
-    doc.text(`: ${trx.recipientPhone || '-'}`, 142, nextY);
+    doc.text(`: ${trx.recipientPhone || '-'}`, 148, nextY);
     nextY += 6;
   }
   if (trx.notes) {
@@ -117,14 +117,14 @@ export function downloadLogisticsReceiptPdf(trx: PrintableLogisticsTransaction):
 
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
-  doc.text(isOut ? 'Petugas / Pengirim,' : 'Petugas Gudang,', 40, sigY, { align: 'center' });
-  doc.text(isOut ? 'Penerima,' : 'Pengirim / Penyerah,', 105, sigY, { align: 'center' });
+  doc.text(isOut ? 'Petugas Logistik / Pengantar,' : 'Petugas Gudang,', 40, sigY, { align: 'center' });
+  doc.text(isOut ? 'Penerima (Kasi Kesos),' : 'Pengirim / Penyerah,', 105, sigY, { align: 'center' });
   doc.text('Mengetahui,', 170, sigY, { align: 'center' });
   doc.setFont('helvetica', 'bold');
   doc.text('KETUA FK.TAGANA KOTA BANDUNG', 170, sigY + 4.5, { align: 'center' });
 
-  doc.text(`( ${trx.actorName || 'Admin Logistik'} )`, 40, sigY + 24, { align: 'center' });
-  doc.text(`( ${trx.recipientName || '......................'} )`, 105, sigY + 24, { align: 'center' });
+  doc.text(`( ${trx.actorName || 'Petugas Logistik'} )`, 40, sigY + 24, { align: 'center' });
+  doc.text(`( ${trx.recipientName || 'Kasi Kesos Kel.'} )`, 105, sigY + 24, { align: 'center' });
   doc.text('ROMLAH', 170, sigY + 24, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
@@ -209,9 +209,9 @@ export function printLogisticsReceipt(trx: PrintableLogisticsTransaction): void 
     <div class="meta">
       <div><strong>No. Referensi:</strong> ${esc(trx.refCode)}</div>
       <div><strong>Tanggal:</strong> ${esc(formatReceiptDate(trx.createdAt))}</div>
-      <div><strong>${isOut ? 'Tujuan / Posko' : 'Asal / Sumber'}:</strong> ${esc(trx.destination)}</div>
-      <div><strong>Petugas Gudang:</strong> ${esc(trx.actorName)}</div>
-      ${isOut && (trx.recipientName || trx.recipientPhone) ? `<div><strong>Penerima / PJ:</strong> ${esc(trx.recipientName || '-')}</div><div><strong>No. HP:</strong> ${esc(trx.recipientPhone || '-')}</div>` : ''}
+      <div><strong>${isOut ? 'Tujuan' : 'Asal / Sumber'}:</strong> ${esc(trx.destination)}</div>
+      <div><strong>${isOut ? 'Petugas Logistik' : 'Petugas Gudang'}:</strong> ${esc(trx.actorName)}</div>
+      ${isOut && (trx.recipientName || trx.recipientPhone) ? `<div><strong>Penerima (Kasi Kesos):</strong> ${esc(trx.recipientName || '-')}</div><div><strong>No. HP:</strong> ${esc(trx.recipientPhone || '-')}</div>` : ''}
       ${trx.notes ? `<div style="grid-column:1/-1"><strong>Catatan:</strong> ${esc(trx.notes)}</div>` : ''}
     </div>
     <table>
@@ -224,8 +224,8 @@ export function printLogisticsReceipt(trx: PrintableLogisticsTransaction): void 
       </tfoot>
     </table>
     <div class="sigs">
-      <div>${isOut ? 'Petugas / Pengirim,' : 'Petugas Gudang,'}<div class="sig-name">( ${esc(trx.actorName || 'Admin Logistik')} )</div></div>
-      <div>${isOut ? 'Penerima,' : 'Pengirim / Penyerah,'}<div class="sig-name">( ${esc(trx.recipientName || '....................')} )</div></div>
+      <div>${isOut ? 'Petugas Logistik / Pengantar,' : 'Petugas Gudang,'}<div class="sig-name">( ${esc(trx.actorName || 'Petugas Logistik')} )</div></div>
+      <div>${isOut ? 'Penerima (Kasi Kesos),' : 'Pengirim / Penyerah,'}<div class="sig-name">( ${esc(trx.recipientName || 'Kasi Kesos Kel.')} )</div></div>
       <div>Mengetahui,<br/><strong>KETUA FK.TAGANA KOTA BANDUNG</strong><div class="sig-name">ROMLAH</div><div>NIAT : 13.06.0421</div></div>
     </div>
   </div>
