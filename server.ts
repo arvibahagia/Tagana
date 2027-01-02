@@ -26123,6 +26123,16 @@ async function startServer() {
     res.json({ item, loan });
   });
 
+  // Mount TAGANA Ops routes (Logistik, Bendahara, Laporan Anggota) BEFORE /api/* 404 fallback
+  registerTaganaOpsRoutes(app, {
+    requireAuth,
+    getDb: () => db as unknown as {
+      activityReports?: Array<Record<string, unknown>>;
+      attendances?: Array<Record<string, unknown>>;
+      patrolReports?: Array<Record<string, unknown>>;
+    },
+  });
+
   // Unknown /api/* JSON 404 fallback (must stay after all /api/* routes and before Vite / SPA HTML catch-all)
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
@@ -26345,15 +26355,6 @@ async function startServer() {
     let cachedHtmlRaw: Buffer | null = null;
     let cachedHtmlBr: Buffer | null = null;
     let cachedHtmlGz: Buffer | null = null;
-
-    registerTaganaOpsRoutes(app, {
-      requireAuth,
-      getDb: () => db as unknown as {
-        activityReports?: Array<Record<string, unknown>>;
-        attendances?: Array<Record<string, unknown>>;
-        patrolReports?: Array<Record<string, unknown>>;
-      },
-    });
 
     app.get('*', (req, res) => {
       const indexHtml = path.join(distDir, 'index.html');
