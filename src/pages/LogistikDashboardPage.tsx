@@ -46,6 +46,7 @@ interface LogisticsItem {
   expiryDate?: string;
   location?: string;
   source?: string;
+  noBarcode?: boolean;
   updatedAt: string;
   daysLeft?: number;
 }
@@ -199,9 +200,14 @@ export function LogistikDashboardPage() {
   // Dorong Logistik (POS keluar)
   const [scanInput, setScanInput] = useState('');
   const [cart, setCart] = useState<CartLine[]>([]);
-  const [destination, setDestination] = useState('');
+  const [destKecamatan, setDestKecamatan] = useState('');
+  const [destKelurahan, setDestKelurahan] = useState('');
+  const [destRt, setDestRt] = useState('');
+  const [destRw, setDestRw] = useState('');
+  const [destAddress, setDestAddress] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [recipientPhone, setRecipientPhone] = useState('');
+  const [officerName, setOfficerName] = useState('');
   const [dispatchNotes, setDispatchNotes] = useState('');
   const [dispatching, setDispatching] = useState(false);
 
@@ -1158,34 +1164,118 @@ export function LogistikDashboardPage() {
               </div>
 
               <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Tujuan Dorong Logistik (Kecamatan / Posko) *
-                  </label>
-                  <input
-                    list="kecamatan-bandung-list"
-                    required
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    placeholder="Pilih / ketik tujuan posko..."
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
-                  />
-                  <datalist id="kecamatan-bandung-list">
-                    {KECAMATAN_BANDUNG_LIST.map((k) => (
-                      <option key={k} value={`Posko Kec. ${k}`} />
-                    ))}
-                  </datalist>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Kecamatan Tujuan *
+                    </label>
+                    <select
+                      required
+                      value={destKecamatan}
+                      onChange={(e) => {
+                        setDestKecamatan(e.target.value);
+                        setDestKelurahan('');
+                      }}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
+                    >
+                      <option value="">-- Pilih Kecamatan --</option>
+                      {BANDUNG_KECAMATAN_NAMES.map((k) => (
+                        <option key={k} value={k}>
+                          Kec. {k}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Kelurahan Tujuan *
+                    </label>
+                    <select
+                      required
+                      disabled={!destKecamatan}
+                      value={destKelurahan}
+                      onChange={(e) => {
+                        const kel = e.target.value;
+                        setDestKelurahan(kel);
+                        if (kel && (!recipientName.trim() || recipientName.startsWith('Kasi Kesos Kel.'))) {
+                          setRecipientName(`Kasi Kesos Kel. ${kel}`);
+                        }
+                      }}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                    >
+                      <option value="">
+                        {destKecamatan ? '-- Pilih Kelurahan --' : 'Pilih Kecamatan dulu'}
+                      </option>
+                      {(destKecamatan ? BANDUNG_KECAMATAN_KELURAHAN[destKecamatan] || [] : []).map(
+                        (kel) => (
+                          <option key={kel} value={kel}>
+                            Kel. {kel}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
                 </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-slate-700">
-                      Nama Penerima / PJ
+                      RT
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={destRt}
+                      onChange={(e) => setDestRt(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Contoh: 03"
+                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      RW
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={destRw}
+                      onChange={(e) => setDestRw(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Contoh: 07"
+                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Alamat Lengkap Lokasi *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={destAddress}
+                    onChange={(e) => setDestAddress(e.target.value)}
+                    placeholder="Jalan, nomor rumah, atau patokan lokasi..."
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Nama Penerima (Kasi Kesos Kelurahan setempat)
                     </label>
                     <input
                       type="text"
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
-                      placeholder="Nama petugas penerima"
+                      placeholder={
+                        destKelurahan
+                          ? `Kasi Kesos Kel. ${destKelurahan}`
+                          : 'Kasi Kesos Kelurahan setempat'
+                      }
                       className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                     />
                   </div>
@@ -1202,6 +1292,21 @@ export function LogistikDashboardPage() {
                     />
                   </div>
                 </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Nama Petugas Logistik / Piket Pengantar *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={officerName}
+                    onChange={(e) => setOfficerName(e.target.value)}
+                    placeholder="Isi nama petugas piket yang membawa logistik dari gudang"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
+                  />
+                </div>
+
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Catatan / Keperluan (opsional)
