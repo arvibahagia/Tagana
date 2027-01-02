@@ -182,7 +182,7 @@ function getExpiryStatus(expiryDate?: string): {
 }
 
 export function LogistikDashboardPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, showAuthToast } = useAuth();
   const [data, setData] = useState<LogisticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -497,11 +497,15 @@ export function LogistikDashboardPage() {
     setError('');
     setNotice('');
     if (!newName.trim()) {
-      setError('Nama barang wajib diisi.');
+      const msg = 'Nama barang wajib diisi.';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Input Barang Gagal', message: msg });
       return;
     }
     if (!newNoBarcode && !newBarcode.trim()) {
-      setError('Kode barcode/QR wajib diisi, atau centang "Barang tanpa barcode/QR".');
+      const msg = 'Kode barcode/QR wajib diisi, atau centang "Barang tanpa barcode/QR".';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Input Barang Gagal', message: msg });
       return;
     }
     setSavingItem(true);
@@ -521,11 +525,15 @@ export function LogistikDashboardPage() {
           source: newSource.trim(),
         }),
       });
-      setNotice(
-        res.merged
-          ? `Stok "${res.item.name}" berhasil ditambahkan! Total stok kini ${res.item.stock} ${res.item.unit}.`
-          : `Barang baru "${res.item.name}" berhasil disimpan${res.item.noBarcode ? ' (tersedia di Pilih Cepat).' : ` (${res.item.barcode}).`}`
-      );
+      const msg = res.merged
+        ? `Stok "${res.item.name}" berhasil ditambahkan! Total stok kini ${res.item.stock} ${res.item.unit}.`
+        : `Barang baru "${res.item.name}" berhasil disimpan${res.item.noBarcode ? ' (tersedia di Pilih Cepat).' : ` (${res.item.barcode}).`}`;
+      setNotice(msg);
+      showAuthToast({
+        type: 'success',
+        title: res.merged ? 'Stok Berhasil Ditambah' : 'Barang Berhasil Disimpan',
+        message: msg,
+      });
       setNewBarcode('');
       setNewName('');
       setNewStock('10');
@@ -533,7 +541,9 @@ export function LogistikDashboardPage() {
       setNewNoBarcode(false);
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan data barang.');
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan data barang.';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Gagal Menyimpan Barang', message: msg });
     } finally {
       setSavingItem(false);
     }
@@ -560,11 +570,15 @@ export function LogistikDashboardPage() {
           source: editingItem.source || '',
         }),
       });
-      setNotice(`Data barang "${editingItem.name}" berhasil diperbarui.`);
+      const msg = `Data barang "${editingItem.name}" berhasil diperbarui.`;
+      setNotice(msg);
+      showAuthToast({ type: 'success', title: 'Barang Diperbarui', message: msg });
       setEditingItem(null);
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memperbarui data barang.');
+      const msg = err instanceof Error ? err.message : 'Gagal memperbarui data barang.';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Gagal Memperbarui Barang', message: msg });
     } finally {
       setSavingEdit(false);
     }
@@ -575,11 +589,15 @@ export function LogistikDashboardPage() {
     setError('');
     setNotice('');
     if (cart.length === 0) {
-      setError('Scan atau input minimal 1 barang untuk didorong keluar.');
+      const msg = 'Scan atau input minimal 1 barang untuk didorong keluar.';
+      setError(msg);
+      showAuthToast({ type: 'warning', title: 'Daftar Barang Kosong', message: msg });
       return;
     }
     if (!destination.trim()) {
-      setError('Tujuan dorong logistik (kecamatan / posko) wajib diisi.');
+      const msg = 'Tujuan dorong logistik (kecamatan / posko) wajib diisi.';
+      setError(msg);
+      showAuthToast({ type: 'warning', title: 'Tujuan Belum Diisi', message: msg });
       return;
     }
     setDispatching(true);
@@ -594,9 +612,9 @@ export function LogistikDashboardPage() {
           items: cart.map((c) => ({ barcode: c.item.barcode, qty: c.qty })),
         }),
       });
-      setNotice(
-        `Dorong logistik ${res.transaction.refCode} ke "${res.transaction.destination}" berhasil! Stok otomatis berkurang.`
-      );
+      const msg = `Dorong logistik ${res.transaction.refCode} ke "${res.transaction.destination}" berhasil! Stok otomatis berkurang.`;
+      setNotice(msg);
+      showAuthToast({ type: 'success', title: 'Dorong Logistik Berhasil', message: msg });
       setReceiptTrx(res.transaction);
       setCart([]);
       setDestination('');
@@ -606,22 +624,28 @@ export function LogistikDashboardPage() {
       setLastScanFeedback(null);
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memproses dorong logistik.');
+      const msg = err instanceof Error ? err.message : 'Gagal memproses dorong logistik.';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Dorong Logistik Gagal', message: msg });
     } finally {
       setDispatching(false);
     }
   };
 
   const handleDeleteItem = async (item: LogisticsItem) => {
-    if (!window.confirm(`Hapus barang "${item.name}" (${item.barcode})?`)) return;
+    if (!window.confirm(`Hapus barang "${item.name}"?`)) return;
     setError('');
     setNotice('');
     try {
       await apiFetch(`/api/logistik/items/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
-      setNotice(`Barang "${item.name}" dihapus.`);
+      const msg = `Barang "${item.name}" berhasil dihapus dari gudang.`;
+      setNotice(msg);
+      showAuthToast({ type: 'success', title: 'Barang Dihapus', message: msg });
       await loadData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus barang.');
+      const msg = err instanceof Error ? err.message : 'Gagal menghapus barang.';
+      setError(msg);
+      showAuthToast({ type: 'error', title: 'Gagal Menghapus Barang', message: msg });
     }
   };
 

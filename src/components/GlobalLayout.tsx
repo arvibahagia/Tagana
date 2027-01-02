@@ -1247,7 +1247,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
             <div
               className={`pointer-events-auto relative overflow-hidden rounded-xl border px-3 py-2 text-white shadow-[0_16px_40px_-14px_rgba(4,11,9,0.65)] sm:px-3.5 sm:py-2.5 ${
                 authToast.type === 'success'
-                  ? 'border-mint-400/35 bg-[#061913]/95'
+                  ? 'border-mint-400/35 bg-[#07111f]/95'
                   : authToast.type === 'warning'
                     ? 'border-amber-400/45 bg-[#231906]/95'
                     : authToast.type === 'info'
