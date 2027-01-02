@@ -31,6 +31,7 @@ interface QrScannerModalProps {
   title?: string;
   mode?: 'patrol' | 'product';
   continuous?: boolean;
+  cartSummary?: string;
   lastScanFeedback?: ScanFeedback | null;
 }
 
@@ -109,6 +110,7 @@ export default function QrScannerModal({
   title = 'Scan Kamera QR Titik Patroli',
   mode = 'patrol',
   continuous = false,
+  cartSummary = '',
   lastScanFeedback = null,
 }: QrScannerModalProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -510,6 +512,11 @@ export default function QrScannerModal({
           {continuous && camActive && (
             <span className="absolute top-2.5 left-2.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-200">
               MODE KASIR · BERUNTUN
+            </span>
+          )}
+          {continuous && cartSummary && (
+            <span className="absolute top-2.5 right-2.5 rounded-full border border-mint-400/50 bg-mint-500/90 px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-white shadow">
+              {cartSummary}
             </span>
           )}
         </div>

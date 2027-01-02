@@ -37,6 +37,7 @@ export interface LogisticsItem {
   minStock: number;
   expiryDate?: string; // YYYY-MM-DD
   location?: string;
+  source?: string;
   updatedAt: string;
 }
 
@@ -53,6 +54,8 @@ export interface LogisticsTransaction {
   type: 'masuk' | 'keluar';
   refCode: string;
   destination: string;
+  recipientName?: string;
+  recipientPhone?: string;
   notes: string;
   items: LogisticsTransactionLine[];
   actorName: string;
@@ -765,6 +768,7 @@ export function registerTaganaOpsRoutes(
     const minStock = Number(req.body?.minStock ?? 5);
     const expiryDate = String(req.body?.expiryDate || '').trim();
     const location = String(req.body?.location || '').trim();
+    const source = String(req.body?.source || '').trim();
 
     if (!barcode || !name) {
       res.status(400).json({ error: 'Kode barcode/QR dan nama barang wajib diisi.' });
@@ -786,6 +790,7 @@ export function registerTaganaOpsRoutes(
       if (unit) existing.unit = unit;
       if (expiryDate) existing.expiryDate = expiryDate;
       if (location) existing.location = location;
+      if (source) existing.source = source;
       existing.updatedAt = nowIso;
 
       if (stock > 0) {
@@ -793,7 +798,7 @@ export function registerTaganaOpsRoutes(
           id: `trx-${crypto.randomUUID()}`,
           type: 'masuk',
           refCode: `LGK-IN-${Date.now().toString().slice(-6)}`,
-          destination: 'Gudang Mako TAGANA',
+          destination: source || existing.source || 'Gudang Mako TAGANA',
           notes: 'Penambahan stok (scan/input ulang barang)',
           items: [
             {
@@ -823,6 +828,7 @@ export function registerTaganaOpsRoutes(
       minStock: Number.isFinite(minStock) && minStock >= 0 ? Math.round(minStock) : 5,
       expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(expiryDate) ? expiryDate : '',
       location,
+      source,
       updatedAt: nowIso,
     };
     store.items.unshift(newItem);
@@ -832,7 +838,7 @@ export function registerTaganaOpsRoutes(
         id: `trx-${crypto.randomUUID()}`,
         type: 'masuk',
         refCode: `LGK-IN-${Date.now().toString().slice(-6)}`,
-        destination: 'Gudang Mako TAGANA',
+        destination: source || 'Gudang Mako TAGANA',
         notes: 'Barang baru masuk',
         items: [
           {
@@ -878,6 +884,7 @@ export function registerTaganaOpsRoutes(
       item.expiryDate = /^\d{4}-\d{2}-\d{2}$/.test(exp) ? exp : '';
     }
     if (req.body?.location !== undefined) item.location = String(req.body.location).trim();
+    if (req.body?.source !== undefined) item.source = String(req.body.source).trim();
     item.updatedAt = new Date().toISOString();
     saveLogistik(store);
     res.json({ item });
@@ -907,6 +914,8 @@ export function registerTaganaOpsRoutes(
       return;
     }
     const destination = String(req.body?.destination || '').trim();
+    const recipientName = String(req.body?.recipientName || '').trim();
+    const recipientPhone = String(req.body?.recipientPhone || '').trim();
     const notes = String(req.body?.notes || '').trim();
     const rawLines = Array.isArray(req.body?.items) ? req.body.items : [];
 
@@ -962,6 +971,8 @@ export function registerTaganaOpsRoutes(
       type: 'keluar',
       refCode: `LGK-OUT-${Date.now().toString().slice(-6)}`,
       destination,
+      recipientName,
+      recipientPhone,
       notes,
       items: lines,
       actorName: getActorName(req),
