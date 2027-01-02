@@ -3272,3 +3272,38 @@ footer.theme-hero-surface a.text-slate-300:hover,
 footer.theme-hero-surface a.text-slate-100:hover {
   color: #ffffff !important;
 }
+
+/* antislop accessibility & mobile form rules (R-03, R-32, R-39) */
+@layer base {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #ea580c;
+    outline-offset: 1px;
+  }
+
+  button:not(:disabled),
+  a[href],
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}

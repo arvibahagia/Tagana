@@ -52,7 +52,7 @@ export function downloadLogisticsReceiptPdf(trx: PrintableLogisticsTransaction):
   doc.text('TAGANA KOTA BANDUNG', 14, 13);
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text('Taruna Siaga Bencana — Dinas Sosial Kota Bandung', 14, 19);
+  doc.text('Taruna Siaga Bencana - Dinas Sosial Kota Bandung', 14, 19);
   doc.setFontSize(7.5);
   doc.setTextColor(203, 213, 225);
   doc.text(MAKO_ADDRESS, 14, 25);
@@ -180,7 +180,7 @@ export function printLogisticsReceipt(trx: PrintableLogisticsTransaction): void 
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <title>${esc(trx.refCode)} — ${esc(title)}</title>
+  <title>${esc(trx.refCode)} - ${esc(title)}</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 24px; }
     .hdr { background: #07111f; color: #fff; padding: 16px 20px; border-bottom: 4px solid #ea580c; border-radius: 10px 10px 0 0; }
@@ -201,7 +201,7 @@ export function printLogisticsReceipt(trx: PrintableLogisticsTransaction): void 
 <body>
   <div class="hdr">
     <h1>TAGANA KOTA BANDUNG</h1>
-    <p>Taruna Siaga Bencana — Dinas Sosial Kota Bandung</p>
+    <p>Taruna Siaga Bencana - Dinas Sosial Kota Bandung</p>
     <p>${esc(MAKO_ADDRESS)}</p>
   </div>
   <div class="box">

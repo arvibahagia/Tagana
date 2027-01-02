@@ -435,7 +435,12 @@ export default function QrScannerModal({
   const isProduct = mode === 'product';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-3 backdrop-blur-xs sm:p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/85 p-3 sm:p-4"
+    >
       <div className="w-full max-w-md space-y-3 rounded-3xl border border-white/10 bg-ink-900 p-4 text-white shadow-2xl">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -497,7 +502,7 @@ export default function QrScannerModal({
                   className={`absolute inset-x-0 top-1/2 h-0.5 ${
                     flashOk
                       ? 'bg-emerald-400 shadow-[0_0_12px_#34d399]'
-                      : 'animate-pulse bg-mint-400 shadow-[0_0_10px_#fb923c]'
+                      : 'bg-mint-400'
                   }`}
                 />
               </div>
@@ -505,7 +510,7 @@ export default function QrScannerModal({
           )}
           {!camActive && !camError && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-slate-300">
-              <Camera className="h-7 w-7 animate-pulse text-mint-300" />
+              <Camera className="h-7 w-7 text-mint-300" />
               <span>Menyalakan kamera belakang...</span>
             </div>
           )}

@@ -130,7 +130,7 @@ export function LaporanAnggotaDashboardPage() {
                 Verifikasi Laporan &amp; Kehadiran Anggota
               </h1>
               <p className="mt-1 text-sm text-slate-300">
-                Setujui laporan Assessment, Kegiatan &amp; Piket — otomatis terhitung{' '}
+                Setujui laporan Assessment, Kegiatan &amp; Piket, otomatis terhitung{' '}
                 <span className="font-mono font-bold text-mint-300">Rp 150.000</span> di Dashboard
                 Bendahara.
               </p>

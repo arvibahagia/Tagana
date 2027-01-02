@@ -106,6 +106,15 @@ export function SuperAdminDashboardPage() {
     }
   }, [user, loadAll]);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
+
   if (authLoading) {
     return (
       <div className="container-shell py-12">
@@ -389,12 +398,12 @@ export function SuperAdminDashboardPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama / username / email..."
-              className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+              className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
             />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'semua' | UserRole)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-emerald-700 focus:outline-none"
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-mint-500 focus:outline-none"
             >
               <option value="semua">Semua Role ({users.length})</option>
               <option value="super_admin">Super Admin</option>
@@ -497,7 +506,7 @@ export function SuperAdminDashboardPage() {
                     value={formUsername}
                     onChange={(e) => setFormUsername(e.target.value)}
                     placeholder="mis. budi_tagana"
-                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
               )}
@@ -510,7 +519,7 @@ export function SuperAdminDashboardPage() {
                   required
                   value={formNama}
                   onChange={(e) => setFormNama(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -520,7 +529,7 @@ export function SuperAdminDashboardPage() {
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
                   placeholder="opsional"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -530,7 +539,7 @@ export function SuperAdminDashboardPage() {
                 <select
                   value={formRole}
                   onChange={(e) => setFormRole(e.target.value as UserRole)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                 >
                   <option value="super_admin">Super Admin (Kelola Semua)</option>
                   <option value="admin_bendahara">Admin Bendahara</option>
@@ -544,7 +553,7 @@ export function SuperAdminDashboardPage() {
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as AccountStatus)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                 >
                   <option value="Aktif">Aktif</option>
                   <option value="Nonaktif">Nonaktif</option>
@@ -560,7 +569,7 @@ export function SuperAdminDashboardPage() {
                   required={!editing}
                   value={formPassword}
                   onChange={(e) => setFormPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">

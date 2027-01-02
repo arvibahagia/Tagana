@@ -399,7 +399,7 @@ export function BendaharaDashboardPage() {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="Contoh: 1500000"
-                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink-950 focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink-950 focus:border-mint-500 focus:outline-none"
                   />
                 </div>
 
@@ -417,7 +417,7 @@ export function BendaharaDashboardPage() {
                         ? 'Mis. Hibah Dinas Sosial Kota Bandung'
                         : 'Mis. BBM Operasional / Konsumsi DUL'
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink-950 focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink-950 focus:border-mint-500 focus:outline-none"
                   />
                 </div>
 
@@ -430,7 +430,7 @@ export function BendaharaDashboardPage() {
                       type="date"
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -442,7 +442,7 @@ export function BendaharaDashboardPage() {
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Keterangan singkat"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                     />
                   </div>
                 </div>

@@ -282,7 +282,7 @@ export function TaganaAnggotaPage() {
                           ? 'Mis. Piket siaga Mako shift pagi'
                           : 'Mis. Kerja bakti & mitigasi longsor'
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
 
@@ -296,7 +296,7 @@ export function TaganaAnggotaPage() {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="Pilih atau ketik kecamatan..."
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                   <datalist id="tagana-kecamatan-list">
                     {KECAMATAN_BANDUNG_LIST.map((k) => (
@@ -313,7 +313,7 @@ export function TaganaAnggotaPage() {
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                   />
                 </div>
 
@@ -326,7 +326,7 @@ export function TaganaAnggotaPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Tuliskan kronologi, dampak, jumlah jiwa/KK terdampak, atau kebutuhan lapangan..."
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
 

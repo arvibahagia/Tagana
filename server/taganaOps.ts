@@ -400,9 +400,7 @@ export function registerTaganaOpsRoutes(
   const canVerifyReports = (role: string) =>
     ['super_admin', 'admin_laporan', 'admin_kelurahan'].includes(role);
 
-  // ==========================
-  // LAPORAN ANGGOTA TAGANA (ASSESSMENT / KEGIATAN / PIKET)
-  // ==========================
+  // Laporan anggota TAGANA (assessment, kegiatan, piket)
   app.get('/api/tagana-reports', opts.requireAuth, (req, res) => {
     const role = getRole(req);
     const uid = getActorId(req);
@@ -497,9 +495,7 @@ export function registerTaganaOpsRoutes(
     res.json({ ok: true });
   });
 
-  // ==========================
-  // BENDAHARA ENDPOINTS
-  // ==========================
+  // Endpoint kas & ringkasan keuangan Bendahara
   app.get('/api/bendahara/summary', opts.requireAuth, (req, res) => {
     if (!canAccessBendahara(getRole(req))) {
       res.status(403).json({ error: 'Akses khusus Bendahara & Super Admin TAGANA.' });
@@ -661,9 +657,7 @@ export function registerTaganaOpsRoutes(
     res.json({ ok: true });
   });
 
-  // ==========================
-  // LOGISTIK ENDPOINTS
-  // ==========================
+  // Endpoint inventaris & transaksi Logistik
   app.get('/api/logistik/data', opts.requireAuth, (req, res) => {
     if (!canAccessLogistik(getRole(req))) {
       res.status(403).json({ error: 'Akses khusus Admin Logistik & Super Admin TAGANA.' });

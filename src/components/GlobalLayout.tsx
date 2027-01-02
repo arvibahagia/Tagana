@@ -1529,7 +1529,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                 </div>
                 {isSectionVisible(siteConfig, 'footer.brandDesc') && (
                   <p className="max-w-sm text-sm leading-relaxed text-slate-100">
-                    Taruna Siaga Bencana (TAGANA) Kota Bandung — Portal koordinasi relawan,
+                    Taruna Siaga Bencana (TAGANA) Kota Bandung. Portal koordinasi relawan,
                     pemetaan rawan bencana, logistik, bendahara, dan absensi anggota.
                   </p>
                 )}

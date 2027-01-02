@@ -255,6 +255,18 @@ export function LogistikDashboardPage() {
     }
   }, [user, canAccess, loadData]);
 
+  useEffect(() => {
+    if (!editingItem && !receiptTrx) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (editingItem) setEditingItem(null);
+        else if (receiptTrx) setReceiptTrx(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingItem, receiptTrx]);
+
   const jumpToRegisterItem = useCallback(
     (barcode: string, name?: string, category?: string) => {
       setScannerMode(null);
@@ -864,7 +876,7 @@ export function LogistikDashboardPage() {
                     }
                   }}
                   placeholder="Scan gun USB / ketik kode produk (mis. TGN-8990001) lalu Enter..."
-                  className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 uppercase focus:border-emerald-700 focus:outline-none"
+                  className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink-950 uppercase focus:border-mint-500 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -923,7 +935,7 @@ export function LogistikDashboardPage() {
                     value={quickSearch}
                     onChange={(e) => setQuickSearch(e.target.value)}
                     placeholder="Cari nama barang (mis. seragam, tongkat, matras, tenda)..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-xs text-ink-950 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-xs text-ink-950 focus:border-mint-500 focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -1054,7 +1066,7 @@ export function LogistikDashboardPage() {
                               )
                             );
                           }}
-                          className="font-mono w-12 rounded-lg border border-slate-300 bg-white px-1 py-1 text-center text-xs font-bold tabular-nums focus:border-emerald-700 focus:outline-none"
+                          className="font-mono w-12 rounded-lg border border-slate-300 bg-white px-1 py-1 text-center text-xs font-bold tabular-nums focus:border-mint-500 focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1097,7 +1109,7 @@ export function LogistikDashboardPage() {
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
                     placeholder="Pilih / ketik tujuan posko..."
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                   />
                   <datalist id="kecamatan-bandung-list">
                     {KECAMATAN_BANDUNG_LIST.map((k) => (
@@ -1115,7 +1127,7 @@ export function LogistikDashboardPage() {
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
                       placeholder="Nama petugas penerima"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1127,7 +1139,7 @@ export function LogistikDashboardPage() {
                       value={recipientPhone}
                       onChange={(e) => setRecipientPhone(e.target.value)}
                       placeholder="08xx..."
-                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                      className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1140,7 +1152,7 @@ export function LogistikDashboardPage() {
                     value={dispatchNotes}
                     onChange={(e) => setDispatchNotes(e.target.value)}
                     placeholder="Mis. Bantuan darurat banjir / DUL"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-ink-950 focus:border-mint-500 focus:outline-none"
                   />
                 </div>
                 <button
@@ -1232,7 +1244,7 @@ export function LogistikDashboardPage() {
                       }
                     }}
                     placeholder="Contoh: 8996001301014 / TGN-8990007"
-                    className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-emerald-700 focus:outline-none"
+                    className="font-mono flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-mint-500 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1278,7 +1290,7 @@ export function LogistikDashboardPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Contoh: Sarden Kaleng 425gr"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -1286,7 +1298,7 @@ export function LogistikDashboardPage() {
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -1305,7 +1317,7 @@ export function LogistikDashboardPage() {
                     min="0"
                     value={newStock}
                     onChange={(e) => setNewStock(e.target.value)}
-                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1316,7 +1328,7 @@ export function LogistikDashboardPage() {
                     value={newUnit}
                     onChange={(e) => setNewUnit(e.target.value)}
                     placeholder="Kardus / Pcs"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                   <datalist id="tagana-unit-list">
                     {UNIT_OPTIONS.map((u) => (
@@ -1333,7 +1345,7 @@ export function LogistikDashboardPage() {
                   type="date"
                   value={newExpiry}
                   onChange={(e) => setNewExpiry(e.target.value)}
-                  className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1346,7 +1358,7 @@ export function LogistikDashboardPage() {
                     min="0"
                     value={newMinStock}
                     onChange={(e) => setNewMinStock(e.target.value)}
-                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1358,7 +1370,7 @@ export function LogistikDashboardPage() {
                     value={newLocation}
                     onChange={(e) => setNewLocation(e.target.value)}
                     placeholder="Rak A1"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1371,7 +1383,7 @@ export function LogistikDashboardPage() {
                   value={newSource}
                   onChange={(e) => setNewSource(e.target.value)}
                   placeholder="Contoh: Dinas Sosial Kota Bandung / BNPB / Kemensos / Donasi"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-mint-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1398,7 +1410,7 @@ export function LogistikDashboardPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari nama barang / kode barcode..."
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs focus:border-mint-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1579,14 +1591,19 @@ export function LogistikDashboardPage() {
         lastScanFeedback={lastScanFeedback}
         title={
           scannerMode === 'dorong'
-            ? 'Scan Kasir — Dorong Logistik'
+            ? 'Scan Kasir: Dorong Logistik'
             : 'Scan Barcode / QR Produk Baru'
         }
       />
 
       {/* Modal: Edit Data Barang */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/75 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit Data Barang"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-4"
+        >
           <form
             onSubmit={handleSaveEdit}
             className="w-full max-w-lg space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
@@ -1612,7 +1629,7 @@ export function LogistikDashboardPage() {
                   required
                   value={editingItem.barcode}
                   onChange={(e) => setEditingItem({ ...editingItem, barcode: e.target.value.toUpperCase() })}
-                  className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase focus:border-emerald-700 focus:outline-none"
+                  className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -1622,7 +1639,7 @@ export function LogistikDashboardPage() {
                   required
                   value={editingItem.name}
                   onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -1630,7 +1647,7 @@ export function LogistikDashboardPage() {
                 <select
                   value={editingItem.category}
                   onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -1645,7 +1662,7 @@ export function LogistikDashboardPage() {
                     min="0"
                     value={editingItem.stock}
                     onChange={(e) => setEditingItem({ ...editingItem, stock: Number(e.target.value) })}
-                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1655,7 +1672,7 @@ export function LogistikDashboardPage() {
                     type="text"
                     value={editingItem.unit}
                     onChange={(e) => setEditingItem({ ...editingItem, unit: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1665,7 +1682,7 @@ export function LogistikDashboardPage() {
                   type="date"
                   value={editingItem.expiryDate || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, expiryDate: e.target.value })}
-                  className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                  className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1676,7 +1693,7 @@ export function LogistikDashboardPage() {
                     min="0"
                     value={editingItem.minStock}
                     onChange={(e) => setEditingItem({ ...editingItem, minStock: Number(e.target.value) })}
-                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="font-mono w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1685,7 +1702,7 @@ export function LogistikDashboardPage() {
                     type="text"
                     value={editingItem.location || ''}
                     onChange={(e) => setEditingItem({ ...editingItem, location: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1695,7 +1712,7 @@ export function LogistikDashboardPage() {
                   type="text"
                   value={editingItem.source || ''}
                   onChange={(e) => setEditingItem({ ...editingItem, source: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-mint-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -1721,7 +1738,12 @@ export function LogistikDashboardPage() {
 
       {/* Modal: Bukti / Surat Jalan (Print, Gambar PNG, PDF) */}
       {receiptTrx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-3 backdrop-blur-xs sm:p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bukti Transaksi Logistik"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-3 sm:p-4"
+        >
           <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
             <div className="mb-3 flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
@@ -1744,7 +1766,7 @@ export function LogistikDashboardPage() {
                   TAGANA KOTA BANDUNG
                 </p>
                 <p className="text-[11px] text-slate-300">
-                  Taruna Siaga Bencana — Dinas Sosial Kota Bandung
+                  Taruna Siaga Bencana - Dinas Sosial Kota Bandung
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
                   Belakang Rusunawa Rancacili, Jl. Babakan Karet, Derwati, Kec. Rancasari, Kota Bandung 40292
