@@ -802,9 +802,8 @@ export async function downloadScheduleExcelTemplate(draft: UnitShiftSchedule): P
 
   const colXmlParts = [
     '<col min="1" max="1" width="5" customWidth="1"/>',
-    '<col min="2" max="2" width="26" customWidth="1"/>',
-    '<col min="3" max="3" width="10" customWidth="1"/>',
-    `<col min="4" max="${3 + totalDays}" width="4.5" customWidth="1"/>`,
+    '<col min="2" max="2" width="28" customWidth="1"/>',
+    `<col min="3" max="${2 + totalDays}" width="4.5" customWidth="1"/>`,
   ];
 
   const makeInlineCell = (colIdx: number, rowNum: number, value: string, styleIdx: number) =>
@@ -818,9 +817,8 @@ export async function downloadScheduleExcelTemplate(draft: UnitShiftSchedule): P
   // Row 1: Header
   const headerCells = [
     makeInlineCell(0, 1, 'NO', 1),
-    makeInlineCell(1, 1, 'NAMA', 1),
-    makeInlineCell(2, 1, 'PPPK PW', 1),
-    ...Array.from({ length: totalDays }, (_, i) => makeNumCell(3 + i, 1, i + 1, 1)),
+    makeInlineCell(1, 1, 'NAMA ANGGOTA', 1),
+    ...Array.from({ length: totalDays }, (_, i) => makeNumCell(2 + i, 1, i + 1, 1)),
   ];
   rowXmlParts.push(`<row r="1">${headerCells.join('')}</row>`);
 
@@ -828,14 +826,14 @@ export async function downloadScheduleExcelTemplate(draft: UnitShiftSchedule): P
   rowsToWrite.forEach((m, idx) => {
     const rowNum = idx + 2;
     const cells = [
-      makeNumCell(0, rowNum, idx + 1, m.pppkPw ? 3 : 2),
-      makeInlineCell(1, rowNum, m.nama, m.pppkPw ? 4 : 0),
-      makeInlineCell(2, rowNum, m.pppkPw ? 'YA' : '', 2),
+      makeNumCell(0, rowNum, idx + 1, 2),
+      makeInlineCell(1, rowNum, m.nama, 0),
     ];
     for (let d = 0; d < totalDays; d++) {
-      const code = (m.days[d] || 'L') as ShiftCode;
+      const rawCode = (m.days[d] || 'L') as ShiftCode;
+      const code: ShiftCode = rawCode === 'N' ? 'P' : rawCode;
       const styleIdx = SHIFT_STYLE_INDEX[code] ?? SHIFT_STYLE_INDEX.L;
-      cells.push(makeInlineCell(3 + d, rowNum, code, styleIdx));
+      cells.push(makeInlineCell(2 + d, rowNum, code, styleIdx));
     }
     rowXmlParts.push(`<row r="${rowNum}">${cells.join('')}</row>`);
   });
@@ -863,7 +861,7 @@ export async function downloadScheduleExcelTemplate(draft: UnitShiftSchedule): P
   const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Jadwal Piket" sheetId="1" r:id="rId1"/>
+    <sheet name="Jadwal Piket TAGANA" sheetId="1" r:id="rId1"/>
   </sheets>
 </workbook>`;
 
@@ -887,9 +885,8 @@ export async function downloadScheduleExcelTemplate(draft: UnitShiftSchedule): P
   });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const safeUnit = draft.unitTugas.replace(/[^a-zA-Z0-9]+/g, '_');
   a.href = url;
-  a.download = `Template_Jadwal_${safeUnit}_${draft.year}-${String(draft.month).padStart(2, '0')}.xlsx`;
+  a.download = `Template_Jadwal_TAGANA_Kota_Bandung_${draft.year}-${String(draft.month).padStart(2, '0')}.xlsx`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

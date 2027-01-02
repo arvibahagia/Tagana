@@ -535,11 +535,6 @@ export function buildNextMonthSchedule(
 ): UnitShiftSchedule {
   const nextMonth = source.month === 12 ? 1 : source.month + 1;
   const nextYear = source.month === 12 ? source.year + 1 : source.year;
-  const unitLabel =
-    source.unitTugas === 'Satgas Linmas Kecamatan'
-      ? 'SATGAS LINMAS KECAMATAN MANDALAJATI'
-      : `SATLINMAS KELURAHAN ${source.unitTugas.toUpperCase()}`;
-
   return {
     id: `${source.unitTugas}::${nextYear}-${String(nextMonth).padStart(2, '0')}`,
     unitTugas: source.unitTugas,
@@ -554,8 +549,8 @@ export function buildNextMonthSchedule(
     members: source.members.map((m, idx) => ({
       no: m.no || idx + 1,
       nama: m.nama,
-      pppkPw: Boolean(m.pppkPw),
-      ...(m.assignmentType ? { assignmentType: m.assignmentType } : {}),
+      pppkPw: false,
+      assignmentType: 'shift' as const,
       days: continueMemberShiftDays(m.days, nextYear, nextMonth, source.year, source.month),
     })),
     sourceType: 'auto',

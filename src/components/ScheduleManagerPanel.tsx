@@ -56,7 +56,7 @@ interface ScheduleManagerPanelProps {
   user: PublicUser;
 }
 
-const CODE_CYCLE: ShiftCode[] = ['P', 'M', 'L', 'N'];
+const CODE_CYCLE: ShiftCode[] = ['P', 'M', 'L'];
 
 const PRESET_CYCLES: { label: string; desc: string; pattern: ShiftCode[] }[] = [
   { label: '2P · 2M · 2L', desc: 'Siklus 6 hari standar', pattern: ['P', 'P', 'M', 'M', 'L', 'L'] },
@@ -70,44 +70,21 @@ const PRESET_CYCLES: { label: string; desc: string; pattern: ShiftCode[] }[] = [
   { label: '1M · 1L', desc: 'Malam selang-seling', pattern: ['M', 'L'] },
 ];
 
-const WEEKDAY_LABELS_ID: { dayOfWeek: number; short: string; label: string }[] = [
-  { dayOfWeek: 1, short: 'Sen', label: 'Senin' },
-  { dayOfWeek: 2, short: 'Sel', label: 'Selasa' },
-  { dayOfWeek: 3, short: 'Rab', label: 'Rabu' },
-  { dayOfWeek: 4, short: 'Kam', label: 'Kamis' },
-  { dayOfWeek: 5, short: 'Jum', label: 'Jumat' },
-  { dayOfWeek: 6, short: 'Sab', label: 'Sabtu' },
-  { dayOfWeek: 0, short: 'Min', label: 'Minggu' },
-];
-
-function getMemberAssignmentType(member: ScheduleMemberRow): 'shift' | 'non_shift' {
-  if (member.assignmentType === 'non_shift') return 'non_shift';
-  if (member.assignmentType === 'shift') return 'shift';
-  const hasN = member.days.some((d) => d === 'N');
-  const hasPM = member.days.some((d) => d === 'P' || d === 'M');
-  if (hasN && !hasPM) return 'non_shift';
-  return 'shift';
-}
-
 function getScopedTteSignatory(
   unitTugas: UnitAbsensi,
   tteSettings?: TteSettings
 ): { title: string; name: string; nip: string; enabled: boolean } {
-  const isKec = unitTugas === 'Satgas Linmas Kecamatan';
-  if (isKec) {
-    return {
-      title: tteSettings?.kecamatan?.title || 'KETUA FK.TAGANA KOTA BANDUNG',
-      name: tteSettings?.kecamatan?.name || 'ROMLAH',
-      nip: tteSettings?.kecamatan?.nip ?? 'NIAT : 13.06.0421',
-      enabled: tteSettings?.kecamatan?.enabled !== false,
-    };
-  }
-  const kelSig = tteSettings?.kelurahan?.[unitTugas];
+  const rawTitle = tteSettings?.kecamatan?.title || '';
+  const rawName = tteSettings?.kecamatan?.name || '';
+  const rawNip = tteSettings?.kecamatan?.nip || '';
+  const isLegacy = /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+    `${rawTitle} ${rawName} ${rawNip}`
+  );
   return {
-    title: kelSig?.title || `Kasi. Pemerintahan Kel. ${unitTugas}`,
-    name: kelSig?.name || '',
-    nip: kelSig?.nip || '',
-    enabled: kelSig?.enabled !== false,
+    title: !rawTitle || isLegacy ? 'KETUA FK.TAGANA KOTA BANDUNG' : rawTitle,
+    name: !rawName || isLegacy ? 'ROMLAH' : rawName,
+    nip: !rawNip || isLegacy ? 'NIAT : 13.06.0421' : rawNip,
+    enabled: tteSettings?.kecamatan?.enabled !== false,
   };
 }
 
@@ -119,19 +96,25 @@ function buildAutomaticTte(
   existing?: UnitShiftSchedule['tte'],
   tteSettings?: TteSettings
 ): UnitShiftSchedule['tte'] {
-  const isKec = unitTugas === 'Satgas Linmas Kecamatan';
   const scoped = getScopedTteSignatory(unitTugas, tteSettings);
-  const resolvedTitle = signatoryTitle || existing?.signerTitle || scoped.title;
-  const resolvedName = signatoryName || existing?.signerName || scoped.name;
-  const resolvedNip = signatoryNip ?? existing?.signerNip ?? scoped.nip;
+  const rawTitle = signatoryTitle || existing?.signerTitle || '';
+  const rawName = signatoryName || existing?.signerName || '';
+  const rawNip = signatoryNip ?? existing?.signerNip ?? '';
+  const isLegacy = /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+    `${rawTitle} ${rawName} ${rawNip}`
+  );
+  const resolvedTitle = !rawTitle || isLegacy ? scoped.title : rawTitle;
+  const resolvedName = !rawName || isLegacy ? scoped.name : rawName;
+  const resolvedNip = !rawNip || isLegacy ? scoped.nip : rawNip;
+  const cleanCode = (existing?.signatureCode || '').replace(/^TTE-SMJ-/i, 'TTE-TGN-');
   return {
     enabled: scoped.enabled,
     signerTitle: resolvedTitle,
     signerName: resolvedName,
     signerNip: resolvedNip || undefined,
-    signatureCode: existing?.signatureCode || '',
+    signatureCode: cleanCode,
     signedAt: existing?.signedAt || new Date().toISOString(),
-    issuerUnit: isKec ? 'Kota Bandung' : `Kelurahan ${unitTugas}`,
+    issuerUnit: 'TAGANA Kota Bandung',
   };
 }
 
@@ -144,16 +127,22 @@ function normalizeScheduleDraft(
         ...(sched.shiftLegend.P ? { P: { ...sched.shiftLegend.P } } : {}),
         ...(sched.shiftLegend.M ? { M: { ...sched.shiftLegend.M } } : {}),
         ...(sched.shiftLegend.L ? { L: { ...sched.shiftLegend.L } } : {}),
-        ...(sched.shiftLegend.N ? { N: { ...sched.shiftLegend.N } } : {}),
       }
     : undefined;
+  const rawTitle = sched.title || '';
+  const normalizedTitle =
+    !rawTitle || /satgas|linmas|mandalajati/i.test(rawTitle)
+      ? `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearIndo(sched.year, sched.month)}`
+      : rawTitle;
   return {
     ...sched,
+    title: normalizedTitle,
     shiftLegend: clonedLegend,
     members: sched.members.map((m) => ({
       ...m,
-      assignmentType: getMemberAssignmentType(m),
-      days: [...m.days],
+      pppkPw: false,
+      assignmentType: 'shift' as const,
+      days: m.days.map((d) => (d === 'N' ? 'P' : d)),
     })),
     tte: buildAutomaticTte(
       sched.unitTugas,
@@ -173,10 +162,6 @@ function buildEmptySchedule(
   tteSettings?: TteSettings
 ): UnitShiftSchedule {
   const totalDays = daysInMonth(year, month);
-  const isKecamatan = unitTugas === 'Satgas Linmas Kecamatan';
-  const unitLabel = isKecamatan
-    ? 'SATGAS LINMAS KECAMATAN MANDALAJATI'
-    : `SATLINMAS KELURAHAN ${unitTugas.toUpperCase()}`;
   const scoped = getScopedTteSignatory(unitTugas, tteSettings);
   const sigTitle = scoped.title;
   const sigName = scoped.name;
@@ -263,26 +248,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
   const [cycleStartDay, setCycleStartDay] = useState<number>(1);
   const [cycleStartStep, setCycleStartStep] = useState<number>(1);
   const [cycleStaggerStep, setCycleStaggerStep] = useState<number>(2);
-  const [skipNonShiftInShiftCycle, setSkipNonShiftInShiftCycle] = useState<boolean>(true);
   const [loadingUnitMembers, setLoadingUnitMembers] = useState<boolean>(false);
-
-  // Separate Non Shift Schedule Builder state
-  const [nonShiftMode, setNonShiftMode] = useState<'weekly' | 'cycle'>('weekly');
-  const [nonShiftWeeklyPattern, setNonShiftWeeklyPattern] = useState<Record<number, ShiftCode>>({
-    1: 'N',
-    2: 'N',
-    3: 'N',
-    4: 'N',
-    5: 'N',
-    6: 'L',
-    0: 'L',
-  });
-  const [nonShiftCycle, setNonShiftCycle] = useState<ShiftCode[]>(['N', 'N', 'N', 'N', 'N', 'L', 'L']);
-  const [nonShiftTargetMode, setNonShiftTargetMode] = useState<
-    'all_non_shift' | 'selected' | 'single'
-  >('all_non_shift');
-  const [nonShiftMemberIdx, setNonShiftMemberIdx] = useState<number>(0);
-  const [nonShiftStartDay, setNonShiftStartDay] = useState<number>(1);
 
   // Download & TTE Elektronik QR Preview
   const [downloadingFormat, setDownloadingFormat] = useState<'png' | 'pdf' | 'print' | null>(null);
@@ -358,22 +324,19 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
     if (cycleMemberIdx >= draft.members.length) {
       setCycleMemberIdx(Math.max(0, draft.members.length - 1));
     }
-    if (nonShiftMemberIdx >= draft.members.length) {
-      setNonShiftMemberIdx(Math.max(0, draft.members.length - 1));
-    }
     setSelectedMemberIndices((prev) => prev.filter((idx) => idx < draft.members.length));
-  }, [draft.members.length, cycleMemberIdx, nonShiftMemberIdx]);
+  }, [draft.members.length, cycleMemberIdx]);
 
   // Generate QR preview automatically for TTE Elektronik
   useEffect(() => {
     const verifyText = [
-      'TTE-ELEKTRONIK-SIMANDJA',
+      'TTE-ELEKTRONIK-TAGANA',
       `KODE:${draft.tte?.signatureCode || 'AUTO-TTE-PREVIEW'}`,
-      `UNIT:${selectedUnit}`,
+      'UNIT:TAGANA Kota Bandung',
       `PERIODE:${formatMonthYearIndo(draft.year, draft.month)}`,
       `PEJABAT:${draft.signatoryName || user.namaLengkap}`,
       `JABATAN:${draft.signatoryTitle || '-'}`,
-      `NIP:${draft.signatoryNip || '-'}`,
+      `NIAT:${draft.signatoryNip || '-'}`,
       `WAKTU:${draft.tte?.signedAt || draft.updatedAt}`,
     ].join('|');
 
@@ -381,7 +344,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
     QRCode.toDataURL(verifyText, {
       width: 140,
       margin: 1,
-      color: { dark: '#064e3b', light: '#ffffff' },
+      color: { dark: '#07111f', light: '#ffffff' },
     })
       .then((url) => {
         if (!cancelled) setTteQrPreviewUrl(url);
@@ -541,38 +504,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
     }));
   };
 
-  const handleTogglePppk = (memberIdx: number) => {
-    setDraft((prev) => ({
-      ...prev,
-      members: prev.members.map((m, idx) =>
-        idx === memberIdx ? { ...m, pppkPw: !m.pppkPw } : m
-      ),
-    }));
-  };
-
-  const handleToggleMemberAssignmentType = (memberIdx: number) => {
-    setDraft((prev) => ({
-      ...prev,
-      members: prev.members.map((m, idx) => {
-        if (idx !== memberIdx) return m;
-        const currType = getMemberAssignmentType(m);
-        return {
-          ...m,
-          assignmentType: currType === 'non_shift' ? 'shift' : 'non_shift',
-        };
-      }),
-    }));
-  };
-
-  const handleSetMemberAssignmentType = (memberIdx: number, nextType: 'shift' | 'non_shift') => {
-    setDraft((prev) => ({
-      ...prev,
-      members: prev.members.map((m, idx) =>
-        idx === memberIdx ? { ...m, assignmentType: nextType } : m
-      ),
-    }));
-  };
-
   const handleToggleSelectMember = (memberIdx: number) => {
     setSelectedMemberIndices((prev) =>
       prev.includes(memberIdx) ? prev.filter((i) => i !== memberIdx) : [...prev, memberIdx]
@@ -610,16 +541,10 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
     setStatusMsg('');
     try {
       const res = await apiFetch<{ users: PublicUser[] }>('/api/admin/users');
-      const unitMembers = (res.users || []).filter(
-        (u) => u.role === 'anggota' && (u.unitTugas || u.kelurahan) === selectedUnit
-      );
+      const unitMembers = (res.users || []).filter((u) => u.role === 'anggota');
       if (unitMembers.length === 0) {
         setErrorMsg(
-          `Belum ada akun anggota terdaftar di unit ${
-            selectedUnit === 'Satgas Linmas Kecamatan'
-              ? 'Satgas Linmas Kecamatan'
-              : `Satlinmas Kelurahan ${selectedUnit}`
-          }. Anda tetap dapat menambah nama secara manual dengan tombol Tambah Anggota.`
+          'Belum ada akun anggota TAGANA Kota Bandung terdaftar. Anda tetap dapat menambah nama secara manual dengan tombol Tambah Anggota.'
         );
         return;
       }
@@ -650,9 +575,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
           members: baseList.map((m, idx) => ({ ...m, no: idx + 1 })),
         };
       });
-      setStatusMsg(
-        `Berhasil memuat daftar anggota terdaftar unit ${selectedUnit} ke editor jadwal.`
-      );
+      setStatusMsg('Berhasil memuat daftar anggota terdaftar TAGANA Kota Bandung ke editor jadwal.');
     } catch (err) {
       setErrorMsg((err as Error).message);
     } finally {
@@ -670,26 +593,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
 
   const handleMoveCycleStep = (idx: number, direction: -1 | 1) => {
     setCustomCycle((prev) => {
-      const nextIdx = idx + direction;
-      if (nextIdx < 0 || nextIdx >= prev.length) return prev;
-      const copy = [...prev];
-      const temp = copy[idx];
-      copy[idx] = copy[nextIdx];
-      copy[nextIdx] = temp;
-      return copy;
-    });
-  };
-
-  const handleAppendNonShiftCycleCode = (code: ShiftCode) => {
-    setNonShiftCycle((prev) => (prev.length >= 31 ? prev : [...prev, code]));
-  };
-
-  const handleRemoveNonShiftCycleIndex = (idx: number) => {
-    setNonShiftCycle((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const handleMoveNonShiftCycleStep = (idx: number, direction: -1 | 1) => {
-    setNonShiftCycle((prev) => {
       const nextIdx = idx + direction;
       if (nextIdx < 0 || nextIdx >= prev.length) return prev;
       const copy = [...prev];
@@ -724,7 +627,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
     setDraft((prev) => {
       const nextMembers = prev.members.map((member, mIdx) => {
         const isSelected = selectedMemberIndices.includes(mIdx);
-        const currentType = getMemberAssignmentType(member);
 
         if (cycleTargetMode === 'single' && mIdx !== cycleMemberIdx) {
           return member;
@@ -732,13 +634,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
         if (
           (cycleTargetMode === 'selected_rotate' || cycleTargetMode === 'selected_same') &&
           !isSelected
-        ) {
-          return member;
-        }
-        if (
-          (cycleTargetMode === 'rotate_all_shift' || cycleTargetMode === 'same_all_shift') &&
-          skipNonShiftInShiftCycle &&
-          currentType === 'non_shift'
         ) {
           return member;
         }
@@ -754,6 +649,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
         }
         return {
           ...member,
+          pppkPw: false,
           assignmentType: 'shift' as const,
           days: nextDays,
         };
@@ -769,75 +665,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
       `Siklus Shift (${customCycle.join('-')}) berhasil diterapkan mulai tanggal ${
         startDayIdx + 1
       }. Klik Simpan Jadwal Piket jika sudah sesuai.`
-    );
-  };
-
-  const handleApplyNonShiftSchedule = () => {
-    setErrorMsg('');
-    if (nonShiftMode === 'cycle' && nonShiftCycle.length === 0) {
-      setErrorMsg('Tentukan minimal 1 kode pada siklus Non Shift sebelum menerapkan ke tabel.');
-      return;
-    }
-    if (nonShiftTargetMode === 'selected' && selectedMemberIndices.length === 0) {
-      setErrorMsg('Centang minimal 1 anggota pada daftar Non Shift atau tabel terlebih dahulu.');
-      return;
-    }
-
-    const monthDays = daysInMonth(draft.year, draft.month);
-    const startDayIdx = Math.max(0, Math.min(monthDays - 1, nonShiftStartDay - 1));
-    const matchedCount = draft.members.reduce((acc, member, mIdx) => {
-      const currentType = getMemberAssignmentType(member);
-      const shouldApply =
-        nonShiftTargetMode === 'single'
-          ? mIdx === nonShiftMemberIdx
-          : nonShiftTargetMode === 'selected'
-            ? selectedMemberIndices.includes(mIdx)
-            : currentType === 'non_shift';
-      return acc + (shouldApply ? 1 : 0);
-    }, 0);
-
-    if (matchedCount === 0 && nonShiftTargetMode === 'all_non_shift') {
-      setErrorMsg(
-        'Belum ada anggota yang ditandai sebagai Non Shift. Centang anggota pada bagian "Tentukan Anggota Non Shift" di atas terlebih dahulu.'
-      );
-      return;
-    }
-
-    setDraft((prev) => ({
-      ...prev,
-      sourceType: 'manual',
-      members: prev.members.map((member, mIdx) => {
-        const currentType = getMemberAssignmentType(member);
-        const shouldApply =
-          nonShiftTargetMode === 'single'
-            ? mIdx === nonShiftMemberIdx
-            : nonShiftTargetMode === 'selected'
-              ? selectedMemberIndices.includes(mIdx)
-              : currentType === 'non_shift';
-
-        if (!shouldApply) return member;
-
-        const nextDays = Array.from({ length: monthDays }, (_, dIdx) => member.days[dIdx] || 'L');
-        for (let dIdx = startDayIdx; dIdx < monthDays; dIdx++) {
-          if (nonShiftMode === 'weekly') {
-            const dow = new Date(Date.UTC(prev.year, prev.month - 1, dIdx + 1)).getUTCDay();
-            nextDays[dIdx] = nonShiftWeeklyPattern[dow] || 'L';
-          } else {
-            nextDays[dIdx] = nonShiftCycle[(dIdx - startDayIdx) % nonShiftCycle.length];
-          }
-        }
-        return {
-          ...member,
-          assignmentType: 'non_shift' as const,
-          days: nextDays,
-        };
-      }),
-    }));
-
-    setStatusMsg(
-      nonShiftMode === 'weekly'
-        ? `Jadwal Non Shift (pola mingguan) berhasil diterapkan ke ${matchedCount} anggota Non Shift terpilih.`
-        : `Siklus kustom Non Shift (${nonShiftCycle.join('-')}) berhasil diterapkan ke ${matchedCount} anggota terpilih.`
     );
   };
 
@@ -1013,9 +840,8 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
               )}
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              {isSuperAdmin
-                ? 'Atur siklus piket Shift & Non Shift secara manual untuk Kecamatan dan 4 Kelurahan, terapkan TTE Elektronik otomatis, unduh PNG/PDF, atau lanjutkan ke bulan berikutnya.'
-                : `Sebagai Admin Kelurahan ${user.kelurahan}, Anda dapat menyusun jadwal piket Shift & Non Shift secara manual, mengunduh PNG/PDF, dan melanjutkan bulan berikutnya khusus untuk Kelurahan ${user.kelurahan}.`}
+              Atur siklus piket TAGANA Kota Bandung (Pagi / Malam / Lepas) secara manual, terapkan
+              TTE Elektronik otomatis, cetak atau unduh PNG/PDF, atau lanjutkan ke bulan berikutnya.
             </p>
           </div>
 
@@ -1189,14 +1015,9 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
           <div className="p-3.5 rounded-2xl border border-dashed border-amber-300 bg-amber-50/80 text-xs text-amber-950">
             <p className="font-bold">Jadwal piket belum tersedia</p>
             <p className="mt-0.5 text-amber-900">
-              Belum ada jadwal piket tersimpan untuk{' '}
-              <strong>
-                {selectedUnit === 'Satgas Linmas Kecamatan'
-                  ? 'Satgas Linmas Kecamatan'
-                  : `Satlinmas Kelurahan ${selectedUnit}`}
-              </strong>
-              . Karena jadwal piket tiap kelurahan dan kecamatan berbeda, silakan atur siklus atau
-              isi tabel jadwal di bawah lalu klik <strong>Simpan Jadwal Piket</strong>.
+              Belum ada jadwal piket tersimpan untuk <strong>TAGANA Kota Bandung</strong>. Silakan
+              atur siklus atau isi tabel jadwal di bawah lalu klik{' '}
+              <strong>Simpan Jadwal Piket</strong>.
             </p>
           </div>
         )}
@@ -1232,8 +1053,8 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
               )}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Klik sel tanggal (P/M/L/N) atau ubah tipe Shift/Non Shift per anggota, lalu klik Simpan
-              atau unduh PNG/PDF.
+              Klik sel tanggal (P/M/L) untuk mengubah jadwal piket anggota, lalu klik Simpan atau
+              cetak/unduh PNG &amp; PDF.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1329,17 +1150,11 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             <div>
               <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
                 <Palette className="w-4 h-4 text-emerald-700" />
-                Atur Warna &amp; Arti Warna Kode (P / M / L / N)
+                Atur Warna &amp; Arti Warna Kode (P / M / L)
               </h4>
               <p className="text-[11px] text-slate-600 mt-0.5">
-                Berlaku khusus untuk jadwal{' '}
-                <strong>
-                  {selectedUnit === 'Satgas Linmas Kecamatan'
-                    ? 'Satgas Linmas Kecamatan'
-                    : `Satlinmas Kelurahan ${selectedUnit}`}
-                </strong>{' '}
-                agar tidak sama dengan wilayah lain. Tampil otomatis di tabel, absensi, serta unduhan
-                Gambar &amp; PDF.
+                Berlaku untuk jadwal <strong>TAGANA Kota Bandung</strong>. Tampil otomatis di tabel,
+                absensi, serta cetakan &amp; unduhan Gambar / PDF.
               </p>
             </div>
             <button
@@ -1426,11 +1241,11 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             <div>
               <h4 className="text-xs sm:text-sm font-extrabold text-emerald-950 flex items-center gap-1.5">
                 <Repeat className="w-4 h-4 text-emerald-700" />
-                1. Pengaturan Jadwal Anggota SHIFT (Siklus &amp; Urutan Bebas)
+                Pengaturan Jadwal Piket Anggota (Siklus &amp; Urutan Bebas)
               </h4>
               <p className="text-[11px] text-emerald-900/80 mt-0.5">
                 Susun urutan hari siklus sendiri (geser kiri/kanan dengan panah), lalu terapkan ke
-                semua anggota Shift, anggota yang dicentang, atau atur 1 per 1.
+                semua anggota, anggota yang dicentang, atau atur 1 per 1.
               </p>
             </div>
             <button
@@ -1448,7 +1263,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-slate-700">
-                Susun &amp; Urutkan Siklus Shift ({customCycle.length} Hari):
+                Susun &amp; Urutkan Siklus Piket ({customCycle.length} Hari):
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {PRESET_CYCLES.map((preset) => (
@@ -1466,7 +1281,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {(['P', 'M', 'L', 'N'] as ShiftCode[]).map((code) => {
+              {(['P', 'M', 'L'] as ShiftCode[]).map((code) => {
                 const item = resolvedLegend[code];
                 return (
                   <button
@@ -1503,7 +1318,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             <div className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-xl bg-white border border-emerald-200/80 min-h-[46px]">
               {customCycle.length === 0 ? (
                 <span className="text-[11px] text-slate-400 italic">
-                  Belum ada langkah siklus. Klik tombol + Pagi / Malam / Lepas / Non Shift di atas.
+                  Belum ada langkah siklus. Klik tombol + Pagi / Malam / Lepas di atas.
                 </span>
               ) : (
                 customCycle.map((code, idx) => {
@@ -1672,304 +1487,14 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
-            <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={skipNonShiftInShiftCycle}
-                onChange={(e) => setSkipNonShiftInShiftCycle(e.target.checked)}
-                className="w-3.5 h-3.5 accent-emerald-700"
-              />
-              Lindungi anggota bertipe Non Shift / PPPK PW agar tidak tertimpa saat mengatur semua Shift
-            </label>
-
+          <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-2.5 pt-1">
             <button
               type="button"
               onClick={handleApplyManualCycle}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-[11px] font-bold text-white cursor-pointer shrink-0"
             >
               <Repeat className="w-3.5 h-3.5" />
-              Terapkan Jadwal Shift
-            </button>
-          </div>
-        </div>
-
-        {/* Dedicated Non-Shift Section (Designate Members + Custom Separate Non-Shift Schedule) */}
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h4 className="text-xs sm:text-sm font-extrabold text-sky-950 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-sky-700" />
-                2. Penentuan &amp; Siklus Khusus Anggota NON SHIFT (Terpisah dari Shift)
-              </h4>
-              <p className="text-[11px] text-sky-900/80 mt-0.5">
-                Tentukan siapa saja anggota Non Shift, lalu buat pola hari mingguan atau urutan siklus
-                tersendiri yang berbeda dari jadwal Shift.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold">
-              <span className="px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-900">
-                Non Shift: {draft.members.filter((m) => getMemberAssignmentType(m) === 'non_shift').length} org
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-emerald-900">
-                Shift: {draft.members.filter((m) => getMemberAssignmentType(m) === 'shift').length} org
-              </span>
-            </div>
-          </div>
-
-          {/* Member Designation Pills */}
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-bold text-slate-700">
-              Pilih Siapa Saja yang Termasuk NON SHIFT (klik nama untuk mengubah tipe Shift / Non Shift):
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {draft.members.map((m, idx) => {
-                const isNonShift = getMemberAssignmentType(m) === 'non_shift';
-                return (
-                  <button
-                    key={`ns-pick-${idx}`}
-                    type="button"
-                    onClick={() => handleToggleMemberAssignmentType(idx)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
-                      isNonShift
-                        ? 'bg-sky-600 text-white border-sky-700'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="font-mono text-[10px] opacity-80">{idx + 1}.</span>
-                    <span className="uppercase">{m.nama || `ANGGOTA ${idx + 1}`}</span>
-                    <span className="rounded px-1 py-0.5 text-[10px] bg-black/10">
-                      {isNonShift ? 'NON SHIFT' : 'SHIFT'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Non Shift Mode Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="inline-flex rounded-xl border border-sky-200 bg-white p-1">
-              <button
-                type="button"
-                onClick={() => setNonShiftMode('weekly')}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
-                  nonShiftMode === 'weekly'
-                    ? 'bg-sky-700 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Pola Mingguan (Senin–Minggu)
-              </button>
-              <button
-                type="button"
-                onClick={() => setNonShiftMode('cycle')}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
-                  nonShiftMode === 'cycle'
-                    ? 'bg-sky-700 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Siklus Kustom Non Shift
-              </button>
-            </div>
-
-            {nonShiftMode === 'weekly' && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setNonShiftWeeklyPattern({ 1: 'N', 2: 'N', 3: 'N', 4: 'N', 5: 'N', 6: 'L', 0: 'L' })
-                  }
-                  className="px-2.5 py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-50 text-[10px] font-bold text-sky-900 cursor-pointer"
-                >
-                  Sen–Jum N · Sab–Min L
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setNonShiftWeeklyPattern({ 1: 'N', 2: 'N', 3: 'N', 4: 'N', 5: 'N', 6: 'N', 0: 'L' })
-                  }
-                  className="px-2.5 py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-50 text-[10px] font-bold text-sky-900 cursor-pointer"
-                >
-                  Sen–Sab N · Min L
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setNonShiftWeeklyPattern({ 1: 'N', 2: 'N', 3: 'N', 4: 'N', 5: 'N', 6: 'N', 0: 'N' })
-                  }
-                  className="px-2.5 py-1 rounded-lg border border-sky-200 bg-white hover:bg-sky-50 text-[10px] font-bold text-sky-900 cursor-pointer"
-                >
-                  Setiap Hari N
-                </button>
-              </div>
-            )}
-          </div>
-
-          {nonShiftMode === 'weekly' ? (
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
-              {WEEKDAY_LABELS_ID.map((wd) => {
-                const code = nonShiftWeeklyPattern[wd.dayOfWeek] || 'L';
-                const item = resolvedLegend[code];
-                return (
-                  <button
-                    key={wd.dayOfWeek}
-                    type="button"
-                    onClick={() =>
-                      setNonShiftWeeklyPattern((prev) => ({
-                        ...prev,
-                        [wd.dayOfWeek]:
-                          prev[wd.dayOfWeek] === 'N'
-                            ? 'L'
-                            : prev[wd.dayOfWeek] === 'L'
-                              ? 'P'
-                              : 'N',
-                      }))
-                    }
-                    title={`Klik untuk ubah hari ${wd.label} (${item.label})`}
-                    style={{ backgroundColor: item.color, color: item.textColor }}
-                    className="p-2 rounded-xl border border-black/15 text-center cursor-pointer transition-opacity hover:opacity-90"
-                  >
-                    <span className="block text-[10px] font-bold uppercase">{wd.short}</span>
-                    <span className="block font-mono text-xs font-extrabold mt-0.5">{code}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(['N', 'L', 'P', 'M'] as ShiftCode[]).map((code) => {
-                  const item = resolvedLegend[code];
-                  return (
-                    <button
-                      key={`ns-add-${code}`}
-                      type="button"
-                      onClick={() => handleAppendNonShiftCycleCode(code)}
-                      style={{ backgroundColor: item.color, color: item.textColor }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-black/15 cursor-pointer hover:opacity-90"
-                    >
-                      <Plus className="w-3 h-3" />
-                      {item.label} ({code})
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  disabled={nonShiftCycle.length === 0}
-                  onClick={() => setNonShiftCycle([])}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-white text-[11px] font-semibold text-rose-700 cursor-pointer disabled:opacity-40"
-                >
-                  Kosongkan
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-xl bg-white border border-sky-200 min-h-[44px]">
-                {nonShiftCycle.map((code, idx) => {
-                  const item = resolvedLegend[code];
-                  return (
-                    <div
-                      key={`ns-step-${code}-${idx}`}
-                      style={{ backgroundColor: item.color, color: item.textColor }}
-                      className="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-black/15"
-                    >
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => handleMoveNonShiftCycleStep(idx, -1)}
-                        className="p-0.5 rounded hover:bg-black/10 disabled:opacity-25 cursor-pointer"
-                      >
-                        <ArrowLeft className="w-3 h-3" />
-                      </button>
-                      <span className="px-1">
-                        {idx + 1}.{code}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={idx === nonShiftCycle.length - 1}
-                        onClick={() => handleMoveNonShiftCycleStep(idx, 1)}
-                        className="p-0.5 rounded hover:bg-black/10 disabled:opacity-25 cursor-pointer"
-                      >
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveNonShiftCycleIndex(idx)}
-                        className="ml-0.5 px-1 rounded hover:bg-black/15 cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs items-end">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                Target Penerapan Non Shift
-              </label>
-              <select
-                value={nonShiftTargetMode}
-                onChange={(e) =>
-                  setNonShiftTargetMode(
-                    e.target.value as 'all_non_shift' | 'selected' | 'single'
-                  )
-                }
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white text-xs font-semibold"
-              >
-                <option value="all_non_shift">Semua Anggota Bertipe Non Shift</option>
-                <option value="selected">
-                  Anggota Terpilih Saja ({selectedMemberIndices.length} org)
-                </option>
-                <option value="single">1 Anggota Tertentu</option>
-              </select>
-            </div>
-
-            {nonShiftTargetMode === 'single' ? (
-              <div>
-                <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                  Pilih Anggota Non Shift
-                </label>
-                <select
-                  value={nonShiftMemberIdx}
-                  onChange={(e) => setNonShiftMemberIdx(Number(e.target.value))}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white text-xs font-semibold"
-                >
-                  {draft.members.map((m, idx) => (
-                    <option key={idx} value={idx}>
-                      {idx + 1}. {m.nama || `ANGGOTA ${idx + 1}`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : (
-              <div>
-                <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                  Mulai dari Tanggal
-                </label>
-                <select
-                  value={nonShiftStartDay}
-                  onChange={(e) => setNonShiftStartDay(Number(e.target.value))}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-xl bg-white text-xs font-semibold font-mono"
-                >
-                  {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
-                    <option key={d} value={d}>
-                      Tanggal {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleApplyNonShiftSchedule}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-[11px] font-bold text-white cursor-pointer"
-            >
-              Terapkan Jadwal Non Shift
+              Terapkan Jadwal Piket
             </button>
           </div>
         </div>
@@ -1986,32 +1511,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
               className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700 cursor-pointer"
             >
               Pilih Semua
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedMemberIndices(
-                  draft.members
-                    .map((m, i) => (getMemberAssignmentType(m) === 'shift' ? i : -1))
-                    .filter((i) => i >= 0)
-                )
-              }
-              className="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 font-semibold text-emerald-900 cursor-pointer"
-            >
-              Pilih Semua Shift
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedMemberIndices(
-                  draft.members
-                    .map((m, i) => (getMemberAssignmentType(m) === 'non_shift' ? i : -1))
-                    .filter((i) => i >= 0)
-                )
-              }
-              className="px-2.5 py-1 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 font-semibold text-sky-900 cursor-pointer"
-            >
-              Pilih Semua Non Shift
             </button>
             <button
               type="button"
@@ -2034,12 +1533,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                 <th className="px-3 py-2 border-r border-slate-300 text-left min-w-[175px] sticky left-0 bg-slate-100 z-10">
                   NAMA ANGGOTA
                 </th>
-                <th className="px-2 py-2 border-r border-slate-300 text-center whitespace-nowrap">
-                  TIPE
-                </th>
-                <th className="px-2 py-2 border-r border-slate-300 text-center whitespace-nowrap">
-                  PPPK PW
-                </th>
                 {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => {
                   const isWknd = isWeekendDay(draft.year, draft.month, d);
                   return (
@@ -2060,7 +1553,6 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             </thead>
             <tbody>
               {draft.members.map((member, mIdx) => {
-                const mType = getMemberAssignmentType(member);
                 const isChecked = selectedMemberIndices.includes(mIdx);
                 return (
                   <tr key={mIdx} className="border-b last:border-b-0 border-slate-300">
@@ -2073,18 +1565,10 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                         className="w-3.5 h-3.5 accent-emerald-700 cursor-pointer"
                       />
                     </td>
-                    <td
-                      className={`px-2 py-1.5 border-r border-slate-300 text-center font-mono font-bold ${
-                        member.pppkPw ? 'bg-slate-300 text-slate-950' : 'bg-white'
-                      }`}
-                    >
+                    <td className="px-2 py-1.5 border-r border-slate-300 text-center font-mono font-bold bg-white">
                       {mIdx + 1}
                     </td>
-                    <td
-                      className={`px-2 py-1.5 border-r border-slate-300 sticky left-0 z-10 ${
-                        member.pppkPw ? 'bg-slate-300' : 'bg-white'
-                      }`}
-                    >
+                    <td className="px-2 py-1.5 border-r border-slate-300 sticky left-0 z-10 bg-white">
                       <input
                         type="text"
                         value={member.nama}
@@ -2092,30 +1576,9 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                         className="w-full min-w-[155px] bg-transparent font-bold text-slate-950 focus:outline-none focus:bg-white/80 rounded px-1 py-0.5 uppercase"
                       />
                     </td>
-                    <td className="px-2 py-1.5 border-r border-slate-300 text-center bg-white">
-                      <button
-                        type="button"
-                        onClick={() => handleSetMemberAssignmentType(mIdx, mType === 'non_shift' ? 'shift' : 'non_shift')}
-                        className={`px-2 py-1 rounded-full text-[10px] font-extrabold border cursor-pointer whitespace-nowrap ${
-                          mType === 'non_shift'
-                            ? 'bg-sky-100 text-sky-900 border-sky-300'
-                            : 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                        }`}
-                      >
-                        {mType === 'non_shift' ? 'Non Shift' : 'Shift'}
-                      </button>
-                    </td>
-                    <td className="px-2 py-1.5 border-r border-slate-300 text-center bg-white">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(member.pppkPw)}
-                        onChange={() => handleTogglePppk(mIdx)}
-                        aria-label={`Tandai ${member.nama} sebagai PPPK PW`}
-                        className="w-3.5 h-3.5 accent-slate-800 cursor-pointer"
-                      />
-                    </td>
                     {Array.from({ length: totalDays }, (_, dIdx) => {
-                      const code = member.days[dIdx] || 'L';
+                      const rawCode = member.days[dIdx] || 'L';
+                      const code: ShiftCode = rawCode === 'N' ? 'P' : rawCode;
                       const item = resolvedLegend[code];
                       return (
                         <td
@@ -2139,13 +1602,8 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                         <button
                           type="button"
                           onClick={() => {
-                            if (mType === 'non_shift') {
-                              setNonShiftTargetMode('single');
-                              setNonShiftMemberIdx(mIdx);
-                            } else {
-                              setCycleTargetMode('single');
-                              setCycleMemberIdx(mIdx);
-                            }
+                            setCycleTargetMode('single');
+                            setCycleMemberIdx(mIdx);
                           }}
                           title="Atur jadwal anggota ini 1-per-1"
                           className="px-2 py-1 rounded bg-slate-100 hover:bg-emerald-100 text-[10px] font-bold text-slate-700 hover:text-emerald-900 cursor-pointer"
@@ -2202,7 +1660,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">NIP</label>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">NIAT / NIP</label>
               <input
                 type="text"
                 value={draft.signatoryNip || ''}
@@ -2233,11 +1691,7 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
                 setDraft((prev) => ({
                   ...prev,
                   signatoryName: user.namaLengkap,
-                  signatoryTitle:
-                    prev.signatoryTitle ||
-                    (selectedUnit === 'Satgas Linmas Kecamatan'
-                      ? 'KETUA FK.TAGANA KOTA BANDUNG'
-                      : `Lurah ${selectedUnit}`),
+                  signatoryTitle: prev.signatoryTitle || 'KETUA FK.TAGANA KOTA BANDUNG',
                   tte: buildAutomaticTte(
                     selectedUnit,
                     prev.signatoryTitle,

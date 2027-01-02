@@ -39,9 +39,8 @@ export function AttendancePage() {
             Absensi &amp; Jadwal Piket TAGANA Kota Bandung
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Pagi (<span className="font-mono">07:00-19:00</span>), Malam (
-            <span className="font-mono">19:00-07:00</span>), &amp; Non Shift (
-            <span className="font-mono">08:00-16:00 WIB</span> / fleksibel kegiatan) · Status{' '}
+            Pagi (<span className="font-mono">07:00-19:00 WIB</span>) &amp; Malam (
+            <span className="font-mono">19:00-07:00 WIB</span>) · Status{' '}
             <strong>Tepat Waktu</strong> / <strong>Telat</strong>
           </p>
         </div>
