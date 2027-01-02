@@ -1099,32 +1099,9 @@ export function ScheduleManagerPanel({ user }: ScheduleManagerPanelProps) {
             <label className="block text-[11px] font-bold text-slate-600 mb-1">
               Satuan / Wilayah Jadwal
             </label>
-            {isSuperAdmin ? (
-              <select
-                value={selectedUnit}
-                onChange={(e) => {
-                  const nextUnit = e.target.value as UnitAbsensi;
-                  const nowWib = getWibYearMonth();
-                  setSelectedUnit(nextUnit);
-                  setTargetYear(nowWib.year);
-                  setTargetMonth(nowWib.month);
-                }}
-                className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-semibold bg-white"
-              >
-                {UNIT_ABSENSI_LIST.map((u) => (
-                  <option key={u} value={u}>
-                    {u === 'Satgas Linmas Kecamatan'
-                      ? 'Satgas Linmas Kecamatan'
-                      : `Satlinmas Kelurahan ${u}`}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="w-full px-3.5 py-2 border border-slate-200 bg-slate-100 rounded-xl text-xs font-bold text-slate-800 flex items-center justify-between">
-                <span>Satlinmas Kelurahan {user.kelurahan}</span>
-                <Lock className="w-3.5 h-3.5 text-slate-400" />
-              </div>
-            )}
+            <div className="w-full px-3.5 py-2 border border-slate-200 bg-slate-50 rounded-xl text-xs font-bold text-slate-900 flex items-center justify-between">
+              <span>TAGANA Kota Bandung</span>
+            </div>
           </div>
 
           <div>

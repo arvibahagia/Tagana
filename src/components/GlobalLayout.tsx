@@ -1523,7 +1523,7 @@ export function GlobalLayout({ children }: { children: React.ReactNode }) {
                       KOTA BANDUNG
                     </p>
                     <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-mint-300 uppercase">
-                      Dinas Sosial · Provinsi Jawa Barat
+                      Dinas Sosial · Kota Bandung
                     </p>
                   </div>
                 </div>

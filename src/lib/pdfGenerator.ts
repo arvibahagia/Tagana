@@ -1486,10 +1486,10 @@ function buildScheduleTteInfo(schedule: UnitShiftSchedule) {
     (isKec ? 'NIAT : 13.06.0421' : '');
   const signatureCode =
     schedule.tte?.signatureCode ||
-    `TTE-SMJ-${schedule.year}${String(schedule.month).padStart(2, '0')}`;
+    `TTE-TGN-${schedule.year}${String(schedule.month).padStart(2, '0')}`;
   const signedAt = schedule.tte?.signedAt || schedule.updatedAt || new Date().toISOString();
   const payload = [
-    'TTE-ELEKTRONIK-SIMANDJA',
+    'TTE-ELEKTRONIK-TAGANA',
     `KODE:${signatureCode}`,
     `UNIT:${schedule.unitTugas}`,
     `PERIODE:${formatMonthYearIndo(schedule.year, schedule.month)}`,

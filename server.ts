@@ -293,78 +293,7 @@ function createDefaultKecamatanScheduleSeed(): UnitShiftSchedule {
     sourceType: 'manual',
     updatedBy: 'Sistem TAGANA',
     updatedAt: new Date().toISOString(),
-    members: [
-      {
-        no: 1,
-        nama: 'WAWAN SUWANDA',
-        pppkPw: true,
-        assignmentType: 'shift',
-        days: ['P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L'],
-      },
-      {
-        no: 2,
-        nama: 'M. SYARIF MAHPUDIN',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L'],
-      },
-      {
-        no: 3,
-        nama: 'EGI HERMANSAH',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P'],
-      },
-      {
-        no: 4,
-        nama: 'ENDANG GUMBIRA',
-        pppkPw: true,
-        assignmentType: 'shift',
-        days: ['M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P'],
-      },
-      {
-        no: 5,
-        nama: 'OHAN ROHANA',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M'],
-      },
-      {
-        no: 6,
-        nama: 'SIGIT ARDITIO. J',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M'],
-      },
-      {
-        no: 7,
-        nama: 'YUSUF TAUFIK',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M'],
-      },
-      {
-        no: 8,
-        nama: 'AA BAHAGIA',
-        pppkPw: false,
-        assignmentType: 'shift',
-        days: ['P','M','M','L','L','P','P','M','M','L','L','M','M','L','L','P','P','M','M','L','L','P','P','M','M','L','L','M','M','L','L'],
-      },
-      {
-        no: 9,
-        nama: 'FITRA AKBAR. N',
-        pppkPw: true,
-        assignmentType: 'non_shift',
-        days: ['N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N'],
-      },
-      {
-        no: 10,
-        nama: 'REZDI ROHMATULOH',
-        pppkPw: true,
-        assignmentType: 'non_shift',
-        days: ['N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N','N','L','L','N','N','N','N'],
-      },
-    ],
+    members: [],
   };
 }
 
@@ -981,6 +910,74 @@ function migrateDatabase(parsed: DatabaseSchema): DatabaseSchema {
       }
     }
     parsed.appliedMigrations.push(TAGANA_CLEANUP_POSTS_MIGRATION_ID);
+  }
+
+  // One-time migration: clean parsed.schedules and parsed.tteSettings from legacy Linmas / Solihin / Mandalajati data
+  const TAGANA_CLEANUP_SCHEDULES_V2_ID = 'tagana_cleanup_schedules_and_tte_v2';
+  if (!parsed.appliedMigrations.includes(TAGANA_CLEANUP_SCHEDULES_V2_ID)) {
+    const LEGACY_LINMAS_NAMES = new Set([
+      'WAWAN SUWANDA',
+      'M. SYARIF MAHPUDIN',
+      'EGI HERMANSAH',
+      'ENDANG GUMBIRA',
+      'OHAN ROHANA',
+      'SIGIT ARDITIO. J',
+      'YUSUF TAUFIK',
+      'AA BAHAGIA',
+      'FITRA AKBAR. N',
+      'REZDI ROHMATULOH',
+    ]);
+
+    if (parsed.tteSettings && typeof parsed.tteSettings === 'object') {
+      if (parsed.tteSettings.kecamatan && typeof parsed.tteSettings.kecamatan === 'object') {
+        parsed.tteSettings.kecamatan.title = 'KETUA FK.TAGANA KOTA BANDUNG';
+        parsed.tteSettings.kecamatan.name = 'ROMLAH';
+        parsed.tteSettings.kecamatan.nip = 'NIAT : 13.06.0421';
+      }
+      if (parsed.tteSettings.kelurahan && typeof parsed.tteSettings.kelurahan === 'object') {
+        for (const k of Object.keys(parsed.tteSettings.kelurahan)) {
+          const entry = (parsed.tteSettings.kelurahan as Record<string, { title?: string; name?: string; nip?: string }>)[k];
+          if (entry && typeof entry === 'object') {
+            entry.title = 'KETUA FK.TAGANA KOTA BANDUNG';
+            entry.name = 'ROMLAH';
+            entry.nip = 'NIAT : 13.06.0421';
+          }
+        }
+      }
+    }
+
+    if (Array.isArray(parsed.schedules)) {
+      const legacyKelurahans = new Set(['Jatihandap', 'Pasir Impun', 'Sindangjaya', 'Karangpamulang']);
+      parsed.schedules = parsed.schedules.filter(
+        (s) => s && !legacyKelurahans.has(String(s.unitTugas || ''))
+      );
+      for (const s of parsed.schedules) {
+        if (!s || typeof s !== 'object') continue;
+        s.title = `JADWAL PIKET TAGANA KOTA BANDUNG BULAN ${formatMonthYearId(s.year, s.month)}`;
+        s.note = 'Belum ada jadwal piket TAGANA resmi. Absensi tidak terikat jadwal.';
+        s.signatoryTitle = 'KETUA FK.TAGANA KOTA BANDUNG';
+        s.signatoryName = 'ROMLAH';
+        s.signatoryNip = 'NIAT : 13.06.0421';
+        if (s.tte && typeof s.tte === 'object') {
+          s.tte.signerTitle = 'KETUA FK.TAGANA KOTA BANDUNG';
+          s.tte.signerName = 'ROMLAH';
+          s.tte.signerNip = 'NIAT : 13.06.0421';
+          s.tte.issuerUnit = 'TAGANA Kota Bandung';
+          if (typeof s.tte.signatureCode === 'string') {
+            s.tte.signatureCode = s.tte.signatureCode.replace(/^TTE-SMJ-/i, 'TTE-TGN-');
+          }
+        }
+        if (Array.isArray(s.members)) {
+          s.members = s.members
+            .filter((m) => !LEGACY_LINMAS_NAMES.has(String(m?.nama || '').trim().toUpperCase()))
+            .map((m, i) => ({ ...m, no: i + 1, pppkPw: false }));
+        }
+      }
+    }
+    if (!parsed.appliedMigrations.includes(SATGAS_KECAMATAN_DES2026_MIGRATION_ID)) {
+      parsed.appliedMigrations.push(SATGAS_KECAMATAN_DES2026_MIGRATION_ID);
+    }
+    parsed.appliedMigrations.push(TAGANA_CLEANUP_SCHEDULES_V2_ID);
   }
 
   // Permanent lockout safeguard: always ensure at least one active super_admin exists
@@ -2749,7 +2746,7 @@ function buildScheduleAutomaticTte(params: {
     signatureCode:
       sameSignerAsExisting && params.existing?.signatureCode
         ? params.existing.signatureCode
-        : `TTE-SMJ-${params.year}${String(params.month).padStart(2, '0')}-${digest}`,
+        : `TTE-TGN-${params.year}${String(params.month).padStart(2, '0')}-${digest}`,
     signedAt:
       sameSignerAsExisting && params.existing?.signedAt
         ? params.existing.signedAt

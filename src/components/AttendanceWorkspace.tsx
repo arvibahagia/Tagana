@@ -2760,18 +2760,9 @@ width={64} height={64} />
               </p>
             </div>
             {user.role !== 'admin_kelurahan' && !isAnggota && (
-              <select
-                value={filterUnit}
-                onChange={(e) => setFilterUnit(e.target.value)}
-                className="px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white"
-              >
-                <option value="Semua">Semua Unit Tugas</option>
-                {UNIT_ABSENSI_LIST.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
+              <span className="inline-flex items-center px-3 py-2 border border-slate-200 rounded-lg text-xs font-bold bg-slate-50 text-slate-800">
+                Unit: TAGANA Kota Bandung
+              </span>
             )}
           </div>
 
@@ -3104,7 +3095,7 @@ width={48} height={48} />
         </div>
 
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950">
-          Status: Belum ada jadwal piket TAGANA resmi. Absensi tidak terikat jadwal — anggota dapat
+          Status: Belum ada jadwal piket TAGANA resmi. Absensi tidak terikat jadwal, anggota dapat
           melakukan presensi kapan saja di area Mako TAGANA Kota Bandung.
         </div>
 
@@ -3114,31 +3105,9 @@ width={48} height={48} />
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <label className="text-xs font-bold text-slate-700">Satuan:</label>
-                {isSuperAdmin ? (
-                  <select
-                    value={selectedScheduleUnit}
-                    onChange={(e) => {
-                      setSelectedScheduleUnit(e.target.value as UnitAbsensi);
-                      setSelectedScheduleId('');
-                    }}
-                    className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold bg-white"
-                  >
-                    {UNIT_ABSENSI_LIST.map((u) => (
-                      <option key={u} value={u}>
-                        {u === 'Satgas Linmas Kecamatan'
-                          ? 'TAGANA Kota Bandung'
-                          : `Posko Wilayah ${u}`}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-emerald-200 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-950">
-                    <Lock className="w-3 h-3 text-emerald-700" />
-                    {lockedUnitTugas === 'Satgas Linmas Kecamatan'
-                      ? 'TAGANA Kota Bandung'
-                      : `Posko Wilayah ${lockedUnitTugas}`}
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white text-ink-950">
+                  TAGANA Kota Bandung
+                </span>
 
                 {unitSchedules.length > 0 && (
                   <>
@@ -3297,7 +3266,17 @@ width={48} height={48} />
                       </tr>
                     </thead>
                     <tbody>
-                      {activeSchedule.members.map((member) => (
+                      {activeSchedule.members.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={totalDaysActive + 2}
+                            className="bg-slate-50 px-4 py-8 text-center text-xs font-medium text-slate-600"
+                          >
+                            Belum ada daftar anggota terjadwal pada periode ini. Absensi anggota
+                            TAGANA Kota Bandung tetap dapat dilakukan kapan saja tanpa terikat jadwal.
+                          </td>
+                        </tr>
+                      ) : activeSchedule.members.map((member) => (
                         <tr key={member.no} className="border-b last:border-b-0 border-slate-300">
                           <td className="px-2.5 py-2 border-r border-slate-300 text-center font-mono font-semibold bg-white text-slate-700">
                             {member.no}
@@ -3367,66 +3346,70 @@ width={48} height={48} />
                       })}
                     </div>
                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 space-y-1">
-                      {activeSchedule.note ? (
-                        <p className="italic font-medium">{activeSchedule.note}</p>
-                      ) : (
-                        <p className="italic">
-                          Catatan : untuk yg non shift bila mana ada kegiatan di hari sabtu/minggu
-                          mohon untuk menyesuaikan
-                        </p>
-                      )}
+                      <p className="italic font-medium">
+                        {activeSchedule.note && !/sabtu\/minggu/i.test(activeSchedule.note)
+                          ? activeSchedule.note
+                          : 'Catatan: Belum ada jadwal piket TAGANA resmi. Absensi tidak terikat jadwal.'}
+                      </p>
                     </div>
                   </div>
 
                   <div className="lg:col-span-5 flex flex-col sm:items-end justify-center text-slate-800 space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-0">
                     {(() => {
-                      const isKec = activeSchedule.unitTugas === 'Satgas Linmas Kecamatan';
-                      const scopedSig =
-                        activeSchedule.unitTugas === 'Satgas Linmas Kecamatan'
-                          ? tteSettings.kecamatan
-                          : tteSettings.kelurahan[activeSchedule.unitTugas];
-                      const displayTitle =
+                      const rawTitle =
                         (activeSchedule.tte?.enabled
                           ? activeSchedule.tte.signerTitle || activeSchedule.signatoryTitle
                           : activeSchedule.signatoryTitle) ||
-                        scopedSig?.title ||
-                        (isKec
-                          ? 'KETUA FK.TAGANA KOTA BANDUNG'
-                          : `Kasi. Pemerintahan Kel. ${activeSchedule.unitTugas}`);
-                      const displayName =
+                        tteSettings.kecamatan?.title ||
+                        '';
+                      const rawName =
                         (activeSchedule.tte?.enabled
                           ? activeSchedule.tte.signerName || activeSchedule.signatoryName
                           : activeSchedule.signatoryName) ||
-                        scopedSig?.name ||
+                        tteSettings.kecamatan?.name ||
                         '';
-                      const displayNip =
+                      const rawNip =
                         (activeSchedule.tte?.enabled
                           ? activeSchedule.tte.signerNip ?? activeSchedule.signatoryNip
                           : activeSchedule.signatoryNip) ??
-                        scopedSig?.nip ??
+                        tteSettings.kecamatan?.nip ??
                         '';
+
+                      const isLegacySig =
+                        /solihin|ketentraman|trantib|pemerintahan|19690519/i.test(
+                          `${rawTitle} ${rawName} ${rawNip}`
+                        );
+
+                      const displayTitle =
+                        isLegacySig || !rawTitle ? 'KETUA FK.TAGANA KOTA BANDUNG' : rawTitle;
+                      const displayName = isLegacySig || !rawName ? 'ROMLAH' : rawName;
+                      const displayNip = isLegacySig || !rawNip ? 'NIAT : 13.06.0421' : rawNip;
+                      const displayTteCode = String(activeSchedule.tte?.signatureCode || '').replace(
+                        /^TTE-SMJ-/i,
+                        'TTE-TGN-'
+                      );
                       return (
                         <>
                           <p className="font-semibold break-words sm:text-right">{displayTitle}</p>
 
                           {activeSchedule.tte?.enabled ? (
-                            <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 my-1 p-2 rounded-xl bg-white border border-emerald-200">
+                            <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2.5 my-1 p-2 rounded-xl bg-white border border-slate-200">
                               {tteQrDataUrl && (
                                 <img
                                   src={tteQrDataUrl}
-                                  alt={`QR TTE Elektronik ${activeSchedule.tte.signatureCode}`}
+                                  alt={`QR TTE Elektronik ${displayTteCode}`}
                                   width={56}
                                   height={56}
-                                  className="w-14 h-14 rounded-lg border border-emerald-200 bg-white p-0.5 shrink-0"
+                                  className="w-14 h-14 rounded-lg border border-slate-200 bg-white p-0.5 shrink-0"
                                 />
                               )}
                               <div className="sm:text-right space-y-0.5 min-w-0">
-                                <p className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-900 px-2 py-0.5 text-[10px] font-extrabold border border-emerald-200">
-                                  <BadgeCheck className="w-3 h-3 shrink-0" />
+                                <p className="inline-flex items-center gap-1 rounded-full bg-ink-900/10 text-ink-950 px-2 py-0.5 text-[10px] font-extrabold border border-ink-900/20">
+                                  <BadgeCheck className="w-3 h-3 shrink-0 text-mint-600" />
                                   TTE Elektronik
                                 </p>
-                                <p className="font-mono text-[10px] font-bold text-emerald-900 break-all">
-                                  {activeSchedule.tte.signatureCode}
+                                <p className="font-mono text-[10px] font-bold text-ink-950 break-all">
+                                  {displayTteCode}
                                 </p>
                                 {activeSchedule.tte.signedAt && (
                                   <p className="text-[10px] text-slate-500">
@@ -3440,7 +3423,7 @@ width={48} height={48} />
                           )}
 
                           <p className="font-display font-extrabold text-sm text-slate-950 break-words sm:text-right">
-                            {displayName || '-'}
+                            {displayName}
                           </p>
                           {displayNip && (
                             <p className="font-mono text-xs text-slate-600 break-all sm:text-right">
@@ -3457,14 +3440,8 @@ width={48} height={48} />
               <div className="p-8 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-1.5">
                 <p className="text-sm font-bold text-slate-800">Jadwal piket belum tersedia</p>
                 <p className="text-xs text-slate-500 max-w-xl mx-auto leading-relaxed">
-                  Jadwal piket resmi untuk{' '}
-                  <strong>
-                    {selectedScheduleUnit === 'Satgas Linmas Kecamatan'
-                      ? 'Satgas Linmas Kecamatan'
-                      : `Satlinmas Kelurahan ${selectedScheduleUnit}`}
-                  </strong>{' '}
-                  belum dibuat. Karena jadwal piket tiap kelurahan dan kecamatan berbeda, jadwal
-                  baru akan tampil setelah dibuat oleh Admin.
+                  Jadwal piket resmi untuk <strong>TAGANA Kota Bandung</strong> belum dibuat.
+                  Jadwal resmi akan tampil setelah dibuat oleh Admin TAGANA.
                 </p>
               </div>
             )}
