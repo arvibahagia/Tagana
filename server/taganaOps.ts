@@ -38,6 +38,7 @@ export interface LogisticsItem {
   expiryDate?: string; // YYYY-MM-DD
   location?: string;
   source?: string;
+  noBarcode?: boolean;
   updatedAt: string;
 }
 
@@ -212,6 +213,45 @@ function defaultLogistikStore(): TaganaLogistikStore {
         minStock: 5,
         expiryDate: addDays(14),
         location: 'Lemari Medis Mako',
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-7',
+        barcode: 'NONQR-SERAGAM',
+        name: 'Seragam Lapangan TAGANA',
+        category: 'Sandang & Hygiene',
+        stock: 20,
+        unit: 'Set',
+        minStock: 5,
+        expiryDate: '',
+        location: 'Lemari Perlengkapan Mako',
+        noBarcode: true,
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-8',
+        barcode: 'NONQR-TONGKAT',
+        name: 'Tongkat / Peralatan SAR',
+        category: 'Peralatan SAR',
+        stock: 15,
+        unit: 'Unit',
+        minStock: 4,
+        expiryDate: '',
+        location: 'Gudang Utama Zona E',
+        noBarcode: true,
+        updatedAt: nowIso,
+      },
+      {
+        id: 'lgk-9',
+        barcode: 'NONQR-MATRAS',
+        name: 'Matras Gulung',
+        category: 'Shelter',
+        stock: 30,
+        unit: 'Unit',
+        minStock: 8,
+        expiryDate: '',
+        location: 'Gudang Utama Zona D',
+        noBarcode: true,
         updatedAt: nowIso,
       },
     ],
@@ -760,7 +800,8 @@ export function registerTaganaOpsRoutes(
       res.status(403).json({ error: 'Akses ditolak.' });
       return;
     }
-    const barcode = String(req.body?.barcode || '').trim().toUpperCase();
+    const noBarcode = Boolean(req.body?.noBarcode);
+    const rawBarcode = String(req.body?.barcode || '').trim().toUpperCase();
     const name = String(req.body?.name || '').trim();
     const category = String(req.body?.category || 'Umum').trim();
     const stock = Number(req.body?.stock ?? 0);
@@ -770,8 +811,20 @@ export function registerTaganaOpsRoutes(
     const location = String(req.body?.location || '').trim();
     const source = String(req.body?.source || '').trim();
 
-    if (!barcode || !name) {
-      res.status(400).json({ error: 'Kode barcode/QR dan nama barang wajib diisi.' });
+    if (!name) {
+      res.status(400).json({ error: 'Nama barang wajib diisi.' });
+      return;
+    }
+    const slug = name
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '')
+      .slice(0, 10) || 'ITEM';
+    const barcode = rawBarcode || (noBarcode ? `NONQR-${slug}-${Date.now().toString().slice(-4)}` : '');
+
+    if (!barcode) {
+      res.status(400).json({
+        error: 'Kode barcode/QR wajib diisi, atau centang "Barang tanpa barcode/QR kemasan".',
+      });
       return;
     }
     if (!Number.isFinite(stock) || stock < 0) {
@@ -780,7 +833,11 @@ export function registerTaganaOpsRoutes(
     }
 
     const store = loadLogistik();
-    const existing = store.items.find((it) => it.barcode.toUpperCase() === barcode);
+    const existing = store.items.find(
+      (it) =>
+        it.barcode.toUpperCase() === barcode ||
+        (noBarcode && it.noBarcode && it.name.trim().toLowerCase() === name.toLowerCase())
+    );
     const nowIso = new Date().toISOString();
 
     if (existing) {
@@ -791,6 +848,7 @@ export function registerTaganaOpsRoutes(
       if (expiryDate) existing.expiryDate = expiryDate;
       if (location) existing.location = location;
       if (source) existing.source = source;
+      if (noBarcode) existing.noBarcode = true;
       existing.updatedAt = nowIso;
 
       if (stock > 0) {
@@ -829,6 +887,7 @@ export function registerTaganaOpsRoutes(
       expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(expiryDate) ? expiryDate : '',
       location,
       source,
+      noBarcode: noBarcode || barcode.startsWith('NONQR-'),
       updatedAt: nowIso,
     };
     store.items.unshift(newItem);

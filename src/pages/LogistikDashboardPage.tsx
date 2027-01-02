@@ -214,7 +214,12 @@ export function LogistikDashboardPage() {
   const [newExpiry, setNewExpiry] = useState('');
   const [newLocation, setNewLocation] = useState('Gudang Mako');
   const [newSource, setNewSource] = useState('Dinas Sosial Kota Bandung');
+  const [newNoBarcode, setNewNoBarcode] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
+
+  // Filter pilih cepat di Tab Dorong Logistik
+  const [quickSearch, setQuickSearch] = useState('');
+  const [quickFilter, setQuickFilter] = useState<string>('Semua');
 
   // Edit barang modal
   const [editingItem, setEditingItem] = useState<LogisticsItem | null>(null);
@@ -491,8 +496,12 @@ export function LogistikDashboardPage() {
     e.preventDefault();
     setError('');
     setNotice('');
-    if (!newBarcode.trim() || !newName.trim()) {
-      setError('Kode barcode/QR dan nama barang wajib diisi.');
+    if (!newName.trim()) {
+      setError('Nama barang wajib diisi.');
+      return;
+    }
+    if (!newNoBarcode && !newBarcode.trim()) {
+      setError('Kode barcode/QR wajib diisi, atau centang "Barang tanpa barcode/QR".');
       return;
     }
     setSavingItem(true);
@@ -500,7 +509,8 @@ export function LogistikDashboardPage() {
       const res = await apiFetch<{ item: LogisticsItem; merged: boolean }>('/api/logistik/items', {
         method: 'POST',
         body: JSON.stringify({
-          barcode: newBarcode.trim().toUpperCase(),
+          barcode: newNoBarcode ? '' : newBarcode.trim().toUpperCase(),
+          noBarcode: newNoBarcode,
           name: newName.trim(),
           category: newCategory,
           stock: Number(newStock || 0),
@@ -514,12 +524,13 @@ export function LogistikDashboardPage() {
       setNotice(
         res.merged
           ? `Stok "${res.item.name}" berhasil ditambahkan! Total stok kini ${res.item.stock} ${res.item.unit}.`
-          : `Barang baru "${res.item.name}" (${res.item.barcode}) berhasil disimpan.`
+          : `Barang baru "${res.item.name}" berhasil disimpan${res.item.noBarcode ? ' (tersedia di Pilih Cepat).' : ` (${res.item.barcode}).`}`
       );
       setNewBarcode('');
       setNewName('');
       setNewStock('10');
       setNewExpiry('');
+      setNewNoBarcode(false);
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan data barang.');
@@ -619,6 +630,9 @@ export function LogistikDashboardPage() {
   const soonCount = alerts?.expiringSoon.length || 0;
   const lowCount = alerts?.lowStock.length || 0;
   const totalUnits = (data?.items || []).reduce((acc, it) => acc + it.stock, 0);
+  const isNonQrItem = (it: LogisticsItem) =>
+    Boolean(it.noBarcode) || String(it.barcode || '').toUpperCase().startsWith('NONQR-');
+
   const filteredItems = (data?.items || []).filter((it) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -628,6 +642,22 @@ export function LogistikDashboardPage() {
       it.category.toLowerCase().includes(q)
     );
   });
+
+  const quickPickItems = (data?.items || [])
+    .filter((it) => {
+      if (quickFilter === 'Tanpa QR' && !isNonQrItem(it)) return false;
+      if (quickFilter !== 'Semua' && quickFilter !== 'Tanpa QR' && it.category !== quickFilter) {
+        return false;
+      }
+      const q = quickSearch.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        it.name.toLowerCase().includes(q) ||
+        it.barcode.toLowerCase().includes(q) ||
+        it.category.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => Number(isNonQrItem(b)) - Number(isNonQrItem(a)));
 
   return (
     <div className="theme-page-bg min-h-screen pb-14">
@@ -855,34 +885,87 @@ export function LogistikDashboardPage() {
                 </div>
               )}
 
-              <p className="mt-3 text-[11px] font-semibold text-slate-500 uppercase">
-                Atau pilih cepat dari daftar barang:
-              </p>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {(data?.items || []).slice(0, 8).map((it) => {
-                  const exp = getExpiryStatus(it.expiryDate);
-                  return (
+              <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold text-slate-600 uppercase">
+                    Pilih Cepat Barang (Tanpa QR / Barcode) — {quickPickItems.length} item
+                  </p>
+                </div>
+
+                <div className="relative">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={quickSearch}
+                    onChange={(e) => setQuickSearch(e.target.value)}
+                    placeholder="Cari nama barang (mis. seragam, tongkat, matras, tenda)..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-xs text-ink-950 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {['Semua', 'Tanpa QR', ...CATEGORIES].map((cat) => (
                     <button
-                      key={it.id}
+                      key={cat}
                       type="button"
-                      disabled={it.stock <= 0}
-                      onClick={() => addCodeToCart(it.barcode)}
-                      className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left transition-colors hover:border-emerald-700/50 hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
+                      onClick={() => setQuickFilter(cat)}
+                      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                        quickFilter === cat
+                          ? cat === 'Tanpa QR'
+                            ? 'border-mint-500 bg-mint-500 text-white'
+                            : 'border-ink-900 bg-ink-900 text-white'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-ink-950">{it.name}</p>
-                        <p className="font-mono text-[10px] text-slate-500">
-                          {it.barcode} · Stok: {it.stock} {it.unit}
-                        </p>
-                      </div>
-                      {exp.kind === 'expired' || exp.kind === 'soon' ? (
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-                      ) : (
-                        <Plus className="h-4 w-4 shrink-0 text-emerald-700" />
-                      )}
+                      {cat}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+
+                <div className="grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {quickPickItems.length === 0 ? (
+                    <p className="col-span-full rounded-xl border border-dashed border-slate-200 py-6 text-center text-xs text-slate-500">
+                      Tidak ada barang yang cocok dengan filter ini.
+                    </p>
+                  ) : (
+                    quickPickItems.map((it) => {
+                      const exp = getExpiryStatus(it.expiryDate);
+                      const nonQr = isNonQrItem(it);
+                      return (
+                        <button
+                          key={it.id}
+                          type="button"
+                          disabled={it.stock <= 0}
+                          onClick={() => void addCodeToCart(it.barcode)}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45 ${
+                            nonQr
+                              ? 'border-mint-200 bg-mint-50/40 hover:border-mint-400'
+                              : 'border-slate-200 bg-slate-50 hover:border-emerald-700/50'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-xs font-bold text-ink-950">{it.name}</p>
+                              {nonQr && (
+                                <span className="shrink-0 rounded bg-mint-100 px-1.5 py-0.5 text-[9px] font-extrabold text-mint-800 uppercase">
+                                  Tanpa QR
+                                </span>
+                              )}
+                            </div>
+                            <p className="font-mono text-[10px] text-slate-500">
+                              {nonQr ? it.category : it.barcode} · Stok: {it.stock} {it.unit}
+                            </p>
+                          </div>
+                          {exp.kind === 'expired' || exp.kind === 'soon' ? (
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                          ) : (
+                            <Plus className="h-4 w-4 shrink-0 text-emerald-700" />
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             </div>
 
@@ -1074,7 +1157,21 @@ export function LogistikDashboardPage() {
               </button>
             </div>
 
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-mint-200 bg-mint-50/50 px-3.5 py-2.5 text-xs font-semibold text-ink-950">
+              <input
+                type="checkbox"
+                checked={newNoBarcode}
+                onChange={(e) => {
+                  setNewNoBarcode(e.target.checked);
+                  if (e.target.checked) setNewBarcode('');
+                }}
+                className="h-4 w-4 accent-mint-600"
+              />
+              Barang tanpa barcode / QR di kemasan (contoh: seragam, tongkat, matras, tenda)
+            </label>
+
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {!newNoBarcode && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Kode Produk / Barcode / QR *
@@ -1082,7 +1179,7 @@ export function LogistikDashboardPage() {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    required
+                    required={!newNoBarcode}
                     value={newBarcode}
                     onChange={(e) => setNewBarcode(e.target.value.toUpperCase())}
                     onKeyDown={(e) => {
@@ -1145,6 +1242,7 @@ export function LogistikDashboardPage() {
                   </button>
                 </div>
               </div>
+              )}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Nama Barang *
@@ -1300,7 +1398,13 @@ export function LogistikDashboardPage() {
                     return (
                       <tr key={it.id} className="hover:bg-slate-50/70">
                         <td className="font-mono px-4 py-3 font-bold text-ink-950">
-                          {it.barcode}
+                          {isNonQrItem(it) ? (
+                            <span className="rounded bg-mint-100 px-2 py-0.5 text-[10px] font-extrabold text-mint-800 uppercase">
+                              Tanpa QR
+                            </span>
+                          ) : (
+                            it.barcode
+                          )}
                         </td>
                         <td className="px-4 py-3 font-semibold text-ink-950">{it.name}</td>
                         <td className="px-4 py-3 text-slate-600">{it.category}</td>
